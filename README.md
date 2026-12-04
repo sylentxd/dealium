@@ -43,7 +43,7 @@ Every 6 hours GitHub runs three small programs, in this order:
 | Step | What it does |
 | --- | --- |
 | **Self-test** | Quick check that the code still works. |
-| **Refresh** | Asks Steam which games are on sale, best reviewed first, and picks 16 games for each section (90%, 70%, 50% off). Also reads this month's Humble Choice games, and Steam's review score for every game (the stars on each tile). |
+| **Refresh** | Asks Steam which games are on sale, best reviewed first, and picks 16 games for each section (90%, 70%, 50% off). Also reads this month's Humble Choice games, and Steam's review score for every game (the stars on each tile), when each discount ends (the "ends in" tag) and what the Humble Choice games cost on Steam at full price. |
 | **Double-check games** | Asks Steam again about **every** game on the page. A game stays only if Steam confirms it is really on sale. Games whose sale ended are removed. |
 | **Double-check stores** | Opens every store's link and reports broken ones. With the IsThereAnyDeal key, it also updates each store's deal count. |
 
@@ -176,6 +176,8 @@ Install **Node.js** (version 18 or newer) from nodejs.org, open a terminal in th
 | `node scripts/selftest.mjs` | Quick check that the code works. Needs no internet. |
 | `node scripts/update-data.mjs --sync` | Run this after you edit `data.json` by hand (see below). |
 | `node scripts/update-data.mjs --reviews` | Only refreshes the review scores (stars) for the games already on the page. |
+| `node scripts/update-data.mjs --ends` | Only refreshes when each discount ends (the "ends in" tags). |
+| `node scripts/update-data.mjs --humble-value` | Only refreshes the Humble Choice games' full Steam prices (the "worth …" line). These three flags can be combined. |
 
 Why `--sync`? The page reads `data.json` when it is online. When you open it by double-click, browsers
 don't allow that, so it reads `data.js` instead, which is a copy. `--sync` updates that copy.

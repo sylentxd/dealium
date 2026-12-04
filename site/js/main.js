@@ -3,7 +3,7 @@
 
 (() => {
   "use strict";
-  const { byId, formatDate, countdowns, tiles, currency } = window.dealium;
+  const { byId, formatDate, countdowns, tiles, currency, seen } = window.dealium;
 
   /** Fresh data.json if it loads; otherwise the copy in data.js (e.g. the page opened by double-click). */
   async function loadData() {
@@ -30,6 +30,7 @@
     if (data.humble) {
       tiles.fillGameGrid(byId("humble-games"), data.humble.games, "humble");
       if (data.humble.label) byId("humble-title").textContent = `In ${data.humble.label} Humble Choice`;
+      currency.setHumbleGames(data.humble.games);
     }
 
     tiles.fillStores(data.stores);
@@ -37,6 +38,10 @@
     if (data.storesAsOf) byId("stores-as-of").textContent = `Counts as of ${formatDate(data.storesAsOf)}.`;
 
     currency.apply();
+
+    // Remember every game shown now, so the next visit can mark the new ones.
+    const allGroups = [...(data.dealTiers ?? []), ...(data.historicalDeals ?? []), data.humble].filter(Boolean);
+    seen.remember(allGroups.flatMap((group) => (group.games ?? []).map((game) => game.appid)));
   }
 
   loadData().then((data) => {

@@ -25,7 +25,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 91,
             "count": 145598
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 641990,
@@ -39,7 +40,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 90,
             "count": 11462
-          }
+          },
+          "endsAt": "2026-12-05T18:00:00.000Z"
         },
         {
           "appid": 920210,
@@ -53,7 +55,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 89,
             "count": 26854
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 976310,
@@ -67,7 +70,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 86,
             "count": 26150
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 1659040,
@@ -81,7 +85,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 88,
             "count": 32706
-          }
+          },
+          "endsAt": "2026-12-15T18:00:00.000Z"
         },
         {
           "appid": 356190,
@@ -95,7 +100,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 88,
             "count": 37289
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 552500,
@@ -109,7 +115,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 90,
             "count": 44154
-          }
+          },
+          "endsAt": "2026-12-10T18:00:00.000Z"
         },
         {
           "appid": 815370,
@@ -123,7 +130,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 85,
             "count": 27833
-          }
+          },
+          "endsAt": "2026-12-06T09:00:00.000Z"
         },
         {
           "appid": 924970,
@@ -137,7 +145,8 @@ window.DEALIUM_DATA = {
             "label": "Mostly Positive",
             "percent": 71,
             "count": 25510
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         }
       ]
     },
@@ -158,7 +167,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 97,
             "count": 234495
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 504230,
@@ -172,7 +182,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 97,
             "count": 63392
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 282140,
@@ -186,7 +197,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 95,
             "count": 25052
-          }
+          },
+          "endsAt": "2026-12-16T17:00:00.000Z"
         },
         {
           "appid": 1174180,
@@ -200,7 +212,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 92,
             "count": 328973
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 632470,
@@ -214,7 +227,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 92,
             "count": 58761
-          }
+          },
+          "endsAt": "2026-12-11T17:00:00.000Z"
         },
         {
           "appid": 262060,
@@ -228,7 +242,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 90,
             "count": 57731
-          }
+          },
+          "endsAt": "2026-12-06T18:00:00.000Z"
         },
         {
           "appid": 107410,
@@ -242,7 +257,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 91,
             "count": 111955
-          }
+          },
+          "endsAt": "2026-12-04T15:00:00.000Z"
         },
         {
           "appid": 208650,
@@ -256,7 +272,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 92,
             "count": 52574
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 1091500,
@@ -270,7 +287,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 89,
             "count": 406424
-          }
+          },
+          "endsAt": "2026-12-11T01:00:00.000Z"
         }
       ]
     },
@@ -291,7 +309,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 96,
             "count": 254064
-          }
+          },
+          "endsAt": "2026-12-11T01:00:00.000Z"
         },
         {
           "appid": 1332010,
@@ -305,7 +324,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 97,
             "count": 80411
-          }
+          },
+          "endsAt": "2026-12-05T18:00:00.000Z"
         },
         {
           "appid": 753640,
@@ -319,7 +339,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 95,
             "count": 54204
-          }
+          },
+          "endsAt": "2026-12-05T18:00:00.000Z"
         },
         {
           "appid": 1931770,
@@ -333,7 +354,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 98,
             "count": 13606
-          }
+          },
+          "endsAt": "2026-12-11T18:00:00.000Z"
         },
         {
           "appid": 508440,
@@ -347,7 +369,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 98,
             "count": 85576
-          }
+          },
+          "endsAt": "2026-12-05T17:00:00.000Z"
         },
         {
           "appid": 632360,
@@ -361,7 +384,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 95,
             "count": 166002
-          }
+          },
+          "endsAt": "2026-12-04T18:00:00.000Z"
         },
         {
           "appid": 233860,
@@ -375,7 +399,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 95,
             "count": 49313
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 1562430,
@@ -389,7 +414,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 96,
             "count": 33334
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 374320,
@@ -403,7 +429,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 94,
             "count": 108290
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 602960,
@@ -417,7 +444,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 95,
             "count": 29348
-          }
+          },
+          "endsAt": "2026-12-16T14:00:00.000Z"
         },
         {
           "appid": 312520,
@@ -431,7 +459,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 94,
             "count": 31428
-          }
+          },
+          "endsAt": "2026-12-05T16:00:00.000Z"
         },
         {
           "appid": 570940,
@@ -445,7 +474,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 92,
             "count": 50219
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 848450,
@@ -459,7 +489,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 89,
             "count": 55830
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 1465360,
@@ -473,7 +504,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 89,
             "count": 19823
-          }
+          },
+          "endsAt": "2026-12-04T18:00:00.000Z"
         }
       ]
     }
@@ -496,7 +528,8 @@ window.DEALIUM_DATA = {
             "label": "Mostly Positive",
             "percent": 73,
             "count": 17781
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 1336490,
@@ -510,7 +543,8 @@ window.DEALIUM_DATA = {
             "label": "Overwhelmingly Positive",
             "percent": 95,
             "count": 19476
-          }
+          },
+          "endsAt": "2026-12-05T18:00:00.000Z"
         },
         {
           "appid": 2124490,
@@ -524,7 +558,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 94,
             "count": 24450
-          }
+          },
+          "endsAt": "2026-12-09T18:00:00.000Z"
         },
         {
           "appid": 2947440,
@@ -538,7 +573,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 81,
             "count": 9645
-          }
+          },
+          "endsAt": "2026-12-09T18:00:00.000Z"
         },
         {
           "appid": 3768760,
@@ -552,7 +588,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 90,
             "count": 22250
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 1355090,
@@ -566,7 +603,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 84,
             "count": 1239
-          }
+          },
+          "endsAt": "2026-12-16T18:00:00.000Z"
         },
         {
           "appid": 2495100,
@@ -580,7 +618,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 93,
             "count": 6565
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 1385380,
@@ -594,7 +633,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 81,
             "count": 7893
-          }
+          },
+          "endsAt": "2026-12-14T18:00:00.000Z"
         },
         {
           "appid": 2904000,
@@ -608,7 +648,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 87,
             "count": 5598
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         },
         {
           "appid": 2321470,
@@ -622,7 +663,8 @@ window.DEALIUM_DATA = {
             "label": "Very Positive",
             "percent": 87,
             "count": 24364
-          }
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z"
         }
       ]
     },
@@ -644,7 +686,8 @@ window.DEALIUM_DATA = {
             "label": "Mixed",
             "percent": 49,
             "count": 5876
-          }
+          },
+          "endsAt": "2026-12-15T18:00:00.000Z"
         },
         {
           "appid": 4356430,
@@ -659,7 +702,8 @@ window.DEALIUM_DATA = {
             "label": "Mixed",
             "percent": 55,
             "count": 2049
-          }
+          },
+          "endsAt": "2026-12-04T18:00:00.000Z"
         }
       ]
     }
@@ -676,7 +720,9 @@ window.DEALIUM_DATA = {
           "label": "Very Positive",
           "percent": 86,
           "count": 20713
-        }
+        },
+        "fullUsd": 49.99,
+        "fullEur": 49.99
       },
       {
         "appid": 1836730,
@@ -686,7 +732,9 @@ window.DEALIUM_DATA = {
           "label": "Overwhelmingly Positive",
           "percent": 96,
           "count": 6327
-        }
+        },
+        "fullUsd": 24.99,
+        "fullEur": 24.5
       },
       {
         "appid": 2420660,
@@ -696,7 +744,9 @@ window.DEALIUM_DATA = {
           "label": "Very Positive",
           "percent": 94,
           "count": 4027
-        }
+        },
+        "fullUsd": 19.99,
+        "fullEur": 19.99
       },
       {
         "appid": 2380050,
@@ -706,7 +756,9 @@ window.DEALIUM_DATA = {
           "label": "Mostly Positive",
           "percent": 78,
           "count": 3301
-        }
+        },
+        "fullUsd": 24.99,
+        "fullEur": 24.5
       },
       {
         "appid": 2026820,
@@ -716,7 +768,9 @@ window.DEALIUM_DATA = {
           "label": "Very Positive",
           "percent": 93,
           "count": 2113
-        }
+        },
+        "fullUsd": 14.99,
+        "fullEur": 14.99
       },
       {
         "appid": 1507580,
@@ -726,7 +780,9 @@ window.DEALIUM_DATA = {
           "label": "Very Positive",
           "percent": 89,
           "count": 244
-        }
+        },
+        "fullUsd": 29.99,
+        "fullEur": 24.5
       },
       {
         "appid": 1963570,
@@ -736,7 +792,9 @@ window.DEALIUM_DATA = {
           "label": "Mostly Positive",
           "percent": 76,
           "count": 1839
-        }
+        },
+        "fullUsd": 24.99,
+        "fullEur": 24.99
       },
       {
         "appid": 2097230,
@@ -746,7 +804,9 @@ window.DEALIUM_DATA = {
           "label": "Overwhelmingly Positive",
           "percent": 95,
           "count": 1907
-        }
+        },
+        "fullUsd": 14.99,
+        "fullEur": 14.79
       },
       {
         "appid": 2205850,
@@ -756,7 +816,9 @@ window.DEALIUM_DATA = {
           "label": "Very Positive",
           "percent": 82,
           "count": 834
-        }
+        },
+        "fullUsd": 14.99,
+        "fullEur": 14.99
       }
     ]
   },

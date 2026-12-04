@@ -14,6 +14,32 @@
 
   let currency = memory.get("currency") === "USD" ? "USD" : "EUR";   // euros by default
 
+  let humbleGames = [];
+
+  /** The Humble Choice games, so their full Steam prices can be added up (see applyHumbleValue). */
+  function setHumbleGames(games) {
+    humbleGames = games ?? [];
+    apply();
+  }
+
+  /** "Worth €213.24 on Steam at full price" under the Humble list, in the chosen currency. */
+  function applyHumbleValue() {
+    const line = document.getElementById("humble-value");
+    if (!line) return;
+    const key = currency === "EUR" ? "fullEur" : "fullUsd";
+    const priced = humbleGames.filter((game) => typeof game[key] === "number");
+    line.hidden = priced.length === 0;
+    if (line.hidden) return;
+
+    const total = priced.reduce((sum, game) => sum + game[key], 0);
+    const atLeast = priced.length < humbleGames.length ? "at least " : "";
+    line.replaceChildren(
+      `${priced.length} games worth ${atLeast}`,
+      Object.assign(document.createElement("strong"), { textContent: formats[currency].format(total) }),
+      " on Steam at full price."
+    );
+  }
+
   /** Write the right price into every .steam-price on the page. */
   function apply() {
     for (const price of document.querySelectorAll(".steam-price")) {
@@ -29,13 +55,15 @@
       else price.textContent = Number.isNaN(usd) ? "price unknown" : formats.USD.format(usd);
     }
 
+    applyHumbleValue();
+
     for (const button of buttons) {
       button.setAttribute("aria-pressed", String(button.dataset.currency === currency));
     }
     for (const note of document.querySelectorAll("[data-currency-note]")) {
       note.textContent = currency === "EUR"
-        ? "Prices are Steam\u2019s own. \u201cprice unknown\u201d means Steam\u2019s euro price has not been fetched yet."
-        : "Prices in USD.";
+        ? "Prices in EUR. \u201cprice unknown\u201d means Steam\u2019s EUR price has not been fetched yet."
+        : "Prices in USD. \u201cprice unknown\u201d means Steam\u2019s USD price has not been fetched yet.";
     }
   }
 
@@ -47,5 +75,5 @@
     });
   }
 
-  window.dealium.currency = { apply };
+  window.dealium.currency = { apply, setHumbleGames };
 })();

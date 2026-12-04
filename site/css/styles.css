@@ -39,6 +39,8 @@
   --note-underline: #333333;
   --review-star: #f2f2f2;        /* filled part of the review stars */
   --review-star-empty: #4a4a4a;  /* the rest */
+  --ends-soon: #ff4d4d;          /* "ends in" tag in the last 24 hours (red) */
+  --new-dot: #3ddc84;            /* "new since your last visit" dot (green) */
 
   --content-width: 76rem;
 
@@ -96,7 +98,8 @@ main {
 /* Section headings and small notes, used all over the page. */
 .section-title { margin: 2.5rem 0 1rem; color: var(--text-soft); font-size: 1rem; }
 .section-about { margin: 0 0 1rem; color: var(--text-muted); font-size: 0.8125rem; }
-.section-note  { margin: 1rem 0 0; color: var(--text-muted); font-size: 0.75rem; }
+.section-note  { margin: 1rem 0 0; color: var(--text-muted); font-size: 0.8rem; }
+.humble-value strong { color: var(--text); font-weight: 600; }   /* the total under the Humble list */
 
 
 /* 3. Countdowns --------------------------------------------------------- */
@@ -382,6 +385,44 @@ main {
   color: var(--tile-genre);
   font-size: 0.75rem;           /* a little smaller than .steam-genre */
   font-weight: 500;
+}
+
+/* --- "ends in 2d" tag next to the discount (Steam tiles) --- */
+.game-top-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.game-ends {
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--line-hover);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--text-soft);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.game-ends[hidden] { display: none; }
+.game-ends--soon {             /* under 24 hours left */
+  border-color: var(--ends-soon);
+  color: var(--ends-soon);
+}
+/* The whole tile gets the same red border while its sale has under 24 hours left (also on hover). */
+.game:has(.game-ends--soon:not([hidden])) { border-color: var(--ends-soon); }
+
+/* --- "New since your last visit" dot, top left corner of the tile --- */
+.game-new {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--new-dot);
+  box-shadow: 0 0 0 2px #000, 0 0 8px var(--new-dot);
 }
 
 /* --- Review stars (both tile kinds) --- */

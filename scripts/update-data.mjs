@@ -3,6 +3,9 @@
 //   node scripts/update-data.mjs          refresh everything (needs internet)
 //   node scripts/update-data.mjs --sync   only rebuild data.js from data.json (no internet)
 //   node scripts/update-data.mjs --reviews  only refresh the review scores (stars)
+//   node scripts/update-data.mjs --ends     only refresh when each discount ends ("ends in" tags)
+//   node scripts/update-data.mjs --humble-value  only refresh the Humble Choice games' full Steam prices
+//   (the three flags above can be combined)
 //
 // What it refreshes:
 //   - Steam deals in three price sections, with Steam's own USD and EUR prices (never converted)
@@ -16,7 +19,9 @@
 import { config, historicalGroups } from "./lib/config.mjs";
 import { readData, writeData, fingerprint } from "./lib/data-files.mjs";
 import { log, warn } from "./lib/util.mjs";
-import { scanBestReviewed, scanRecentReleases, buildTiers, addReviews } from "./lib/steam.mjs";
+import {
+  scanBestReviewed, scanRecentReleases, buildTiers, addReviews, addDiscountEnds, addHumbleValue,
+} from "./lib/steam.mjs";
 import { findBiggestDiscountsEver, findFirstDiscounts } from "./lib/itad.mjs";
 import { refreshHumble } from "./lib/humble.mjs";
 
@@ -30,10 +35,18 @@ if (process.argv.includes("--sync")) {
 
 const before = fingerprint(data);
 
-if (process.argv.includes("--reviews")) {
-  await addReviews(data);
+// Partial refreshes: run only the named steps on the games already on the page.
+// Several can be combined, e.g.  --reviews --ends
+const partialSteps = {
+  "--reviews": () => addReviews(data),
+  "--ends": () => addDiscountEnds(data),
+  "--humble-value": () => addHumbleValue(data),
+};
+const requested = Object.keys(partialSteps).filter((flag) => process.argv.includes(flag));
+if (requested.length) {
+  for (const flag of requested) await partialSteps[flag]();
   if (fingerprint(data) !== before) await writeData(data);
-  log("review scores refreshed");
+  log(`refreshed: ${requested.join(" ")}`);
   process.exit(0);
 }
 
@@ -109,7 +122,21 @@ try {
   warn(`Review update failed: ${error.message}`);
 }
 
-// 5. Save only if something changed ---------------------------------------------
+// 5. When each discount ends ("ends in" tag on Steam tiles) ----------------------
+try {
+  await addDiscountEnds(data);
+} catch (error) {
+  warn(`Discount end date update failed: ${error.message}`);
+}
+
+// 6. What this month's Humble Choice games cost on Steam at full price ------------
+try {
+  await addHumbleValue(data);
+} catch (error) {
+  warn(`Humble value update failed: ${error.message}`);
+}
+
+// 7. Save only if something changed ---------------------------------------------
 if (fingerprint(data) !== before) {
   data.updated = new Date().toISOString();
   await writeData(data);

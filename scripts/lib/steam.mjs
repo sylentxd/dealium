@@ -165,6 +165,69 @@ export async function addReviews(data, scanned = []) {
   log(`reviews: ${found} games have a review score`);
 }
 
+/**
+ * When each discount ends, from Steam's store-browse API (asks about 50 games per request).
+ * Returns Map(appid -> ISO date) for games with an end date; games without one are left out.
+ */
+export async function steamDiscountEnds(appids) {
+  const ends = new Map();
+  for (let i = 0; i < appids.length; i += 50) {
+    const input = {
+      ids: appids.slice(i, i + 50).map((appid) => ({ appid })),
+      context: { language: "english", country_code: "US" },
+      data_request: { include_all_purchase_options: true },
+    };
+    const json = await http(
+      `https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=${encodeURIComponent(JSON.stringify(input))}`,
+      { json: true }
+    );
+    for (const item of json?.response?.store_items ?? []) {
+      const dates = (item.best_purchase_option?.active_discounts ?? [])
+        .map((discount) => Number(discount.discount_end_date))
+        .filter((seconds) => seconds > 0);
+      if (dates.length) ends.set(item.appid, new Date(Math.min(...dates) * 1000).toISOString());
+    }
+    await sleep(POLITE_PAUSE_MS);
+  }
+  return ends;
+}
+
+/**
+ * Full (not discounted) Steam price of each Humble Choice game, in USD and EUR:
+ * game.fullUsd / game.fullEur. The page adds them up into "worth €… on Steam".
+ * A game Steam has no price for keeps no value (the page then says "at least").
+ */
+export async function addHumbleValue(data) {
+  const games = (data.humble?.games ?? []).filter((game) => game.appid);
+  for (const game of games) {
+    try {
+      const usd = await steamPrice(game.appid, "us");
+      await sleep(POLITE_PAUSE_MS);
+      const eur = await steamPrice(game.appid, config.euroCountry);
+      await sleep(POLITE_PAUSE_MS);
+      if (usd) game.fullUsd = usd.initial; else delete game.fullUsd;
+      if (eur) game.fullEur = eur.initial; else delete game.fullEur;
+    } catch (error) {
+      warn(`no Steam price for ${game.title}: ${error.message}`);
+    }
+  }
+  const total = games.reduce((sum, game) => sum + (game.fullEur ?? 0), 0);
+  log(`Humble Choice value: €${total.toFixed(2)} (${games.filter((g) => g.fullEur != null).length} of ${games.length} games priced)`);
+}
+
+/** Set game.endsAt (when the discount ends) on every Steam deal on the page. Humble games are skipped. */
+export async function addDiscountEnds(data) {
+  const games = [...(data.dealTiers ?? []), ...(data.historicalDeals ?? [])]
+    .flatMap((group) => group.games ?? [])
+    .filter((game) => game.appid);
+  const ends = await steamDiscountEnds([...new Set(games.map((game) => game.appid))]);
+  for (const game of games) {
+    if (ends.has(game.appid)) game.endsAt = ends.get(game.appid);
+    else delete game.endsAt;
+  }
+  log(`discount end dates: ${games.filter((game) => game.endsAt).length} of ${games.length} deals`);
+}
+
 async function fetchSearchPage(sortBy, start) {
   const query = new URLSearchParams({
     query: "",

@@ -3,7 +3,7 @@
 
 (() => {
   "use strict";
-  const { byId, make, makeLink } = window.dealium;
+  const { byId, make, makeLink, seen } = window.dealium;
 
   const HUMBLE_URL = "https://www.humblebundle.com/membership";
   const steamAppUrl = (appid) => `https://store.steampowered.com/app/${appid}/`;
@@ -82,6 +82,34 @@
     return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
   }
 
+  /** Small "ends in 2d" tag next to the discount. Its text is kept current by updateEndsTags(). */
+  function makeEndsTag(endsAt) {
+    const tag = make("span", "game-ends");
+    tag.dataset.ends = endsAt;
+    tag.title = `Discount ends ${new Date(endsAt).toLocaleString(undefined, {
+      weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+    })}`;
+    updateEndsTag(tag);
+    return tag;
+  }
+
+  /** "ends in 3d", "ends in 5h", "ends in 40m"; hidden once the discount is over. Last day is highlighted. */
+  function updateEndsTag(tag) {
+    const left = Date.parse(tag.dataset.ends) - Date.now();
+    tag.hidden = !(left > 0);
+    if (tag.hidden) return;
+    const minutes = Math.floor(left / 60000);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+    tag.textContent = `ends in ${days >= 1 ? `${days}d` : hours >= 1 ? `${hours}h` : `${Math.max(minutes, 1)}m`}`;
+    tag.classList.toggle("game-ends--soon", hours < 24);
+  }
+
+  function updateEndsTags() {
+    for (const tag of document.querySelectorAll(".game-ends")) updateEndsTag(tag);
+  }
+  setInterval(updateEndsTags, 60000);
+
   function makeBattlenetBadge() {
     const badge = make("span", "humble-badge");
     const logo = make("img");
@@ -106,8 +134,10 @@
     info.appendChild(make("span", "game-title", game.title));
 
     if (kind === "steam") {
-      top.appendChild(make("span", "game-tag", `-${game.discount}%`));
-      top.appendChild(makeSteamPrice(game));
+      const left = make("span", "game-top-left");
+      left.appendChild(make("span", "game-tag", `-${game.discount}%`));
+      if (game.endsAt) left.appendChild(makeEndsTag(game.endsAt));
+      top.append(left, makeSteamPrice(game));
       const genreLine = [game.genre, game.note].filter(Boolean).join(" \u00b7 ");
       if (genreLine) info.appendChild(make("span", "steam-genre", genreLine));
     } else {
@@ -118,6 +148,13 @@
     if (game.review?.percent != null) info.appendChild(makeReviewStars(game.review));
 
     tile.append(top, info);
+
+    if (seen.isNew(game.appid)) {
+      const dot = make("span", "game-new");
+      dot.title = "New since your last visit";
+      dot.appendChild(make("span", "sr-only", "New since your last visit"));
+      tile.appendChild(dot);
+    }
     return tile;
   }
 
