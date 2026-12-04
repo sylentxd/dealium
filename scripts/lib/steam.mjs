@@ -171,25 +171,87 @@ export async function addReviews(data, scanned = []) {
  */
 export async function steamDiscountEnds(appids) {
   const ends = new Map();
+  for (const item of await storeItems(appids, { include_all_purchase_options: true })) {
+    const dates = (item.best_purchase_option?.active_discounts ?? [])
+      .map((discount) => Number(discount.discount_end_date))
+      .filter((seconds) => seconds > 0);
+    if (dates.length) ends.set(item.appid, new Date(Math.min(...dates) * 1000).toISOString());
+  }
+  return ends;
+}
+
+/** Steam's store-browse API: details for many games at once (50 per request). dataRequest picks what. */
+async function storeItems(appids, dataRequest) {
+  const items = [];
   for (let i = 0; i < appids.length; i += 50) {
     const input = {
       ids: appids.slice(i, i + 50).map((appid) => ({ appid })),
       context: { language: "english", country_code: "US" },
-      data_request: { include_all_purchase_options: true },
+      data_request: dataRequest,
     };
     const json = await http(
       `https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=${encodeURIComponent(JSON.stringify(input))}`,
       { json: true }
     );
-    for (const item of json?.response?.store_items ?? []) {
-      const dates = (item.best_purchase_option?.active_discounts ?? [])
-        .map((discount) => Number(discount.discount_end_date))
-        .filter((seconds) => seconds > 0);
-      if (dates.length) ends.set(item.appid, new Date(Math.min(...dates) * 1000).toISOString());
+    items.push(...(json?.response?.store_items ?? []));
+    await sleep(POLITE_PAUSE_MS);
+  }
+  return items;
+}
+
+/** Number of Steam achievements a game has (0 when it has none). */
+export async function steamAchievementCount(appid) {
+  const json = await http(
+    `https://store.steampowered.com/api/appdetails?appids=${appid}&filters=achievements`,
+    { json: true }
+  );
+  return Number(json?.[appid]?.data?.achievements?.total ?? 0);
+}
+
+/**
+ * Two small facts for every game on the page (Steam deals and Humble Choice):
+ *   game.achievements = how many Steam achievements it has (left out when it has none)
+ *   game.deckVerified = true when Steam lists it as "Steam Deck Verified" (left out otherwise)
+ * A failed lookup keeps what the game had before.
+ */
+export async function addSteamExtras(data) {
+  const groups = [...(data.dealTiers ?? []), ...(data.historicalDeals ?? []), data.humble].filter(Boolean);
+  const games = groups.flatMap((group) => group.games ?? []).filter((game) => game.appid);
+  const appids = [...new Set(games.map((game) => game.appid))];
+
+  // Steam Deck: compatibility category 3 = Verified (2 = Playable, 1 = Unsupported, 0 = unknown).
+  try {
+    const verified = new Set(
+      (await storeItems(appids, { include_platforms: true }))
+        .filter((item) => item.platforms?.steam_deck_compat_category === 3)
+        .map((item) => item.appid)
+    );
+    for (const game of games) {
+      if (verified.has(game.appid)) game.deckVerified = true;
+      else delete game.deckVerified;
+    }
+  } catch (error) {
+    warn(`Steam Deck lookup failed: ${error.message}`);
+  }
+
+  // Achievements: one request per game.
+  const counts = new Map();
+  for (const appid of appids) {
+    try {
+      counts.set(appid, await steamAchievementCount(appid));
+    } catch (error) {
+      warn(`no achievement count for ${appid}: ${error.message}`);
     }
     await sleep(POLITE_PAUSE_MS);
   }
-  return ends;
+  for (const game of games) {
+    if (!counts.has(game.appid)) continue;
+    if (counts.get(game.appid) > 0) game.achievements = counts.get(game.appid);
+    else delete game.achievements;
+  }
+
+  log(`Steam Deck Verified: ${games.filter((g) => g.deckVerified).length}, ` +
+      `with achievements: ${games.filter((g) => g.achievements).length} of ${games.length} games`);
 }
 
 /**

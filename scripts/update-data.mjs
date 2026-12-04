@@ -5,7 +5,8 @@
 //   node scripts/update-data.mjs --reviews  only refresh the review scores (stars)
 //   node scripts/update-data.mjs --ends     only refresh when each discount ends ("ends in" tags)
 //   node scripts/update-data.mjs --humble-value  only refresh the Humble Choice games' full Steam prices
-//   (the three flags above can be combined)
+//   node scripts/update-data.mjs --extras   only refresh achievement counts and Steam Deck Verified
+//   (the flags above can be combined)
 //
 // What it refreshes:
 //   - Steam deals in three price sections, with Steam's own USD and EUR prices (never converted)
@@ -20,7 +21,7 @@ import { config, historicalGroups } from "./lib/config.mjs";
 import { readData, writeData, fingerprint } from "./lib/data-files.mjs";
 import { log, warn } from "./lib/util.mjs";
 import {
-  scanBestReviewed, scanRecentReleases, buildTiers, addReviews, addDiscountEnds, addHumbleValue,
+  scanBestReviewed, scanRecentReleases, buildTiers, addReviews, addDiscountEnds, addHumbleValue, addSteamExtras,
 } from "./lib/steam.mjs";
 import { findBiggestDiscountsEver, findFirstDiscounts } from "./lib/itad.mjs";
 import { refreshHumble } from "./lib/humble.mjs";
@@ -41,6 +42,7 @@ const partialSteps = {
   "--reviews": () => addReviews(data),
   "--ends": () => addDiscountEnds(data),
   "--humble-value": () => addHumbleValue(data),
+  "--extras": () => addSteamExtras(data),
 };
 const requested = Object.keys(partialSteps).filter((flag) => process.argv.includes(flag));
 if (requested.length) {
@@ -136,7 +138,14 @@ try {
   warn(`Humble value update failed: ${error.message}`);
 }
 
-// 7. Save only if something changed ---------------------------------------------
+// 7. Achievement counts and Steam Deck Verified -----------------------------------
+try {
+  await addSteamExtras(data);
+} catch (error) {
+  warn(`Achievement / Steam Deck update failed: ${error.message}`);
+}
+
+// 8. Save only if something changed ---------------------------------------------
 if (fingerprint(data) !== before) {
   data.updated = new Date().toISOString();
   await writeData(data);

@@ -41,8 +41,11 @@
   --review-star-empty: #4a4a4a;  /* the rest */
   --ends-soon: #ff4d4d;          /* "ends in" tag in the last 24 hours (red) */
   --new-dot: #3ddc84;            /* "new since your last visit" dot (green) */
+  --deck-verified: #59bf40;      /* Steam Deck Verified icon (green check) */
 
   --content-width: 76rem;
+  --tile-gap: 0.7rem;       /* space between game tiles */
+  --column-split: 2.5rem;   /* gap between the Steam 90% and Humble Choice columns */
 
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -109,10 +112,16 @@ main {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 3.5rem clamp(2.5rem, 7vw, 6rem);
+  gap: 3.5rem var(--column-split);
 }
 
 .column { min-width: 0; }
+
+/* The countdowns themselves keep the wider space between them. */
+.column:first-child > .countdown,
+.column:first-child > .timezone-row {
+  margin-right: max(0px, calc(clamp(2.5rem, 7vw, 6rem) - var(--column-split)));
+}
 
 /* The big clickable countdown card. */
 .countdown {
@@ -247,10 +256,12 @@ main {
 
 /* 4. Game tiles --------------------------------------------------------- */
 
+/* Under the countdowns: two tiles per row, or one when two would be too narrow for the
+   stars / achievements / Deck line to fit on one line (16rem per tile, same as the sections below). */
 .game-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--tile-gap);
 }
 
 /* One tile = one game. Layers, back to front:
@@ -263,7 +274,7 @@ main {
   flex-direction: column;
   justify-content: space-between;
   gap: 1.5rem;
-  min-height: 6.5rem;
+  min-height: 9.375rem;          /* 150px: every tile the same height, Steam and Humble alike */
   padding: 0.9rem 1rem;
   border: 2px solid var(--line);
   border-radius: 0.5rem;
@@ -331,7 +342,13 @@ main {
 
 /* Bottom block: title with the genre line under it. */
 .game-info { display: block; }
+/* Always one line. js/tiles.js shrinks the font of a title that is too long (down to about 11px),
+   so long names never make the tile taller; "…" only if even that is not enough. */
 .game-title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--text);
   font-size: 1.0625rem;
   font-weight: 500;
@@ -425,11 +442,13 @@ main {
   box-shadow: 0 0 0 2px #000, 0 0 8px var(--new-dot);
 }
 
-/* --- Review stars (both tile kinds) --- */
+/* --- Facts line under the title: review stars, achievements, Steam Deck Verified --- */
 .game-review {
   display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.2rem;
   margin-top: 0.35rem;
   color: var(--tile-genre);
   font-size: 0.75rem;
@@ -454,6 +473,17 @@ main {
   color: var(--review-star);
 }
 .review-count { color: var(--text-soft); }
+.review,
+.game-achievements,
+.game-deck {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.fact-icon { display: inline-flex; }
+.fact-icon svg { display: block; filter: drop-shadow(0 0 3px #000); }
+.game-achievements .fact-icon { color: var(--text-soft); }
+.game-deck .fact-icon { color: var(--deck-verified); }
 
 /* Strong shadow on every piece of text so it stays readable over any cover. */
 .game-tag,
@@ -482,7 +512,11 @@ main {
 }
 .deal-groups:empty { display: none; }
 .deal-groups .section-title { margin: 0 0 0.35rem; }
-.deal-groups .game-grid { grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); }
+/* 4, 2 or 1 tiles per row. (66.1rem = 4 tiles of 16rem + 3 gaps; 32.7rem = 2 tiles + 1 gap.) */
+.deal-groups { container-type: inline-size; }
+.deal-groups .game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@container (max-width: 66.09rem) { .deal-groups .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 32.69rem) { .deal-groups .game-grid { grid-template-columns: minmax(0, 1fr); } }
 
 
 /* 6. Stores ------------------------------------------------------------- */
@@ -672,6 +706,8 @@ main {
 
 @media (max-width: 760px) {
   .countdowns { grid-template-columns: 1fr; gap: 3rem; }
+  .column:first-child > .countdown,
+  .column:first-child > .timezone-row { margin-right: 0; }
   .countdown-units { gap: 0.4rem; }
   .unit-number,
   .unit-colon { font-size: clamp(2.25rem, 12vw, 4.25rem); }

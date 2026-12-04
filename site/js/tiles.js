@@ -61,9 +61,9 @@
    * and the number of reviews. The tooltip gives Steam's own wording, e.g. "Very Positive".
    */
   function makeReviewStars(review) {
-    const line = make("span", "game-review");
+    const box = make("span", "review");
     const count = Number(review.count).toLocaleString("en-US");
-    line.title = `${review.label}: ${review.percent}% of ${count} Steam reviews are positive`;
+    box.title = `${review.label}: ${review.percent}% of ${count} Steam reviews are positive`;
 
     const stars = make("span", "review-stars");
     stars.setAttribute("aria-hidden", "true");
@@ -71,9 +71,52 @@
     stars.append(make("span", "review-stars-empty", "★★★★★"),
                  make("span", "review-stars-full", "★★★★★"));
 
-    line.append(stars, make("span", "review-percent", `${review.percent}%`));
-    line.appendChild(make("span", "review-count", `(${compactCount(review.count)})`));
-    line.appendChild(make("span", "sr-only", line.title));
+    box.append(stars, make("span", "review-percent", `${review.percent}%`));
+    box.appendChild(make("span", "review-count", `(${compactCount(review.count)})`));
+    box.appendChild(make("span", "sr-only", box.title));
+    return box;
+  }
+
+  // Small line icons (fixed markup, no game data inside).
+  const TROPHY_ICON =
+    '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">' +
+    '<path d="M4.5 2.5h7v3.5a3.5 3.5 0 0 1-7 0z"/><path d="M4.5 3.5H2.5v1a2 2 0 0 0 2 2M11.5 3.5h2v1a2 2 0 0 1-2 2"/>' +
+    '<path d="M8 9.5v3M5.5 13.5h5"/></svg>';
+  const DECK_ICON =
+    '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">' +
+    '<circle cx="8" cy="8" r="7" fill="currentColor"/>' +
+    '<path d="M4.8 8.2l2.1 2.1 4.3-4.5" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /** A small icon with text beside it, a tooltip, and the same text for screen readers. */
+  function makeIconFact(className, iconSvg, text, label) {
+    const fact = make("span", className);
+    fact.title = label;
+    const icon = make("span", "fact-icon");
+    icon.innerHTML = iconSvg;
+    fact.appendChild(icon);
+    if (text) fact.appendChild(make("span", "", text));
+    fact.appendChild(make("span", "sr-only", label));
+    return fact;
+  }
+
+  /**
+   * The line under the title: review stars, achievement count and the Steam Deck Verified icon.
+   * Each part only appears when the data has it; no line at all when there is nothing to show.
+   */
+  function makeFactsLine(game) {
+    const parts = [];
+    if (game.review?.percent != null) parts.push(makeReviewStars(game.review));
+    if (game.achievements > 0) {
+      parts.push(makeIconFact("game-achievements", TROPHY_ICON, String(game.achievements),
+        `${game.achievements} Steam achievements`));
+    }
+    if (game.deckVerified) {
+      parts.push(makeIconFact("game-deck", DECK_ICON, "", "Steam Deck Verified"));
+    }
+    if (parts.length === 0) return null;
+
+    const line = make("span", "game-review");
+    line.append(...parts);
     return line;
   }
 
@@ -145,7 +188,8 @@
       if (game.battlenetKey) top.appendChild(makeBattlenetBadge());
       if (game.genre) info.appendChild(make("span", "humble-genre", game.genre));
     }
-    if (game.review?.percent != null) info.appendChild(makeReviewStars(game.review));
+    const facts = makeFactsLine(game);
+    if (facts) info.appendChild(facts);
 
     tile.append(top, info);
 
@@ -160,7 +204,33 @@
 
   function fillGameGrid(container, games, kind) {
     container.replaceChildren(...(games ?? []).map((game, index) => createGameTile(game, kind, index)));
+    for (const title of container.querySelectorAll(".game-title")) titleWatcher?.observe(title);
   }
+
+  // --- Long titles: shrink the text instead of growing the tile ---------------------------
+  const MIN_TITLE_PX = 11;
+
+  /** Make one title fit on one line: back to the normal size, then smaller until it fits. */
+  function fitTitle(title) {
+    title.style.fontSize = "";
+    if (title.clientWidth === 0 || title.scrollWidth <= title.clientWidth) return;
+    let size = parseFloat(getComputedStyle(title).fontSize);
+    size = Math.max(MIN_TITLE_PX, Math.floor(size * (title.clientWidth / title.scrollWidth) * 2) / 2);
+    title.style.fontSize = `${size}px`;
+    while (title.scrollWidth > title.clientWidth && size > MIN_TITLE_PX) {   // fine-tune (rounding, kerning)
+      size -= 0.5;
+      title.style.fontSize = `${size}px`;
+    }
+  }
+
+  // Re-fit whenever a title's width changes (window resize, layout changes).
+  // Changing the font size does not change the title's width, so this never loops.
+  const titleWatcher = "ResizeObserver" in window
+    ? new ResizeObserver((entries) => entries.forEach((entry) => fitTitle(entry.target)))
+    : null;
+
+  // The web font changes text widths once it has loaded: fit everything again then.
+  document.fonts?.ready.then(() => document.querySelectorAll(".game-title").forEach(fitTitle));
 
   /** The extra sections under the countdowns: 70%, 50%, biggest discount ever, first discounts. */
   function fillDealGroups(groups) {

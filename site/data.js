@@ -26,7 +26,9 @@ window.DEALIUM_DATA = {
             "percent": 91,
             "count": 145598
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 45
         },
         {
           "appid": 641990,
@@ -41,7 +43,8 @@ window.DEALIUM_DATA = {
             "percent": 90,
             "count": 11462
           },
-          "endsAt": "2026-12-05T18:00:00.000Z"
+          "endsAt": "2026-12-05T18:00:00.000Z",
+          "achievements": 58
         },
         {
           "appid": 920210,
@@ -56,7 +59,9 @@ window.DEALIUM_DATA = {
             "percent": 89,
             "count": 26854
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 45
         },
         {
           "appid": 976310,
@@ -71,7 +76,9 @@ window.DEALIUM_DATA = {
             "percent": 86,
             "count": 26150
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 58
         },
         {
           "appid": 1659040,
@@ -86,7 +93,9 @@ window.DEALIUM_DATA = {
             "percent": 88,
             "count": 32706
           },
-          "endsAt": "2026-12-15T18:00:00.000Z"
+          "endsAt": "2026-12-15T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 83
         },
         {
           "appid": 356190,
@@ -101,7 +110,9 @@ window.DEALIUM_DATA = {
             "percent": 88,
             "count": 37289
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 72
         },
         {
           "appid": 552500,
@@ -116,7 +127,8 @@ window.DEALIUM_DATA = {
             "percent": 90,
             "count": 44154
           },
-          "endsAt": "2026-12-10T18:00:00.000Z"
+          "endsAt": "2026-12-10T18:00:00.000Z",
+          "achievements": 26
         },
         {
           "appid": 815370,
@@ -131,7 +143,9 @@ window.DEALIUM_DATA = {
             "percent": 85,
             "count": 27833
           },
-          "endsAt": "2026-12-06T09:00:00.000Z"
+          "endsAt": "2026-12-06T09:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 68
         },
         {
           "appid": 924970,
@@ -146,7 +160,8 @@ window.DEALIUM_DATA = {
             "percent": 71,
             "count": 25510
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "achievements": 93
         }
       ]
     },
@@ -168,7 +183,8 @@ window.DEALIUM_DATA = {
             "percent": 97,
             "count": 234495
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "achievements": 156
         },
         {
           "appid": 504230,
@@ -183,7 +199,9 @@ window.DEALIUM_DATA = {
             "percent": 97,
             "count": 63392
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 32
         },
         {
           "appid": 282140,
@@ -198,7 +216,9 @@ window.DEALIUM_DATA = {
             "percent": 95,
             "count": 25052
           },
-          "endsAt": "2026-12-16T17:00:00.000Z"
+          "endsAt": "2026-12-16T17:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 10
         },
         {
           "appid": 1174180,
@@ -213,7 +233,8 @@ window.DEALIUM_DATA = {
             "percent": 92,
             "count": 328973
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "achievements": 51
         },
         {
           "appid": 632470,
@@ -228,7 +249,9 @@ window.DEALIUM_DATA = {
             "percent": 92,
             "count": 58761
           },
-          "endsAt": "2026-12-11T17:00:00.000Z"
+          "endsAt": "2026-12-11T17:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 45
         },
         {
           "appid": 262060,
@@ -243,7 +266,9 @@ window.DEALIUM_DATA = {
             "percent": 90,
             "count": 57731
           },
-          "endsAt": "2026-12-06T18:00:00.000Z"
+          "endsAt": "2026-12-06T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 126
         },
         {
           "appid": 107410,
@@ -258,7 +283,8 @@ window.DEALIUM_DATA = {
             "percent": 91,
             "count": 111955
           },
-          "endsAt": "2026-12-04T15:00:00.000Z"
+          "endsAt": "2026-12-04T15:00:00.000Z",
+          "achievements": 123
         },
         {
           "appid": 208650,
@@ -273,7 +299,9 @@ window.DEALIUM_DATA = {
             "percent": 92,
             "count": 52574
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 113
         },
         {
           "appid": 1091500,
@@ -288,7 +316,9 @@ window.DEALIUM_DATA = {
             "percent": 89,
             "count": 406424
           },
-          "endsAt": "2026-12-11T01:00:00.000Z"
+          "endsAt": "2026-12-11T01:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 57
         }
       ]
     },
@@ -310,7 +340,9 @@ window.DEALIUM_DATA = {
             "percent": 96,
             "count": 254064
           },
-          "endsAt": "2026-12-11T01:00:00.000Z"
+          "endsAt": "2026-12-11T01:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 78
         },
         {
           "appid": 1332010,
@@ -325,7 +357,9 @@ window.DEALIUM_DATA = {
             "percent": 97,
             "count": 80411
           },
-          "endsAt": "2026-12-05T18:00:00.000Z"
+          "endsAt": "2026-12-05T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 24
         },
         {
           "appid": 753640,
@@ -340,7 +374,9 @@ window.DEALIUM_DATA = {
             "percent": 95,
             "count": 54204
           },
-          "endsAt": "2026-12-05T18:00:00.000Z"
+          "endsAt": "2026-12-05T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 31
         },
         {
           "appid": 1931770,
@@ -355,7 +391,9 @@ window.DEALIUM_DATA = {
             "percent": 98,
             "count": 13606
           },
-          "endsAt": "2026-12-11T18:00:00.000Z"
+          "endsAt": "2026-12-11T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 25
         },
         {
           "appid": 508440,
@@ -370,7 +408,9 @@ window.DEALIUM_DATA = {
             "percent": 98,
             "count": 85576
           },
-          "endsAt": "2026-12-05T17:00:00.000Z"
+          "endsAt": "2026-12-05T17:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 64
         },
         {
           "appid": 632360,
@@ -385,7 +425,8 @@ window.DEALIUM_DATA = {
             "percent": 95,
             "count": 166002
           },
-          "endsAt": "2026-12-04T18:00:00.000Z"
+          "endsAt": "2026-12-04T18:00:00.000Z",
+          "achievements": 205
         },
         {
           "appid": 233860,
@@ -415,7 +456,9 @@ window.DEALIUM_DATA = {
             "percent": 96,
             "count": 33334
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 60
         },
         {
           "appid": 374320,
@@ -430,7 +473,9 @@ window.DEALIUM_DATA = {
             "percent": 94,
             "count": 108290
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 43
         },
         {
           "appid": 602960,
@@ -445,7 +490,8 @@ window.DEALIUM_DATA = {
             "percent": 95,
             "count": 29348
           },
-          "endsAt": "2026-12-16T14:00:00.000Z"
+          "endsAt": "2026-12-16T14:00:00.000Z",
+          "achievements": 76
         },
         {
           "appid": 312520,
@@ -460,7 +506,8 @@ window.DEALIUM_DATA = {
             "percent": 94,
             "count": 31428
           },
-          "endsAt": "2026-12-05T16:00:00.000Z"
+          "endsAt": "2026-12-05T16:00:00.000Z",
+          "achievements": 47
         },
         {
           "appid": 570940,
@@ -475,7 +522,8 @@ window.DEALIUM_DATA = {
             "percent": 92,
             "count": 50219
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "achievements": 41
         },
         {
           "appid": 848450,
@@ -490,7 +538,9 @@ window.DEALIUM_DATA = {
             "percent": 89,
             "count": 55830
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 13
         },
         {
           "appid": 1465360,
@@ -505,7 +555,9 @@ window.DEALIUM_DATA = {
             "percent": 89,
             "count": 19823
           },
-          "endsAt": "2026-12-04T18:00:00.000Z"
+          "endsAt": "2026-12-04T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 37
         }
       ]
     }
@@ -529,7 +581,9 @@ window.DEALIUM_DATA = {
             "percent": 73,
             "count": 17781
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 50
         },
         {
           "appid": 1336490,
@@ -544,7 +598,8 @@ window.DEALIUM_DATA = {
             "percent": 95,
             "count": 19476
           },
-          "endsAt": "2026-12-05T18:00:00.000Z"
+          "endsAt": "2026-12-05T18:00:00.000Z",
+          "achievements": 80
         },
         {
           "appid": 2124490,
@@ -559,7 +614,8 @@ window.DEALIUM_DATA = {
             "percent": 94,
             "count": 24450
           },
-          "endsAt": "2026-12-09T18:00:00.000Z"
+          "endsAt": "2026-12-09T18:00:00.000Z",
+          "achievements": 43
         },
         {
           "appid": 2947440,
@@ -574,7 +630,8 @@ window.DEALIUM_DATA = {
             "percent": 81,
             "count": 9645
           },
-          "endsAt": "2026-12-09T18:00:00.000Z"
+          "endsAt": "2026-12-09T18:00:00.000Z",
+          "achievements": 56
         },
         {
           "appid": 3768760,
@@ -589,7 +646,9 @@ window.DEALIUM_DATA = {
             "percent": 90,
             "count": 22250
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 37
         },
         {
           "appid": 1355090,
@@ -604,7 +663,9 @@ window.DEALIUM_DATA = {
             "percent": 84,
             "count": 1239
           },
-          "endsAt": "2026-12-16T18:00:00.000Z"
+          "endsAt": "2026-12-16T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 37
         },
         {
           "appid": 2495100,
@@ -619,7 +680,9 @@ window.DEALIUM_DATA = {
             "percent": 93,
             "count": 6565
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 53
         },
         {
           "appid": 1385380,
@@ -634,7 +697,8 @@ window.DEALIUM_DATA = {
             "percent": 81,
             "count": 7893
           },
-          "endsAt": "2026-12-14T18:00:00.000Z"
+          "endsAt": "2026-12-14T18:00:00.000Z",
+          "achievements": 158
         },
         {
           "appid": 2904000,
@@ -649,7 +713,9 @@ window.DEALIUM_DATA = {
             "percent": 87,
             "count": 5598
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 128
         },
         {
           "appid": 2321470,
@@ -664,7 +730,9 @@ window.DEALIUM_DATA = {
             "percent": 87,
             "count": 24364
           },
-          "endsAt": "2026-12-07T18:00:00.000Z"
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 300
         }
       ]
     },
@@ -687,7 +755,8 @@ window.DEALIUM_DATA = {
             "percent": 49,
             "count": 5876
           },
-          "endsAt": "2026-12-15T18:00:00.000Z"
+          "endsAt": "2026-12-15T18:00:00.000Z",
+          "achievements": 46
         },
         {
           "appid": 4356430,
@@ -703,7 +772,9 @@ window.DEALIUM_DATA = {
             "percent": 55,
             "count": 2049
           },
-          "endsAt": "2026-12-04T18:00:00.000Z"
+          "endsAt": "2026-12-04T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 48
         }
       ]
     }
@@ -722,7 +793,9 @@ window.DEALIUM_DATA = {
           "count": 20713
         },
         "fullUsd": 49.99,
-        "fullEur": 49.99
+        "fullEur": 49.99,
+        "deckVerified": true,
+        "achievements": 38
       },
       {
         "appid": 1836730,
@@ -734,7 +807,9 @@ window.DEALIUM_DATA = {
           "count": 6327
         },
         "fullUsd": 24.99,
-        "fullEur": 24.5
+        "fullEur": 24.5,
+        "deckVerified": true,
+        "achievements": 19
       },
       {
         "appid": 2420660,
@@ -746,7 +821,9 @@ window.DEALIUM_DATA = {
           "count": 4027
         },
         "fullUsd": 19.99,
-        "fullEur": 19.99
+        "fullEur": 19.99,
+        "deckVerified": true,
+        "achievements": 18
       },
       {
         "appid": 2380050,
@@ -758,7 +835,8 @@ window.DEALIUM_DATA = {
           "count": 3301
         },
         "fullUsd": 24.99,
-        "fullEur": 24.5
+        "fullEur": 24.5,
+        "achievements": 49
       },
       {
         "appid": 2026820,
@@ -770,7 +848,9 @@ window.DEALIUM_DATA = {
           "count": 2113
         },
         "fullUsd": 14.99,
-        "fullEur": 14.99
+        "fullEur": 14.99,
+        "deckVerified": true,
+        "achievements": 59
       },
       {
         "appid": 1507580,
@@ -782,7 +862,8 @@ window.DEALIUM_DATA = {
           "count": 244
         },
         "fullUsd": 29.99,
-        "fullEur": 24.5
+        "fullEur": 24.5,
+        "achievements": 19
       },
       {
         "appid": 1963570,
@@ -794,7 +875,8 @@ window.DEALIUM_DATA = {
           "count": 1839
         },
         "fullUsd": 24.99,
-        "fullEur": 24.99
+        "fullEur": 24.99,
+        "achievements": 70
       },
       {
         "appid": 2097230,
@@ -806,7 +888,9 @@ window.DEALIUM_DATA = {
           "count": 1907
         },
         "fullUsd": 14.99,
-        "fullEur": 14.79
+        "fullEur": 14.79,
+        "deckVerified": true,
+        "achievements": 23
       },
       {
         "appid": 2205850,
@@ -818,7 +902,9 @@ window.DEALIUM_DATA = {
           "count": 834
         },
         "fullUsd": 14.99,
-        "fullEur": 14.99
+        "fullEur": 14.99,
+        "deckVerified": true,
+        "achievements": 58
       }
     ]
   },
