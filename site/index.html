@@ -1,673 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>sylent</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #000000;
-    --fg: #f2f2f2;
-    --soft: #a8a8a8;
-    --muted: #6b6b6b;
-    --line: #222222;
-    box-sizing: border-box;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    color-scheme: dark;
-  }
-  *, *::before, *::after { box-sizing: inherit; }
-  html { height: 100%; background: var(--bg); }
-  body {
-    min-height: 100%;
-    margin: 0;
-    padding: 2.5rem 1.5rem 1.5rem;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .sr {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-  }
-  main {
-    flex: 1;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(3rem, 8vh, 5rem);
-  }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>dealium</title>
 
-  .counters {
-    width: min(100%, 76rem);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3.5rem clamp(2.5rem, 7vw, 6rem);
-  }
-  .counter {
-    position: relative;
-    display: block;
-    padding-bottom: 1.75rem;
-    color: var(--fg);
-    text-decoration: none;
-    border-bottom: 1px solid var(--line);
-    outline: none;
-  }
-  .counter::after {
-    content: "";
-    position: absolute;
-    left: 0; bottom: -1px;
-    width: 100%; height: 1px;
-    background: var(--fg);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .5s cubic-bezier(.2,.7,.2,1);
-  }
-  .counter:hover::after,
-  .counter:focus-visible::after { transform: scaleX(1); }
-  .counter:focus-visible { outline: 1px solid var(--soft); outline-offset: 8px; }
-
-  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-  .name { display: inline-flex; align-items: center; gap: 0.6rem; font-size: clamp(1.125rem, 1.8vw, 1.375rem); font-weight: 400; letter-spacing: -0.01em; }
-  .name img { width: 1.4rem; height: 1.4rem; object-fit: contain; flex: none; }
-  .state { color: var(--muted); font-size: 0.9375rem; transition: color .3s; }
-  .counter:hover .state, .counter:focus-visible .state { color: var(--soft); }
-
-  .units {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.75rem;
-    margin-top: clamp(1.75rem, 4vh, 2.75rem);
-  }
-  .unit { display: block; }
-  .unit b {
-    display: block;
-    font-size: clamp(2.75rem, 6.5vw, 5.25rem);
-    font-weight: 300;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-    transition: color .3s;
-  }
-  .unit b { color: #ffffff; }
-  .unit b[data-u="d"] { font-weight: 600; }
-  .unit i {
-    display: block;
-    margin-top: 0.75rem;
-    font-style: normal;
-    font-size: 0.8125rem;
-    letter-spacing: 0.02em;
-    color: var(--soft);
-  }
-  .when { display: block; color: var(--soft); font-size: 0.875rem; min-height: 1.2em; }
-  .tzrow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 1rem; }
-  .tz {
-    appearance: auto;
-    max-width: 100%;
-    padding: 0.3rem 0.5rem;
-    border: 1px solid var(--line);
-    border-radius: 0.4rem;
-    background: #050505;
-    color: var(--soft);
-    font: inherit;
-    font-size: 0.8125rem;
-    cursor: pointer;
-    transition: border-color .3s, color .3s;
-  }
-  .tz:hover, .tz:focus-visible { border-color: #4a4a4a; color: var(--fg); outline: none; }
-
-  .cur {
-    position: fixed;
-    top: calc(1rem + env(safe-area-inset-top, 0px));
-    right: 1.25rem;
-    z-index: 5;
-    display: flex;
-    padding: 2px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: #000;
-  }
-  .cur button {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    font: inherit;
-    font-size: 0.875rem;
-    width: 2.1rem;
-    height: 1.7rem;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: background .3s, color .3s;
-  }
-  .cur button:hover { color: var(--fg); }
-  .cur button[aria-pressed="true"] { background: #161616; color: var(--fg); }
-  .cur button:focus-visible { outline: 1px solid var(--soft); }
-
-  .col { min-width: 0; }
-  .counters { align-items: start; }
-  .sub { margin: 2.5rem 0 1rem; color: var(--muted); font-size: 0.875rem; }
-  .games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-  .game {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1.5rem;
-    min-height: 6.5rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--line);
-    border-radius: 0.5rem;
-    background: #050505;
-    color: var(--fg);
-    text-decoration: none;
-    outline: none;
-    transition: border-color .3s, background .3s;
-  }
-  .game:hover, .game:focus-visible { border-color: #4a4a4a; background: #0b0b0b; }
-  .game .top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
-  .game .tag { font-size: 1.5rem; font-weight: 200; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .game .price { color: var(--muted); font-size: 0.8125rem; text-align: right; }
-  .game .title { font-size: 0.9375rem; font-weight: 400; line-height: 1.25; color: var(--soft); transition: color .3s; }
-  .game:hover .title, .game:focus-visible .title { color: var(--fg); }
-  .game .meta { display: block; }
-  .game .genre { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.8125rem; }
-  .game .price { display: inline-flex; align-items: center; gap: 0.4rem; }
-  .game .price img { display: block; height: 1.1rem; width: auto; flex: none; }
-  .game { position: relative; overflow: hidden; isolation: isolate; }
-  .game .art {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: -3;
-    transition: transform .6s cubic-bezier(.2,.7,.2,1);
-  }
-  .game::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    background: rgba(0, 0, 0, 0.7);
-    transition: background .4s;
-  }
-  .game::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0) 70%);
-    transition: opacity .4s;
-  }
-  .game:hover::before, .game:focus-visible::before { background: rgba(0, 0, 0, 0); }
-  .game:hover::after, .game:focus-visible::after { opacity: 0.6; }
-  .game:hover .art, .game:focus-visible .art { transform: scale(1.04); }
-  .game .tag, .game .title, .game .price, .game .genre {
-    text-shadow:
-      0 0 1px #000,
-      0 0 2px #000,
-      0 0 4px #000,
-      0 1px 6px rgba(0, 0, 0, 1),
-      0 2px 10px rgba(0, 0, 0, 1),
-      0 3px 20px rgba(0, 0, 0, 0.95),
-      0 0 32px rgba(0, 0, 0, 0.85);
-  }
-  .game .price img {
-    filter:
-      drop-shadow(0 0 1px #000)
-      drop-shadow(0 0 3px #000)
-      drop-shadow(0 1px 6px rgba(0, 0, 0, 1))
-      drop-shadow(0 2px 12px rgba(0, 0, 0, 0.95));
-  }
-  .game .tag { font-weight: 300; color: #ffffff; }
-  .game .title { font-weight: 500; }
-  .game .price, .game .genre { font-weight: 500; }
-  .game .title { color: var(--fg); }
-  .game .price { color: #d4d4d4; }
-  .game .genre { color: #c4c4c4; }
-  @media (prefers-reduced-motion: reduce) { .game .art, .game::before, .game::after { transition: none; } }
-  .note { margin: 1rem 0 0; color: var(--muted); font-size: 0.75rem; }
-  @media (prefers-reduced-motion: reduce) { .game, .game .title { transition: none; } }
-
-  .stores { width: min(100%, 76rem); }
-  .stores .sub { margin: 0 0 1rem; }
-  .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.75rem; }
-  .store {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1.75rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--line);
-    border-radius: 0.5rem;
-    background: #050505;
-    color: var(--fg);
-    text-decoration: none;
-    outline: none;
-    transition: border-color .3s, background .3s;
-  }
-  .store:hover, .store:focus-visible { border-color: #4a4a4a; background: #0b0b0b; }
-  .store .sname { font-size: 1rem; font-weight: 400; color: var(--soft); transition: color .3s; }
-  .store:hover .sname, .store:focus-visible .sname { color: var(--fg); }
-  .store .scount { font-size: 1.75rem; font-weight: 200; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
-  .store .scount small { margin-left: 0.4rem; font-size: 0.8125rem; letter-spacing: 0; color: var(--muted); }
-  .stores .note a { color: var(--soft); text-decoration: underline; text-decoration-color: #333; text-underline-offset: 3px; }
-  .stores .note a:hover { color: var(--fg); }
-  @media (prefers-reduced-motion: reduce) { .store, .store .sname { transition: none; } }
-
-  .socials {
-    width: 100%;
-    margin-top: 2rem;
-    display: flex;
-    justify-content: center;
-    justify-content: safe center;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 0 0.95rem;
-    padding: 1rem 0 0.5rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    white-space: nowrap;
-  }
-  .socials::-webkit-scrollbar { display: none; }
-  .socials a {
-    flex-shrink: 0;
-    position: relative;
-    padding-bottom: 0.35rem;
-    color: #4f4f4f;
-    font-size: 0.8125rem;
-    text-decoration: none;
-    transition: color .3s;
-    outline: none;
-  }
-  .socials a::after {
-    content: "";
-    position: absolute;
-    left: 0; bottom: 0;
-    width: 100%; height: 1px;
-    background: var(--fg);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .45s cubic-bezier(.2,.7,.2,1);
-  }
-  .socials a:hover, .socials a:focus-visible { color: var(--fg); }
-  .socials a:hover::after, .socials a:focus-visible::after { transform: scaleX(1); }
-  .socials .sep { color: #262626; font-size: 0.8125rem; padding-bottom: 0.35rem; user-select: none; }
-
-  @media (max-width: 760px) {
-    .counters { grid-template-columns: 1fr; gap: 3rem; }
-    .unit b { font-size: clamp(2.75rem, 15vw, 4.25rem); }
-    .socials .sep { display: none; }
-    .socials { gap: 0 1rem; }
-    .socials a { font-size: 0.6875rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .counter::after, .socials a, .socials a::after, .unit b, .state { transition: none; }
-  }
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
-  <div class="cur" role="group" aria-label="Currency">
-    <button type="button" data-cur="EUR" aria-pressed="true">€</button>
-    <button type="button" data-cur="USD" aria-pressed="false">$</button>
+  <!-- Currency switch: prices on every tile follow it. -->
+  <div class="currency-switch" role="group" aria-label="Currency">
+    <button type="button" data-currency="EUR" aria-pressed="true">€</button>
+    <button type="button" data-currency="USD" aria-pressed="false">$</button>
   </div>
-  <h1 class="sr">sylent</h1>
+
+  <h1 class="sr-only">dealium</h1>
 
   <main>
-    <section class="counters" aria-label="Countdowns">
-      <div class="col">
-      <a class="counter" id="steam" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
-        <span class="head">
-          <span class="name"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAAR/UlEQVR42r2beXhV5bXGf+v79j5DJghBDCgyCw1OSOtVi0XrgEVv7RSqYJF6W6faa68Faa/PFSlquXWqQ53qxWKpVkDFGYoiQSogKEaRQYPIKJiEDCTk5Jy9v3X/2CchQWSQ2J3n+yN5ztl7vXut9a53fd+KcPiXgeEGyoK2fzyiV0lxxtkBiuknqj3VUCRKDgBKIyJVoJtFTEXacxWNH7/3WfvbDvegzAHucIyTwwNWKjArBKB//3inptzTERkBDBPRQSBFIrKfxyiqCqqVKqwBWWRw82o2Fy7d88JKLcxygP4LAZbaFmAFPYf2E8JxID8WZABiQF1keGTT/owTwCCCICAGVQeqqxWetM5Or9m2YvPez/wqAZqWkOl05Al9nO9PAP2JMSYva5hTVSeR28wh3F8Bp6oqIhYxIiI452oFHssQ3tm0pXxr9n5yKGFrD81rqx0M9/KO6nqDGjvDGDMM1ZhTF6ACiGmzZI89B1zS7nuKc86FguSIsacZZKyf36M5s+vTZdHLKLWwWjvQg8M9KAtyjx56PMgjRuyp6gIUDQSxh5nL+/WsoqGI8UQsquECQ3hl/ZaVFS02dQDALLjuQy/BmEcQyVMXftXA9g3UeJ6qVqtmftq0beULBwPSHgy4RPdv/Eas9yBoTFVDwXiHGIKHuwTEqLpQRHJFvEu8/O6Vwa4lyyIbN7ovATACF+9+yhRj/d/hghBFEGM61HgVEEHEYIxBjEWMQURQJKLf7Gf20CyKeBd6uT0ag4Y3F+8PpOzfc6f8FuPfhssE0cuQDg9Jaw3OKU2pZkinwWXtNAZiMZKJOMYYwjBsH7EQYjxPw8w1zduXP/hF4SpfVOP8bqdcYjz/CTTocHCKYo3FOUdz3S5IxBnQ7xgGDejNkUd0AWBH5U7WffQJH67fBKlmYp3ysMYSujCqmRFIh1irLhyZ3r7slX3Vyr2MnmRgsosVn1KieCtA423i47AvyYLzPI+mXY34MZ9LR32Hn465iG8MKSGRiLf7fKo5zYqVq3nsb88zY+ZLpJvTJPPzCIIAQVDUIUZQrbUwJLV9yaa966S0f36pYejHxtsSXybGDEHDkIgtO8x31vNI7azjxJNLeOju/+bUrx8PgHNKGIYYY6Lf1WGNaf192dsfcPX1t7FyxSoSXToRBkHLKwsRz6LBwsz2Jd+GUtPWi3bv0Ixpn9+KjY0RDQLBeJGI6pgfz/NI1ezi3BHDmPv0/fTrfTTpdAZrLSKCtQZjBGMEmyUagHQ6Q6+exYwZNZKVH3zE2vc/JJ6bg7qI9QQXiIn1ldyjdriGeW+1FQLSRoJpovi0YxzeaoQEWWnScWRiSTU0cuIJg1j8yp/JzUmQTmeIxXwad6d4cvY8nnu5jHUfb0YVBvQ5mu9+5wxGl55PQV5O62ebUs2cMfIK3nlnNYn83BbycREjU5tGB7F9cVVLqJqs9wRQh3eTWD9HwAlGBENHrTBUEvEE0x+8uR24RUvLGXLGpfz8sl/z0qtLETFYa/lH2XKuvvwGTjx9NK+98TaxmE86nSGZiDP9wZtJJpOEgUPEEPkcJ9bvEhcmZOWctHjOwKww3m1YXxEzBhc6MLYja53neaRrGxg39nucUNKP5iy4N5aUc94FV1Oxfgu33X0Tm8rnsG7ZU6xd+nc2lc/hrgduYdunVYy48BpeXbSCWMynOZ1h8MA+/Me4H5Cua8SzXktTYnFOwV6Ze+Rp3bJ5aKS1oPc463/FeDdENU+8jq53LghYvuAxji/pi6qyq6GJId8ay/bNn/Ly83/izG8O2ef3lr2zmvMuuIb8zgWUvzmDwk55iAir133C0DPHgbV78kg1wPoeYWZi6tOFf4DhXtSJ9xqeQBkdlZaOVSrGWJqb0pSU9Oe4r/UldA5jDH+dOZcN5auYcst1nPnNITSnMzjVNqVcaU5n+LeTS7jj9vFsXfsh02a8GBV95ygZ2JvjBg+guSmNMVlZLGJQVUQui4imLDQA8Yw3zJjY0ZEMko4FKAbNhJxY0h9jBHURiNnPl5HXoyeXXzIS5xy+52HalFsRIeZ7OKdc+sNzKerXj9nPl7WCFxFOKOkP6QAjLa2nMagi4pUki2uGAGoiKjUXiFgVjOtIYhFMRAIOCjsXtLJpJhPw0fqtDBzUl8LO+YhkaWJvYZAFnEzGOX7wACo2bKMp1ZzNO+he3DXiT2n3zFDERw0jAaIMFRmmqCCYju6AFEGN4fRTjstKTCEIlNApvucd1B1A8L3Im85pq66ypm1v3WK3SvRyzLcAvORR5x8FOlAUwEpHQvM8j/qqWsZcegGlF50Z5Z8IsZhPr6OL+Wj9VnY3pSKJlg079pbUIgRByJqPNtPzqCPJScYJghDPs1RW14ExWRlhWr5lQEFlcGHfczoZY+0gY7x8EVTEiEg2rA5jIQZrPVKpNL369eSe265tzZswjGTiBeedSvX6Tcx55U2MCJnM5/vWTCaDEWHuguVseb+Ckeeemm2jomvNh5uRWAyl7fNttIVlTLfmIN7fWM8f4McSGGudGENHLGMsYj0yGceDd/0XRV0KcE4j6ZDVlpePGUmX3j254cYHqdiwjVjMByB0jjDbMsViPlu2VfGrifeR3+NIrrzs31FVPGvYtPUzyj/YQDI3p7VNbbOcsTEjavqZ+tqGY2rrGgkceLEY1vMRY6Na/yWXH/epr9nFtVf+gO+cfQpBGGKtac3B0DmO7tGVe+/4FVs/2c5Z35/AnJffJJ0JsMZgjSEIQ155bTlnfW8C61d/wt23X0efXsWkMwEiwhNPv07tznri8XiUh+1sMGqsB57pKa+WrXxgXtm7V//1qX+E27dXWy/uk5eTiMLJOfQQt1utMexuSnFsv6NY8vIfyUnGEJHP5VcYOqw1TPv7fK694X6aKmsYePJATijpg4iwau1GVq9Yg985n3unXsNVY0eSyQStuXfy2ddSU9cQkc/njNRQjG/VZaaKqv4Z+Nn2z2rC2S8utn97eiEryj8iCELy85L4/h72Oph+T0Roakrx2jO/55vfKGkFsq8rdFFLtG79Vv407UXmLljB5m1VKHBUcRdGnDWUay+/kJJjjyEIwtaOY9QVU5n9/GIKO+cRhOG+eoIIYJi5R8IwfFiVK6w1IWCdKgsWl/P4zAXMff0dKqvqSCRj5CSjZtSFiu5jo1oA3/eorKzhpvFjmDxhNEEY4tn9t5MtIFu8WrWzHlWlqEsBvhd9tzmdIZ7N0fGTp3HnQ89SVFiQBbfv20YeTN8jqvpH4DrnXOhUbVuDNmzawd+fe4OnnlvMqnWbQCA/N4nn2SwbKjYSDzhV6uobOXXoQF6ffUu2Wf18aO5Tp7rojKKtp1saYN+PamXVznquv3kaf316IUWF+a1svD+AhFGITgJuBsKWBriFxVrebKo5w9zX3+Hx2Qt5/c1V1NU3kpebxPMMdbt2Y62lIC9JIu7z4vQbOWlwH1xWcx7Kta9w3lFVx9MvLeGeR1+kYuOnFHXOJwgPuHPfkoPjRVWvBB5qC7D1LWqUe16bh65at4knnn2D2S8tpbq2gR9dcCo/HHkqJw3uTdfC/FZQbUPvYDwYiRHhrXcreOvdCmrrG3lvzUaWv1vBpm2V5CYTJBOx/YVlu1uK8YxzmR+Lqo4A5rZqon1vK+Oca6cZd9Y2ULmznoF9ewBQvmYjqVSaosJ8+vcubieKD8ZrqsrvH5jD1Pvn0LA71bptkUzGScT8LKMfEqU7UXOKqGpfYBWQ3B/IL8qXIAzZ8ulO/vDwC8x+ZRnVtQ2c+LVejP/5hYz+7ulfCFKz0WGtYf2mHVw76S/MW1ROUed8PGvQNp85RGCKWFENt6uRQaKqHlAehq4EcPYg40pVUaVdF7C9qo7Zr7zF/TPms+79Dfz6uh9wx8RLIhXT5nNtw/fJF5cwYeqTVNbsorBTLmHg9snShwAvFC9mXZB+beeKh84xIhIEgVtsrVFrjVNVwvDABb5tuKoqoXMUd+3EtT85l7fnTOGS0Wdz531zeOyZNyL1kiWGIIzA1TU0cdXN0xn720dpTIcUFhYQKKi1YL3DWFbxYmDsotb2YdkneanyTz4b260wj+5HdJKI3qP8QDhgHolEW1SqShA6EnGf8884npkLy1m0soKf/fAMYjEPNCor/1xZwahfP8zcxR/QtUsBxrOELZsJh7OsASMiRgQxNzRtXrrNAqx/L71t6fbay576x8rO/3y3wnmekd49iojHfKKTVsVlc0kOANQaQyYIScR9djY08ey8t7nwzJPoWVxIEDrumD6fq6b8jer63RR2ziNUjQ5fOkLoizjjJwQN11R33zqJ1avxGD7Jk7LJqeLi058IxJ84f9laN2/pWjOoz5H86JyTufi8oQw4plsr9xyQhbJAVZUBvYoRhC2VtShw+eQZzHhxKd2KCqI+zzmwHbhxjjr8uKeZcDqzZoUMn+QZzsQpEDrzsHNBc6fCAlvYJV8/2VHH5P+bx7Ar7uHSmx5n3tI1BKFrBRflne4PJVV1jajn0Tk/BwHeWruZzl0KwPNwYg4z1/aZe1Zdpt6zuX8BoAxnmDzZUTrT7ph/6wYVZrhYjoRIGM9JcETXToQizC57n4t+M42zf/kAVbWNrdRvjaAasaJTbSWblqPRZ9/4gPxuhQwZ2JMdNbuoT2WwMR81BjzbscuaUBK5gjUP75g/+TNKZ1qYnN3ZLvlAQSW0MsVpsBs/ZtQYDRCM59G5MJ+iLgUsKt/AvLfWISLMWvge85d/iEgk6Uy2JWrp5+6e+QZly9ZxyYiv07VzLi/8cw1Vu1L48ViWKTtyGYefMOoyOz3c7aDCrFK35/ClrEwpHWxTz/1nTe7XzkISeefggqhLbTlpFYPxPTZ+VstlI4ZijXDpbTOZ8eq75CZjFOYnyYSONRs/Y8rjC7j1sfmcdEIfHr3hR/ie5Zo/Pkd9Ko3ne6jI4TNmK3NaEBNKIsdqmLm+8qUpiygdbFl9nPv88VlpqaHwHFNUXb3UeLGTNdMcInuOzzxjqN61m4k/PoMp485h42e1jJ06m0XvrCeRmyAR86it3w1O+d63juO+X17I0V0LGP/IXO59dglF+TkRsXTolrkLJZ5jNd20sOqZG79N6UzDrFGtgtVrpwFKSpTJV2a09NafqMhy/HgCF7RqrQAo7JTH7c8sxY/53DR6OGV3/Yyla7fw2sqPqaxrpHtRPmef2JevHxtp1BunL+D+F5ZHzanTjmVNxeHHjKqrCYiN25Nu+zvCLp1pmTUqLBw19WKbzH9SM6kA1ewRdlSzjEBNQ4pvn9iH6y/6N0ac3Pdzt3lpRQV3PbuURR9sojAvGW0rqHYMMJEWJe/E+jZMN4+seWrCKy22H3gIYfgkj7LJQdGYu34jyfzfa3NjBLKNpLFGqN/dDEC/4kL6dy+kICdOXWMzH326k4+31yIiFOTE9l9OvtzUjCImlFjS0+b6a6pnjH+wxeaDHwRqATnuvt9JIu9/NNUQomr2BqlAKh3QnAlxGm0Nxn1LIua1dh8dvFXuEEHiSaNNDROqH7/uDiZN8pg8OTj0SacWkJc/MFHiyakaNIMLQ8TY1nCTSLe2Hpxkty+0pZGULzsIua+wdKFY32Ismk79onraLx7YH7iDG+XKgux61cMXY+OPYG2+NjcFyFczN/PFk1yEEs/xNMhUEzT/tPqRq144ELiDH8bL3qjwqkePM4n4IxJLnqapRnDuKwYaAcNaT+I5uOamBTaTurLygZ9XHAy4Q5sXbWGo4ZO8oqHHjsd6EyUW79wKlOwZVkflGeow1pNEDppOVapzt+y8c/S97Wzp8IHYSZMi7Qp0mvhkb2v8CYKMlXgij0wzmklHM9aSneQ9aM9mp5ai1LXixwU/jqZ316IyTVO77tp597itoMKkm6XFhq9upHnmTMuo6A12mzS7b0hsHOouFi82AM+HIIMGGXBB1hv7GWmOxioQLxZ1BZk0GgarVfVJdTq95tbvb977mV/lSHN7b64eLK2hMmlVrMjbfLrizhfVYcBARLqKF/tiR6pDM2lQrUTMGmCREZlXGSSXMvmsoBVYaalD5F85lL4XUM40rQZlryP+8HqxZlIDnDH9UNdTkCLF5aCiArtVpAphswoVMSsVOyaMaP9vBZNe92ChO5Rw3Nf1/9FjgMs2Aqv5AAAAAElFTkSuQmCC" alt="" width="22" height="22"><span id="steam-name">Steam sale</span></span>
-          <span class="state" data-k="state">&nbsp;</span>
-        </span>
-        <span class="units">
-          <span class="unit"><b data-u="d">--</b><i>days</i></span>
-          <span class="unit"><b data-u="h">--</b><i>hours</i></span>
-          <span class="unit"><b data-u="m">--</b><i>min</i></span>
-          <span class="unit"><b data-u="s">--</b><i>sec</i></span>
-        </span>
-      </a>
-      <div class="tzrow">
-        <span class="when" data-when="steam">&nbsp;</span>
-        <select class="tz" data-tz="steam" aria-label="Time zone for the Steam countdown"></select>
-      </div>
-      <p class="sub">Discounted 90% or more on Steam, best rated first</p>
-      <div class="games" id="steam-games"></div>
-      <p class="note"><span id="steam-updated"></span> Prices change during sales. <span data-cur-note></span></p>
+
+    <!-- Two big countdowns, each with its own game list underneath. -->
+    <section class="countdowns" aria-label="Countdowns">
+
+      <div class="column">
+        <a class="countdown" id="steam" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
+          <span class="countdown-head">
+            <span class="countdown-name">
+              <img src="assets/steam.png" alt="" width="22" height="22">
+              <span id="steam-name">Steam sale</span>
+            </span>
+            <span class="countdown-state">&nbsp;</span>
+          </span>
+          <span class="countdown-units">
+            <span class="unit"><span class="unit-number unit-number--days" data-unit="days">--</span><span class="unit-label">days</span></span>
+            <span class="unit"><span class="unit-number" data-unit="hours">--</span><span class="unit-label">hours</span></span>
+            <span class="unit"><span class="unit-number" data-unit="minutes">--</span><span class="unit-label">min</span></span>
+            <span class="unit"><span class="unit-number" data-unit="seconds">--</span><span class="unit-label">sec</span></span>
+          </span>
+        </a>
+        <div class="timezone-row">
+          <span class="target-time" data-target-for="steam">&nbsp;</span>
+          <select class="timezone-select" data-timezone-for="steam" aria-label="Time zone for the Steam countdown"></select>
+        </div>
+
+        <p class="section-title" id="steam-title">Discounted 90% or more on Steam, best rated first</p>
+        <div class="game-grid" id="steam-games"></div>
+        <p class="section-note"><span id="steam-updated"></span> Prices change during sales. <span data-currency-note></span></p>
       </div>
 
-      <div class="col">
-      <a class="counter" id="humble" href="https://www.humblebundle.com/membership" target="_blank" rel="noopener noreferrer">
-        <span class="head">
-          <span class="name"><img src="data:image/png;base64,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" alt="" width="22" height="22">Humble Choice</span>
-          <span class="state" data-k="state">next bundle in</span>
-        </span>
-        <span class="units">
-          <span class="unit"><b data-u="d">--</b><i>days</i></span>
-          <span class="unit"><b data-u="h">--</b><i>hours</i></span>
-          <span class="unit"><b data-u="m">--</b><i>min</i></span>
-          <span class="unit"><b data-u="s">--</b><i>sec</i></span>
-        </span>
-      </a>
-      <div class="tzrow">
-        <span class="when" data-when="humble">&nbsp;</span>
-        <select class="tz" data-tz="humble" aria-label="Time zone for the Humble Choice countdown"></select>
+      <div class="column">
+        <a class="countdown" id="humble" href="https://www.humblebundle.com/membership" target="_blank" rel="noopener noreferrer">
+          <span class="countdown-head">
+            <span class="countdown-name">
+              <img src="assets/humble.png" alt="" width="22" height="22">
+              Humble Choice
+            </span>
+            <span class="countdown-state">next bundle in</span>
+          </span>
+          <span class="countdown-units">
+            <span class="unit"><span class="unit-number unit-number--days" data-unit="days">--</span><span class="unit-label">days</span></span>
+            <span class="unit"><span class="unit-number" data-unit="hours">--</span><span class="unit-label">hours</span></span>
+            <span class="unit"><span class="unit-number" data-unit="minutes">--</span><span class="unit-label">min</span></span>
+            <span class="unit"><span class="unit-number" data-unit="seconds">--</span><span class="unit-label">sec</span></span>
+          </span>
+        </a>
+        <div class="timezone-row">
+          <span class="target-time" data-target-for="humble">&nbsp;</span>
+          <select class="timezone-select" data-timezone-for="humble" aria-label="Time zone for the Humble Choice countdown"></select>
+        </div>
+
+        <p class="section-title" id="humble-title">In this month’s Humble Choice</p>
+        <div class="game-grid" id="humble-games"></div>
       </div>
-      <p class="sub" id="humble-sub">In this month’s Humble Choice</p>
-      <div class="games" id="humble-games"></div>
-      </div>
+
     </section>
 
+    <!-- Filled by js/tiles.js: 70%, 50%, "biggest discount ever", "first discounts". -->
+    <section class="deal-groups" id="deal-groups" aria-label="More deals"></section>
+
+    <!-- One tile per store, filled by js/tiles.js. -->
     <section class="stores" aria-label="Stores">
-      <p class="sub">Stores, with deal counts from isthereanydeal.com</p>
+      <p class="section-title">Stores, with deal counts from isthereanydeal.com</p>
       <div class="store-grid" id="store-grid"></div>
-      <p class="note"><span id="stores-asof">Counts are a snapshot.</span> <a href="https://isthereanydeal.com/shops/" target="_blank" rel="noopener noreferrer">All stores on isthereanydeal.com</a></p>
+      <p class="section-note">
+        <span id="stores-as-of">Counts are a snapshot.</span>
+        <a href="https://isthereanydeal.com/shops/" target="_blank" rel="noopener noreferrer">All stores on isthereanydeal.com</a>
+      </p>
     </section>
+
   </main>
 
-  <!-- Swap these links for your own profile URLs. -->
-  <nav class="socials" aria-label="Social links">
-    <a href="https://github.com/" target="_blank" rel="noopener noreferrer">github</a>
-    <span class="sep" aria-hidden="true">|</span>
-    <a href="https://kick.com/" target="_blank" rel="noopener noreferrer">kick</a>
-    <span class="sep" aria-hidden="true">|</span>
-    <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">youtube</a>
-    <span class="sep" aria-hidden="true">|</span>
-    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">instagram</a>
-    <span class="sep" aria-hidden="true">|</span>
-    <a href="https://steamcommunity.com/" target="_blank" rel="noopener noreferrer">steam</a>
-    <span class="sep" aria-hidden="true">|</span>
-    <a href="https://truesteamachievements.com/" target="_blank" rel="noopener noreferrer">truesteamachievements</a>
-    <span class="sep" aria-hidden="true">|</span>
-    <a href="https://www.exophase.com/" target="_blank" rel="noopener noreferrer">exophase</a>
+  <!-- Footer bar. Swap these links for your own profile URLs. -->
+  <nav class="site-footer" aria-label="Social links">
+    <span class="footer-links footer-links--left">
+      <a href="https://github.com/" target="_blank" rel="noopener noreferrer">github</a>
+      <span class="footer-separator" aria-hidden="true">|</span>
+      <a href="https://kick.com/" target="_blank" rel="noopener noreferrer">kick</a>
+    </span>
+    <span class="footer-credit">made by sylent</span>
+    <span class="footer-links footer-links--right">
+      <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">youtube</a>
+      <span class="footer-separator" aria-hidden="true">|</span>
+      <a href="https://steamcommunity.com/" target="_blank" rel="noopener noreferrer">steam</a>
+    </span>
   </nav>
 
-<script type="application/json" id="data-fallback">{"updated":"2026-12-03T00:00:00Z","steamSales":[{"name":"Steam Winter Sale","start":"2026-12-17T18:00:00Z","end":"2027-01-04T18:00:00Z"}],"steamDeals":[{"appid":1693980,"title":"Dead Space","discount":90,"usd":5.99,"eur":5.99,"genre":"survival horror"},{"appid":990080,"title":"Hogwarts Legacy","discount":90,"usd":5.99,"eur":5.99,"genre":"action RPG"},{"appid":412020,"title":"Metro Exodus","discount":90,"usd":2.99,"eur":2.99,"genre":"FPS"},{"appid":641990,"title":"The Escapists 2","discount":90,"usd":1.99,"eur":1.99,"genre":"prison sim"},{"appid":920210,"title":"LEGO Star Wars: The Skywalker Saga","discount":90,"usd":4.99,"eur":4.99,"genre":"action-adventure"},{"appid":1222680,"title":"Need for Speed Heat","discount":95,"usd":3.49,"eur":3.49,"genre":"racing"},{"appid":976310,"title":"Mortal Kombat 11","discount":90,"usd":4.99,"eur":4.99,"genre":"fighting"},{"appid":1659040,"title":"HITMAN World of Assassination","discount":90,"usd":2.99,"eur":2.99,"genre":"stealth"}],"humble":{"label":"December 2026","games":[{"appid":3017860,"title":"DOOM: The Dark Ages","note":"FPS","bnet":true},{"appid":1836730,"title":"Echo Point Nova","note":"open-world FPS"},{"appid":2420660,"title":"Neva","note":"platformer"},{"appid":2380050,"title":"Star Trucker","note":"space trucking"},{"appid":2026820,"title":"Die in the Dungeon","note":"roguelike"},{"appid":1507580,"title":"Enigma of Fear","note":"horror"},{"appid":1963570,"title":"Cuisineer","note":"action RPG"},{"appid":2097230,"title":"Turnip Boy Robs a Bank","note":"action-adventure"},{"appid":2205850,"title":"Dwarves: Glory, Death and Loot","note":"auto-battler"}]},"storesAsOf":"2026-12-03","stores":[{"name":"Steam","count":31344,"url":"https://store.steampowered.com/specials"},{"name":"Fanatical","count":8312,"url":"https://www.fanatical.com/en/deals"},{"name":"GamesPlanet","count":7026,"url":"https://us.gamesplanet.com/"},{"name":"GameBillet","count":6312,"url":"https://gamebillet.com/"},{"name":"GOG","count":6261,"url":"https://www.gog.com/"},{"name":"GamersGate","count":2719,"url":"https://www.gamersgate.com/"},{"name":"WinGameStore","count":2505,"url":"https://www.wingamestore.com/"},{"name":"DLGamer","count":2376,"url":"https://www.dlgamer.com/"},{"name":"IndieGala","count":2294,"url":"https://www.indiegala.com/"},{"name":"Green Man Gaming","count":1094,"url":"https://www.greenmangaming.com/"},{"name":"Humble Store","count":868,"url":"https://www.humblebundle.com/store"},{"name":"Epic Games Store","count":130,"url":"https://store.epicgames.com/"}]}</script>
-<script>
-(function () {
-  function $(id) { return document.getElementById(id); }
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text) e.textContent = text;
-    return e;
-  }
-  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  <!-- data.js is a generated copy of data.json so the page also works when opened
+       by double-click. The page prefers the fresh data.json whenever it can load it. -->
+  <script src="data.js"></script>
 
-  // ---------- data: data.json first, embedded copy as a fallback (e.g. file:// ) ----------
-  function loadData() {
-    return fetch("data.json", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .catch(function () {
-        var f = $("data-fallback");
-        try { return f ? JSON.parse(f.textContent) : null; } catch (e) { return null; }
-      });
-  }
-
-  // ---------- Humble Choice: first Tuesday of the month, 10:00 Pacific ----------
-  function ptBehindUtcMin(ms) {
-    var floored = Math.floor(ms / 60000) * 60000;
-    var parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/Los_Angeles", hourCycle: "h23",
-      year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric"
-    }).formatToParts(new Date(floored));
-    var p = {};
-    parts.forEach(function (x) { p[x.type] = +x.value; });
-    return (floored - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)) / 60000;
-  }
-  function ptToUtc(y, m, d, h) {
-    var guess = Date.UTC(y, m, d, h);
-    var t = guess + ptBehindUtcMin(guess) * 60000;
-    return guess + ptBehindUtcMin(t) * 60000;
-  }
-  function nextHumble(now) {
-    var base = new Date(now);
-    for (var k = 0; k < 4; k++) {
-      var first = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + k, 1));
-      var day = 1 + ((2 - first.getUTCDay() + 7) % 7);
-      var t = ptToUtc(first.getUTCFullYear(), first.getUTCMonth(), day, 10);
-      if (t > now) return t;
-    }
-    return null;
-  }
-
-  // ---------- time zone picker ----------
-  function local(ms, tz) {
-    try {
-      var o = { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short" };
-      if (tz) o.timeZone = tz;
-      return new Date(ms).toLocaleString(undefined, o);
-    } catch (e) { return ""; }
-  }
-  var ZONES = [
-    ["", "Local time"],
-    ["UTC", "UTC"],
-    ["America/Los_Angeles", "Pacific (US)"],
-    ["America/New_York", "Eastern (US)"],
-    ["Europe/London", "London"],
-    ["Europe/Berlin", "Central Europe"],
-    ["Asia/Tokyo", "Tokyo"],
-    ["Australia/Sydney", "Sydney"]
-  ];
-  function showWhen(c) {
-    c.when.textContent = c.whenMs ? local(c.whenMs, c.tz) : "\u00a0";
-  }
-  function grab(id) {
-    var root = $(id);
-    var c = {
-      state: root.querySelector('[data-k="state"]'),
-      when: document.querySelector('[data-when="' + id + '"]'),
-      d: root.querySelector('[data-u="d"]'),
-      h: root.querySelector('[data-u="h"]'),
-      m: root.querySelector('[data-u="m"]'),
-      s: root.querySelector('[data-u="s"]'),
-      whenMs: null,
-      tz: ""
-    };
-    var sel = document.querySelector('select[data-tz="' + id + '"]');
-    ZONES.forEach(function (z) {
-      var o = document.createElement("option");
-      o.value = z[0];
-      o.textContent = z[1];
-      sel.appendChild(o);
-    });
-    try {
-      var saved = localStorage.getItem("tz-" + id);
-      if (saved !== null && ZONES.some(function (z) { return z[0] === saved; })) c.tz = saved;
-    } catch (e) {}
-    sel.value = c.tz;
-    sel.addEventListener("change", function () {
-      c.tz = sel.value;
-      try { localStorage.setItem("tz-" + id, c.tz); } catch (e) {}
-      showWhen(c);
-    });
-    return c;
-  }
-  var steam = grab("steam"), humble = grab("humble");
-
-  function render(c, ms, whenMs, stateText) {
-    if (stateText !== null && c.state.textContent !== stateText) c.state.textContent = stateText;
-    if (ms === null) {
-      c.d.textContent = c.h.textContent = c.m.textContent = c.s.textContent = "--";
-    } else {
-      var s = Math.max(0, Math.floor(ms / 1000));
-      var d = Math.floor(s / 86400); s -= d * 86400;
-      var h = Math.floor(s / 3600); s -= h * 3600;
-      var m = Math.floor(s / 60); s -= m * 60;
-      c.d.textContent = pad(d); c.h.textContent = pad(h); c.m.textContent = pad(m); c.s.textContent = pad(s);
-    }
-    if (c.whenMs !== whenMs) {
-      c.whenMs = whenMs;
-      showWhen(c);
-    }
-  }
-
-  // ---------- Steam sale: the live event, else the next one listed in data.json ----------
-  var loaded = false;
-  var steamEvents = [];
-  function pickSteam(now) {
-    var live = null, next = null;
-    steamEvents.forEach(function (e) {
-      var s = Date.parse(e.start), n = Date.parse(e.end);
-      if (now >= s && now < n) { if (!live) live = e; }
-      else if (s > now && (!next || s < Date.parse(next.start))) next = e;
-    });
-    if (live) return { e: live, live: true };
-    if (next) return { e: next, live: false };
-    return null;
-  }
-  function tick() {
-    var now = Date.now();
-    if (!loaded) {
-      render(steam, null, 0, "");
-    } else {
-      var pick = pickSteam(now);
-      if (pick) {
-        $("steam-name").textContent = pick.e.name;
-        var s = Date.parse(pick.e.start), n = Date.parse(pick.e.end);
-        if (pick.live) render(steam, n - now, n, "ends in");
-        else render(steam, s - now, s, "starts in");
-      } else {
-        render(steam, null, 0, "no sale scheduled");
-      }
-    }
-    var hb = nextHumble(now);
-    if (hb) render(humble, hb - now, hb, null);
-  }
-  tick();
-  setInterval(tick, 1000);
-
-  // ---------- game tiles ----------
-  function bnetLogo() {
-    var img = document.createElement("img");
-    img.src = "data:image/png;base64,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";
-    img.alt = "Battle.net key";
-    img.title = "Battle.net key";
-    return img;
-  }
-  var HUMBLE_URL = "https://www.humblebundle.com/membership";
-  function tile(g, i, isSteam) {
-    var a = el("a", "game");
-    a.href = g.appid ? "https://store.steampowered.com/app/" + g.appid + "/" : HUMBLE_URL;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    if (g.appid) {
-      var img = el("img", "art");
-      img.alt = "";
-      img.loading = "lazy";
-      img.src = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/" + g.appid + "/header.jpg";
-      img.onerror = function () {
-        if (!this.getAttribute("data-retry")) {
-          this.setAttribute("data-retry", "1");
-          this.src = "https://cdn.cloudflare.steamstatic.com/steam/apps/" + g.appid + "/header.jpg";
-        } else {
-          this.remove();
-        }
-      };
-      a.appendChild(img);
-    }
-    var top = el("span", "top");
-    var meta = el("span", "meta");
-    meta.appendChild(el("span", "title", g.title));
-    if (isSteam) {
-      top.appendChild(el("span", "tag", "-" + g.discount + "%"));
-      var p = el("span", "price");
-      p.setAttribute("data-usd", g.usd);
-      p.setAttribute("data-eur", g.eur);
-      top.appendChild(p);
-      if (g.genre) meta.appendChild(el("span", "genre", g.genre));
-    } else {
-      top.appendChild(el("span", "tag", (i < 9 ? "0" : "") + (i + 1)));
-      var n = el("span", "price");
-      if (g.bnet) n.appendChild(bnetLogo());
-      if (g.note) n.appendChild(document.createTextNode(g.note));
-      top.appendChild(n);
-    }
-    a.appendChild(top);
-    a.appendChild(meta);
-    return a;
-  }
-  function fill(id, items, isSteam) {
-    var root = $(id);
-    root.textContent = "";
-    (items || []).forEach(function (g, i) { root.appendChild(tile(g, i, isSteam)); });
-  }
-  function fillStores(list) {
-    var grid = $("store-grid");
-    grid.textContent = "";
-    (list || []).forEach(function (s) {
-      var a = el("a", "store");
-      a.href = s.url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.appendChild(el("span", "sname", s.name));
-      var c = el("span", "scount", Number(s.count).toLocaleString("en-US"));
-      c.appendChild(el("small", "", "deals"));
-      a.appendChild(c);
-      grid.appendChild(a);
-    });
-  }
-  function dateLabel(v) {
-    try { return new Date(v).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); }
-    catch (e) { return ""; }
-  }
-
-  // ---------- currency switch (each price is Steam's own price in that currency) ----------
-  var cur = "EUR";
-  try {
-    var saved = localStorage.getItem("cur");
-    if (saved === "USD" || saved === "EUR") cur = saved;
-  } catch (e) {}
-  var fmtE = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
-  var fmtU = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-  var buttons = Array.prototype.slice.call(document.querySelectorAll(".cur button"));
-  function apply() {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-usd]"), function (e) {
-      var v = parseFloat(e.getAttribute(cur === "EUR" ? "data-eur" : "data-usd"));
-      e.textContent = isNaN(v) ? "" : (cur === "EUR" ? fmtE : fmtU).format(v);
-    });
-    buttons.forEach(function (b) {
-      b.setAttribute("aria-pressed", b.getAttribute("data-cur") === cur ? "true" : "false");
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-cur-note]"), function (n) {
-      n.textContent = cur === "EUR" ? "Prices are Steam\u2019s own euro prices." : "Prices in USD.";
-    });
-  }
-  buttons.forEach(function (b) {
-    b.addEventListener("click", function () {
-      cur = b.getAttribute("data-cur");
-      try { localStorage.setItem("cur", cur); } catch (e) {}
-      apply();
-    });
-  });
-
-  // ---------- go ----------
-  loadData().then(function (d) {
-    if (d) {
-      steamEvents = d.steamSales || [];
-      fill("steam-games", d.steamDeals, true);
-      if (d.humble) {
-        fill("humble-games", d.humble.games, false);
-        if (d.humble.label) $("humble-sub").textContent = "In " + d.humble.label + " Humble Choice";
-      }
-      fillStores(d.stores);
-      if (d.updated) $("steam-updated").textContent = "Updated " + dateLabel(d.updated) + ".";
-      if (d.storesAsOf) $("stores-asof").textContent = "Counts as of " + dateLabel(d.storesAsOf) + ".";
-    }
-    loaded = true;
-    apply();
-    tick();
-  });
-})();
-</script>
+  <!-- Page logic, one job per file. The order matters: helpers first, main last. -->
+  <script src="js/helpers.js"></script>
+  <script src="js/time.js"></script>
+  <script src="js/countdowns.js"></script>
+  <script src="js/tiles.js"></script>
+  <script src="js/currency.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
