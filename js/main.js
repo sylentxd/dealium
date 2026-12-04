@@ -79,6 +79,11 @@
       version.textContent = `version ${data.version.name}`;
       if (data.version.date) version.title = `Latest commit on GitHub, from ${formatDate(data.version.date)}`;
       parts.push(version);
+    } else {
+      // Not deployed by the GitHub workflow (e.g. opened from your computer), or the lookup failed.
+      const unknown = make("span", "footer-version", "version unknown");
+      unknown.title = "The version is filled in when GitHub deploys the site";
+      parts.push(unknown);
     }
     const line = byId("footer-meta");
     parts.forEach((part, index) => {

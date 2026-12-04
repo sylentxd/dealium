@@ -1,5 +1,6 @@
 // The site's version, from its GitHub repository, for the footer.
 // Every commit on the main branch is one version: the first commit is 0.0.1, the 26th is 0.0.26.
+// The count goes up to the commit being deployed (GITHUB_SHA), so the number matches exactly that version.
 // In GitHub Actions the workflow's own token is used (GITHUB_TOKEN), so the lookup is never rate-limited.
 
 import { config } from "./config.mjs";
@@ -21,7 +22,8 @@ export async function latestVersion() {
   const headers = { accept: "application/vnd.github+json", "user-agent": "dealium-updater" };
   if (config.githubToken) headers.authorization = `Bearer ${config.githubToken}`;
 
-  const response = await fetch(`https://api.github.com/repos/${config.repository}/commits?per_page=1`, { headers });
+  const from = config.commitSha ? `&sha=${encodeURIComponent(config.commitSha)}` : "";
+  const response = await fetch(`https://api.github.com/repos/${config.repository}/commits?per_page=1${from}`, { headers });
   if (!response.ok) throw new Error(`GitHub commits -> ${response.status} ${response.statusText}`);
   const [head] = await response.json();
   if (!head?.sha) throw new Error("no commits found");

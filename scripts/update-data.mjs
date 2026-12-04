@@ -60,10 +60,24 @@ async function refreshEpicGames() {
   else warn("no free Epic games found, keeping the previous list");
 }
 
-/** The site's version for the footer: 0.0.N, where N is the number of commits on GitHub. */
+/**
+ * The site's version for the footer: 0.0.N, where N is the number of commits on GitHub.
+ * Only looked up in GitHub Actions, for the commit being deployed. Anywhere else, and when the lookup
+ * fails, the version is removed, so an old number is never shown (the footer says "version unknown").
+ */
 async function refreshVersion() {
-  data.version = await latestVersion();
-  log(`version: ${data.version.name}`);
+  if (!config.inGitHubActions) {
+    if (data.version) log("version removed: it is only looked up when GitHub deploys the site");
+    delete data.version;
+    return;
+  }
+  try {
+    data.version = await latestVersion();
+    log(`version: ${data.version.name}`);
+  } catch (error) {
+    delete data.version;
+    throw error;
+  }
 }
 
 /** Rebuild "Under €5" and "Under €10", skipping games already in a percent section. */
