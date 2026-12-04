@@ -1,0 +1,227 @@
+// Everything that talks to Steam's store: the on-sale list, prices, genres and cover images.
+// These are unofficial endpoints. If one stops working, only this file needs fixing.
+
+import { config, tiers } from "./config.mjs";
+import { http } from "./http.mjs";
+import { sleep, log, warn, decodeHtml } from "./util.mjs";
+import { pickCoverImage } from "./images.mjs";
+
+const POLITE_PAUSE_MS = 600;   // pause between Steam requests
+
+// --- Prices, genres, images --------------------------------------------------
+
+/**
+ * Price in one country's Steam store, exactly as Steam reports it:
+ * { final, initial, discount, currency } (amounts in whole units, e.g. 5.99), or null when the
+ * game has no price there (free, unreleased, not sold in that country).
+ */
+export async function steamPrice(appid, country) {
+  const json = await http(
+    `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=${country}&filters=price_overview`,
+    { json: true }
+  );
+  const price = json?.[appid]?.data?.price_overview;
+  if (!price) return null;
+  return {
+    final: price.final / 100,
+    initial: price.initial / 100,
+    discount: price.discount_percent,
+    currency: price.currency,
+  };
+}
+
+/** True only when Steam itself says the game is on sale: a discount and a lower final price. */
+export function isOnSale(price) {
+  return Boolean(price && price.discount > 0 && price.final < price.initial);
+}
+
+/** First two genres (lower case) and the exact header image address (it can contain a hash). */
+export async function steamInfo(appid) {
+  const json = await http(
+    `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=us&l=english`,
+    { json: true }
+  );
+  const data = json?.[appid]?.data;
+  return {
+    genre: (data?.genres ?? [])
+      .slice(0, 2)
+      .map((genre) => genre.description.toLowerCase())
+      .join(", "),
+    image: data?.header_image,
+  };
+}
+
+/**
+ * Build the tile data for one game: USD and EUR price, discount, genre, cover image.
+ * Both prices come straight from Steam (US store and a euro store); nothing is converted.
+ * Genre and image already stored for this game are reused, to save requests.
+ * Returns null when Steam has no price for it in either currency.
+ */
+export async function buildGame(candidate, knownGames) {
+  const usd = await steamPrice(candidate.appid, "us");
+  await sleep(POLITE_PAUSE_MS);
+  const eur = await steamPrice(candidate.appid, config.euroCountry);
+  await sleep(POLITE_PAUSE_MS);
+  if (!usd || !eur) return null;
+
+  const known = knownGames.get(candidate.appid);
+  let genre = known?.genre;
+  let image = known?.image;
+  if (!genre || !image) {
+    const info = await steamInfo(candidate.appid);
+    await sleep(POLITE_PAUSE_MS);
+    genre = genre || info.genre;
+    image = image || info.image;
+  }
+
+  const game = {
+    appid: candidate.appid,
+    title: candidate.title,
+    discount: usd.discount,
+    usd: usd.final,
+    eur: eur.final,
+    genre,
+  };
+  const cover = await pickCoverImage(game, image);
+  if (cover) game.image = cover;
+  return game;
+}
+
+// --- Reading Steam's on-sale list --------------------------------------------
+
+/** Pull the games out of one page of Steam search results (an HTML snippet). */
+export function parseSearchRows(html) {
+  const rows = html.match(/<a\b[^>]*class="[^"]*search_result_row[^"]*"[^>]*>[\s\S]*?<\/a>/g) ?? [];
+  const games = [];
+  for (const row of rows) {
+    const appid = /data-ds-appid="(\d+)"/.exec(row)?.[1];   // bundles have "1,2,3" here and are skipped
+    const title = /<span class="title">([^<]*)<\/span>/.exec(row)?.[1];
+    if (!appid || !title) continue;
+
+    const discount = Number(
+      /data-discount="(\d+)"/.exec(row)?.[1] ?? /discount_pct">-(\d+)%/.exec(row)?.[1] ?? 0
+    );
+    const released = /search_released[^>]*>\s*([^<]*?)\s*<\/div>/.exec(row)?.[1] ?? "";
+    games.push({ appid: Number(appid), title: decodeHtml(title), discount, released });
+  }
+  return games;
+}
+
+async function fetchSearchPage(sortBy, start) {
+  const query = new URLSearchParams({
+    query: "",
+    start: String(start),
+    count: "100",
+    specials: "1",        // only games on sale
+    category1: "998",     // games only (no DLC, software, ...)
+    sort_by: sortBy,
+    cc: "us",
+    l: "english",
+    infinite: "1",
+  });
+  const json = await http(`https://store.steampowered.com/search/results/?${query}`, { json: true });
+  return { games: parseSearchRows(json.results_html ?? ""), total: json.total_count ?? 0 };
+}
+
+/** Best-reviewed games that are at least 30% off, in review order. */
+export async function scanBestReviewed() {
+  const found = [];
+  const seen = new Set();
+
+  for (let start = 0; start < config.scanLimit; start += 100) {
+    const { games, total } = await fetchSearchPage("Reviews_DESC", start);
+    if (games.length === 0) break;
+
+    for (const game of games) {
+      if (game.discount >= 30 && !seen.has(game.appid)) {
+        seen.add(game.appid);
+        found.push(game);
+      }
+    }
+
+    const everyTierHasEnough = tiers.every(
+      (tier) =>
+        found.filter((g) => g.discount >= tier.min && g.discount <= tier.max).length >=
+        config.maxDealsPerSection * 2
+    );
+    if ((everyTierHasEnough && found.length >= 250) || start + 100 >= total) break;
+    await sleep(1000);
+  }
+
+  log(`Steam: scanned ${found.length} discounted games`);
+  return found;
+}
+
+/** Games released in the last few months that are on sale right now (any discount). */
+export async function scanRecentReleases() {
+  const cutoff = Date.now() - config.newReleaseDays * 86400000;
+  const found = [];
+
+  for (let start = 0; start < 500; start += 100) {
+    const { games } = await fetchSearchPage("Released_DESC", start);
+    if (games.length === 0) break;
+
+    let sawRecent = false;
+    for (const game of games) {
+      const releasedAt = Date.parse(game.released);
+      if (!Number.isNaN(releasedAt) && releasedAt >= cutoff) {
+        sawRecent = true;
+        if (game.discount > 0) found.push(game);
+      }
+    }
+    if (!sawRecent) break;   // the list is newest first, so we are past the window
+    await sleep(1000);
+  }
+
+  log(`Steam: ${found.length} recent releases on sale`);
+  return found;
+}
+
+/** Fill each price section from the scanned games. Keeps the old section if too few are found. */
+export async function buildTiers(scanned, knownGames, previousTiers) {
+  const result = [];
+
+  for (const tier of tiers) {
+    const previous = previousTiers?.find((t) => t.id === tier.id);
+    const games = [];
+
+    for (const candidate of scanned) {
+      if (games.length >= config.maxDealsPerSection) break;
+      if (candidate.discount < tier.min || candidate.discount > tier.max) continue;
+      try {
+        const game = await buildGame(candidate, knownGames);
+        if (game && game.discount >= tier.min && game.discount <= tier.max) games.push(game);
+      } catch (error) {
+        warn(`skipping ${candidate.title}: ${error.message}`);
+      }
+    }
+
+    if (games.length >= 3) {
+      result.push({
+        id: tier.id,
+        title: previous?.title ?? tier.title,
+        ...(tier.about ? { about: previous?.about ?? tier.about } : {}),
+        games,
+      });
+      log(`section ${tier.id}%+: ${games.length} games`);
+    } else {
+      warn(`section ${tier.id}%+: only ${games.length} found, keeping the previous list`);
+      if (previous) result.push(previous);
+    }
+  }
+  return result;
+}
+
+/** Find a game's Steam app id from its title (used for Humble Choice games). */
+export async function findSteamAppId(title, normalizeTitle) {
+  const json = await http(
+    `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(title)}&l=english&cc=us`,
+    { json: true }
+  );
+  const apps = (json.items ?? []).filter((item) => item.type === "app");
+  const wanted = normalizeTitle(title);
+  const match =
+    apps.find((app) => normalizeTitle(app.name) === wanted) ??
+    apps.find((app) => normalizeTitle(app.name).startsWith(wanted));
+  return match?.id ?? null;
+}

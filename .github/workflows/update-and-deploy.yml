@@ -29,9 +29,20 @@ jobs:
         with:
           node-version: 20
 
+      - name: Self-test (no internet needed)
+        run: node scripts/selftest.mjs
+
       - name: Refresh deals and Humble Choice
         run: node scripts/update-data.mjs
+        env:
+          ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }} # optional, see README
+          STEAMGRIDDB_API_KEY: ${{ secrets.STEAMGRIDDB_API_KEY }} # optional, see README
+          BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }} # optional, see README
         continue-on-error: true # if an endpoint breaks, the site still deploys with the last data
+
+      - name: Double-check every deal against Steam
+        run: node scripts/verify-deals.mjs
+        continue-on-error: true
 
       - uses: actions/configure-pages@v5
 

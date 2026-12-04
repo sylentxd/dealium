@@ -1,0 +1,45 @@
+// Quick checks of the parts that do not need internet.  Run:  node scripts/selftest.mjs
+
+import assert from "node:assert/strict";
+import { parseSearchRows, isOnSale } from "./lib/steam.mjs";
+import { isFirstDiscount } from "./lib/itad.mjs";
+import { currentChoiceLabel } from "./lib/humble.mjs";
+import { decodeHtml, normalizeTitle } from "./lib/util.mjs";
+
+// A trimmed-down Steam search row.
+const sampleRow = `
+<a href="https://store.steampowered.com/app/1693980/Dead_Space/" data-ds-appid="1693980" class="search_result_row ds_collapse_flag">
+  <span class="title">Dead Space&trade;</span>
+  <div class="col search_released responsive_secondrow">Jan 27, 2023</div>
+  <div class="discount_block search_discount_block" data-price-final="599" data-discount="90"><div class="discount_pct">-90%</div></div>
+</a>
+<a href="https://store.steampowered.com/bundle/1/" data-ds-appid="1,2,3" class="search_result_row">
+  <span class="title">Some bundle</span>
+</a>`;
+
+const rows = parseSearchRows(sampleRow);
+assert.equal(rows.length, 1, "bundles are skipped");
+assert.deepEqual(rows[0], { appid: 1693980, title: "Dead Space", discount: 90, released: "Jan 27, 2023" });
+
+assert.equal(isFirstDiscount([{ timestamp: "2026-01-01", deal: { cut: 0 } }, { timestamp: "2026-11-01", deal: { cut: 30 } }]), true);
+assert.equal(
+  isFirstDiscount([
+    { timestamp: "2026-01-01", deal: { cut: 30 } },
+    { timestamp: "2026-02-01", deal: { cut: 0 } },
+    { timestamp: "2026-11-01", deal: { cut: 30 } },
+  ]),
+  false
+);
+
+// First Tuesday of December 2026 is the 1st, 10:00 Pacific = 18:00 UTC.
+assert.equal(currentChoiceLabel(Date.UTC(2026, 11, 3, 12)), "December 2026");
+assert.equal(currentChoiceLabel(Date.UTC(2026, 11, 1, 17)), "November 2026");   // an hour before the drop
+
+assert.equal(decodeHtml("A &amp; B&#39;s&trade;"), "A & B's");
+assert.equal(normalizeTitle("DOOM: The Dark Ages"), "doom the dark ages");
+
+assert.equal(isOnSale({ final: 5.99, initial: 59.99, discount: 90 }), true);
+assert.equal(isOnSale({ final: 59.99, initial: 59.99, discount: 0 }), false);
+assert.equal(isOnSale(null), false);
+
+console.log("selftest: all checks passed");

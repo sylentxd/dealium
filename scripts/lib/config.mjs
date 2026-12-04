@@ -1,0 +1,35 @@
+// Settings for the updater. Change them here, or set the environment variables
+// shown in the comments (for example in the GitHub workflow file).
+
+const root = new URL("../../", import.meta.url);
+
+export const paths = {
+  dataJson: new URL("site/data.json", root),   // the data the page reads
+  dataJs: new URL("site/data.js", root),       // generated copy, so the page also works by double-click
+  humbleManual: new URL("humble.manual.json", root),
+};
+
+export const config = {
+  maxDealsPerSection: Number(process.env.MAX_DEALS ?? 8),
+  scanLimit: Number(process.env.SCAN_LIMIT ?? 1500),             // how deep to read Steam's on-sale list
+  newReleaseDays: Number(process.env.FIRST_DISCOUNT_DAYS ?? 120), // "recent release" window
+  euroCountry: process.env.STEAM_CC_EUR ?? "de",                  // country whose euro prices Steam returns
+  itadApiKey: process.env.ITAD_API_KEY ?? "",                     // optional, enables the historical sections
+  steamGridDbKey: process.env.STEAMGRIDDB_API_KEY ?? "",          // optional, cover images Steam does not have
+  braveApiKey: process.env.BRAVE_API_KEY ?? "",                   // optional, image search as the last resort
+  userAgent:
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+};
+
+// The price sections on the page. A game goes into the first section whose range it fits.
+export const tiers = [
+  { id: "90", min: 90, max: 100, title: "Discounted 90% or more on Steam, best rated first" },
+  { id: "70", min: 70, max: 89, title: "70% off or more", about: "70% to 89% off, best rated first" },
+  { id: "50", min: 50, max: 69, title: "50% off or more", about: "50% to 69% off, best rated first" },
+];
+
+// The two history-based sections. Titles can be changed in data.json; these are the defaults.
+export const historicalGroups = {
+  "biggest-ever": { title: "Biggest discount ever", about: "Cheaper than these games have ever been" },
+  "first-discounts": { title: "First discounts", about: "New releases on sale for the first time" },
+};

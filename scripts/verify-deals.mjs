@@ -1,0 +1,92 @@
+// Double-checks every Steam game on the page against Steam itself.
+//
+//   node scripts/verify-deals.mjs             check, fix and save
+//   node scripts/verify-deals.mjs --dry-run   only print the report, change nothing
+//
+// For each game in the price sections and the historical sections it asks Steam's US store
+// and a euro store (STEAM_CC_EUR, default "de") for the current price, then:
+//   - keeps the game only if Steam confirms it is on sale (a discount AND a lower final price)
+//   - drops it if it is no longer on sale, or now below its section's minimum (e.g. 70%)
+//   - writes Steam's own current USD and EUR prices and discount (nothing is converted)
+// If Steam cannot be reached for a game, that game is left exactly as it was.
+
+import { config, tiers } from "./lib/config.mjs";
+import { readData, writeData, fingerprint } from "./lib/data-files.mjs";
+import { steamPrice, isOnSale } from "./lib/steam.mjs";
+import { sleep, log, warn } from "./lib/util.mjs";
+
+const dryRun = process.argv.includes("--dry-run");
+const data = await readData();
+const before = fingerprint(data);
+
+const minimumFor = (group) => tiers.find((tier) => tier.id === group.id)?.min ?? 1;
+const report = { confirmed: 0, updated: 0, dropped: 0, unchecked: 0, noEuroPrice: 0 };
+
+async function checkGame(game, minimum) {
+  let usd, eur;
+  try {
+    usd = await steamPrice(game.appid, "us");
+    await sleep(600);
+    eur = await steamPrice(game.appid, config.euroCountry);
+    await sleep(600);
+  } catch (error) {
+    report.unchecked += 1;
+    warn(`could not reach Steam for ${game.title}, left unchanged (${error.message})`);
+    return game;
+  }
+
+  if (!isOnSale(usd)) {
+    report.dropped += 1;
+    log(`DROP  ${game.title}: not on sale on Steam any more`);
+    return null;
+  }
+  if (usd.discount < minimum) {
+    report.dropped += 1;
+    log(`DROP  ${game.title}: now ${usd.discount}% off, below this section's ${minimum}%`);
+    return null;
+  }
+
+  const checked = { ...game, discount: usd.discount, usd: usd.final, eur: eur ? eur.final : null };
+  if (!eur) {
+    report.noEuroPrice += 1;
+    warn(`${game.title}: Steam has no euro price for it, showing dollars in euro mode`);
+  } else if (!isOnSale(eur)) {
+    warn(`${game.title}: on sale in the US store but not in the euro store (${eur.final} ${eur.currency})`);
+  }
+
+  const changed = checked.discount !== game.discount || checked.usd !== game.usd || checked.eur !== game.eur;
+  if (changed) {
+    report.updated += 1;
+    log(`FIX   ${game.title}: -${checked.discount}%, $${checked.usd}, ${checked.eur === null ? "no euro price" : "\u20ac" + checked.eur}`);
+  } else {
+    report.confirmed += 1;
+    log(`OK    ${game.title}: -${checked.discount}%`);
+  }
+  return checked;
+}
+
+for (const group of [...(data.dealTiers ?? []), ...(data.historicalDeals ?? [])]) {
+  log(`--- ${group.title}`);
+  const minimum = minimumFor(group);
+  const kept = [];
+  for (const game of group.games ?? []) {
+    const result = await checkGame(game, minimum);
+    if (result) kept.push(result);
+  }
+  group.games = kept;
+}
+
+log(
+  `done: ${report.confirmed} confirmed, ${report.updated} corrected, ${report.dropped} dropped, ` +
+    `${report.unchecked} not reachable, ${report.noEuroPrice} without a euro price`
+);
+
+if (dryRun) {
+  log("dry run: nothing saved");
+} else if (fingerprint(data) !== before) {
+  data.updated = new Date().toISOString();
+  await writeData(data);
+  log("data.json and data.js saved");
+} else {
+  log("everything already correct, nothing saved");
+}

@@ -1,87 +1,238 @@
-# sylent site: self-updating version
+# dealium
 
-A black, minimal page with live countdowns (Steam sale, Humble Choice), Steam deals at 90%+ off
-with real euro and dollar prices, this month's Humble Choice games, and a bar of store and social links.
+dealium is a one-page website that shows game deals on a black, minimal background:
 
-The page reads its games from `site/data.json`. A small script refreshes that file on a schedule
-and republishes the site, so nothing needs to be edited by hand for the normal case.
+- a countdown to the next **Steam sale** and to the next **Humble Choice** bundle
+- Steam games that are **90%, 70% and 50% off**, with real euro and dollar prices
+- games at their **biggest discount ever**, and new games on their **first discount**
+- this month's **Humble Choice** games
+- a list of game **stores** with how many deals each has
 
-```
-site/index.html                          the page (loads data.json)
-site/data.json                           the data: sales, deals, Humble games, stores
-scripts/update-data.mjs                  the refresher (Node 18+, no packages)
-humble.manual.json                       fallback list for Humble if scraping fails
-.github/workflows/update-and-deploy.yml  runs the refresher every 6 hours and publishes
-```
+Once it is set up, it **updates itself every 6 hours**. You don't have to do anything.
 
-## Set it up (about 10 minutes, free)
+---
 
-1. Create a GitHub account if you don't have one, then make a **new repository** (public is fine).
-2. Upload everything from this folder to it, keeping the folder structure
-   (on the repo page: Add file, Upload files; make sure `.github/workflows/...` goes up too).
-   Or with git: `git init`, `git add .`, `git commit`, `git push` to the new repo's `main` branch.
-3. In the repo go to **Settings, then Pages**, and under **Build and deployment** set
-   **Source** to **GitHub Actions**.
-4. Open the **Actions** tab, pick **Update data and deploy**, and press **Run workflow**.
-5. When it turns green, your site is live at `https://YOUR-USERNAME.github.io/REPO-NAME/`
-   (the link is also shown in the run's summary).
+## 1. Look at it on your computer
 
-From then on it refreshes itself every 6 hours, and also whenever you push a change to `main`.
+Open the `site` folder and double-click `index.html`. That's it.
 
-## What updates by itself
+(Game cover images need an internet connection, because they load from Steam.)
 
-| Part | How |
+---
+
+## 2. Put it online for free (about 10 minutes)
+
+You need a free GitHub account. GitHub will host the page and run the automatic updates.
+
+1. On github.com, click **New repository**. Give it any name (for example `dealium`) and make it **Public**.
+2. Upload **everything** in this folder, keeping the folders as they are.
+   Make sure the hidden `.github` folder is uploaded too: it contains the automatic updater.
+3. In your repository, go to **Settings → Pages**. Under **Source**, choose **GitHub Actions**.
+4. Go to the **Actions** tab, click **Update data and deploy**, then **Run workflow**.
+5. Wait for the green tick (a few minutes). Your site is now at
+   `https://YOUR-GITHUB-NAME.github.io/YOUR-REPOSITORY-NAME/`
+
+From now on it refreshes itself every 6 hours, and every time you change a file in the repository.
+
+---
+
+## 3. How it keeps itself up to date
+
+Every 6 hours GitHub runs three small programs, in this order:
+
+| Step | What it does |
 | --- | --- |
-| Countdown timers, timezone pickers | live in the browser |
-| Humble Choice countdown | computed: first Tuesday of each month, 10:00 Pacific |
-| Steam deals at 90%+ | script reads Steam's on-sale list (best reviewed first) and fetches each game's own USD and EUR price and genre |
-| Humble Choice games | script reads the Humble membership page; falls back to `humble.manual.json` |
+| **Self-test** | Quick check that the code still works. |
+| **Refresh** | Asks Steam which games are on sale, best reviewed first, and picks 8 games for each section (90%, 70%, 50% off). Also reads this month's Humble Choice games. |
+| **Double-check** | Asks Steam again about **every** game on the page. A game stays only if Steam confirms it is really on sale. Games whose sale ended are removed. |
 
-## What you still do by hand
+Then it publishes the new page.
 
-- **Steam sale dates.** Valve announces them about a year ahead. Add each one to `steamSales`
-  in `site/data.json` (times in UTC; the sales start at 10:00 Pacific, which is 18:00 UTC in winter
-  and 17:00 UTC in summer):
-  ```json
-  { "name": "Steam Summer Sale", "start": "2027-06-25T17:00:00Z", "end": "2027-07-09T17:00:00Z" }
-  ```
-  The page shows the live sale, otherwise the next one in the list, otherwise "no sale scheduled".
-  Check the dates on the Steamworks "upcoming events" page before adding them.
-- **Store deal counts** (the tiles in the Stores section) are a static snapshot from isthereanydeal.com
-  (`stores` and `storesAsOf` in `data.json`). Edit them whenever you like.
-- **Your profile links** in the bottom bar currently point to each site's homepage. In `site/index.html`
-  search for `socials` and replace the URLs with your own.
+**Prices are never converted or guessed.** The dollar price comes from Steam's US store and the euro
+price from Steam's euro store, exactly as Steam shows them.
 
-## If Humble Choice stops updating
+The countdowns don't need any updating: they tick live in the visitor's browser.
 
-Humble has no public API and sometimes blocks automated requests. If the workflow log says
-`Humble scrape failed`, the site keeps showing the last list. To fix it for the month, open
-`humble.manual.json` and fill in the games (and `label`, e.g. "January 2027"); the next run uses it
-and looks up the Steam links and genres for you. Mark Battle.net keys with `{"title": "...", "bnet": true}`.
+---
 
-## Settings (optional)
+## 4. The few things you do by hand
 
-Set these as environment variables in the workflow step if you want to change the defaults:
+### Add the next Steam sale
 
-- `MIN_DISCOUNT` (default 90): lowest discount to show
-- `MAX_DEALS` (default 8): how many deals to show
-- `STEAM_CC_EUR` (default `de`): country whose euro prices Steam should return
+Valve announces its big sales (Summer, Autumn, Winter...) months ahead. When you know the dates, open
+`site/data.json`, find `"steamSales"` and add a line like this one:
 
-## Test locally
+```json
+{ "name": "Steam Summer Sale", "start": "2027-06-25T17:00:00Z", "end": "2027-07-09T17:00:00Z" }
+```
+
+Times are in UTC. Steam sales start at 10:00 US Pacific time, which is **18:00 UTC in winter** and
+**17:00 UTC in summer**. The countdown always shows the sale that is running now, or the next one.
+If none are listed, it says "no sale scheduled".
+
+### Put in your own profile links
+
+Open `site/index.html`, find the part marked `Footer bar`, and replace the links
+(github, kick, youtube, steam) with the addresses of your own profiles.
+
+### Store deal counts (optional)
+
+The numbers in the store list ("31,344 deals") don't update by themselves. If you want to refresh them,
+edit `"stores"` and `"storesAsOf"` in `site/data.json`.
+
+---
+
+## 5. Optional extras (free keys)
+
+Everything above works without any keys. These make the page better. To add a key, go to your repository's
+**Settings → Secrets and variables → Actions → New repository secret**, give it the name shown below
+and paste the key as the value.
+
+| Secret name | What it unlocks | Where to get it |
+| --- | --- | --- |
+| `ITAD_API_KEY` | Keeps **Biggest discount ever** and **First discounts** up to date. These need price history, which Steam doesn't share. Without the key, those two sections keep the games they have now. | Free account on isthereanydeal.com, then register an app on its API page. |
+| `STEAMGRIDDB_API_KEY` | Cover art for games that have **no image on Steam**. | Free account on steamgriddb.com, then the API section of your profile settings. |
+| `BRAVE_API_KEY` | Last resort for missing covers: the **best result of an image search** for the game. | Brave Search API website. Check its current plans and limits first. |
+
+Why not Google Images? Google closed its image search API to new users and is shutting it down on
+1 January 2027, so it can't be used.
+
+---
+
+## 6. When something looks wrong
+
+**The € / $ switch doesn't change some prices.**
+Those games don't have their euro price from Steam yet. They show the dollar price, **dimmed**, until the
+next update fetches it. To fix it right away, run the double-check yourself (see section 8).
+
+**A game is shown that isn't on sale anymore.**
+The page is at most 6 hours old. The next update removes it. To do it now, run the double-check.
+
+**Humble Choice still shows last month's games.**
+Humble sometimes blocks automatic visits. Open `humble.manual.json`, write the month and the game names, like this:
+
+```json
+{ "label": "January 2027", "games": ["Game One", "Game Two", { "title": "A Battle.net game", "battlenetKey": true }] }
+```
+
+The next update uses this list and finds the Steam links, genres and covers by itself.
+(`"battlenetKey": true` adds the Battle.net logo to that game.)
+
+**A game has no cover, or the wrong one.**
+Open `site/data.json`, find the game and set `"image"` to the address of the picture you want.
+
+**Something else broke.**
+Open the **Actions** tab, click the latest run, and read the log. Every step writes in plain words what it
+found, what it changed and what failed. A failed step never wipes the page: it keeps the previous data.
+
+---
+
+## 7. Changing how it looks
+
+All styling is in `site/css/styles.css`, split into numbered sections. The colors are at the very top.
+The names describe what they style:
+
+| Name | What it is on the page |
+| --- | --- |
+| `.countdown` | a big countdown block |
+| `.unit-number` | the big digits (days, hours, minutes, seconds) |
+| `.game` | one game tile |
+| `.game-tag` | the big "-90%" on a Steam tile, or "01" on a Humble tile |
+| `.game-title` | the game's name |
+| `.steam-price` | the price on a Steam tile |
+| `.steam-genre` | the genre line under a Steam game's name |
+| `.humble-genre` | the genre line under a Humble game's name (a little smaller) |
+| `.humble-badge` | the Battle.net logo on a Humble tile |
+| `.store` | one store tile |
+| `.site-footer` | the bar at the bottom |
+
+The time zones in the countdown dropdowns are listed at the top of `site/js/time.js`.
+
+---
+
+## 8. Running things yourself (optional)
+
+You only need this if you want to update or test on your own computer instead of waiting for GitHub.
+Install **Node.js** (version 18 or newer) from nodejs.org, open a terminal in this folder, and type:
+
+| Command | What it does |
+| --- | --- |
+| `node scripts/update-data.mjs` | Full refresh: finds new deals and Humble games. |
+| `node scripts/verify-deals.mjs` | Double-checks every game with Steam and fetches the real euro and dollar prices. |
+| `node scripts/verify-deals.mjs --dry-run` | Same check, but only shows what it would change. Saves nothing. |
+| `node scripts/selftest.mjs` | Quick check that the code works. Needs no internet. |
+| `node scripts/update-data.mjs --sync` | Run this after you edit `data.json` by hand (see below). |
+
+Why `--sync`? The page reads `data.json` when it is online. When you open it by double-click, browsers
+don't allow that, so it reads `data.js` instead, which is a copy. `--sync` updates that copy.
+
+---
+
+## 9. Reference
+
+### Where things are
 
 ```
-node scripts/update-data.mjs     # refreshes site/data.json
-npx serve site                   # then open the address it prints
+site/                       the website itself
+  index.html                the page's layout
+  css/styles.css            how it looks
+  js/                       what it does, one job per file:
+    helpers.js                small shared tools
+    time.js                   time zones and the Humble Choice date
+    countdowns.js             the two countdowns
+    tiles.js                  the game and store tiles
+    currency.js               the € / $ switch
+    main.js                   loads the data and fills the page
+  data.json                 all the games, prices and dates
+  data.js                   automatic copy of data.json (for double-click)
+  assets/                   the Steam, Humble and Battle.net logos
+
+scripts/                    the programs that update data.json
+  update-data.mjs           full refresh
+  verify-deals.mjs          double-check
+  selftest.mjs              code check
+  lib/                      the parts they share:
+    config.mjs                settings
+    steam.mjs                 talking to Steam
+    humble.mjs                Humble Choice
+    itad.mjs                  price history (IsThereAnyDeal)
+    images.mjs                cover images and fallbacks
+    http.mjs, util.mjs,       small helpers
+    data-files.mjs
+
+humble.manual.json          your backup list for Humble Choice
+.github/workflows/          the schedule GitHub follows (every 6 hours)
 ```
-Opening `index.html` by double-click also works: it falls back to a copy of the data embedded in the page
-(that copy only changes when the file is edited, so use the local server to see fresh data).
 
-## Honest caveats
+### What's in data.json
 
-- The Steam and Humble endpoints used here are **not official or guaranteed**. Steam's are widely used
-  and stable in practice; Humble's page format is the most likely thing to break.
-- The script was written without being able to reach those sites, so the **first run may need a small
-  fix**. Read the workflow log: every step prints what it found or why it skipped.
-- If a refresh finds fewer than 3 deals or games, it keeps the previous data instead of replacing it.
-- Game cover images load from Steam's image servers, so they work on GitHub Pages but not on claude.ai links.
-- Steam's rate limits are generous but not unlimited; the script waits between requests.
+| Part | What it holds |
+| --- | --- |
+| `steamSales` | each Steam sale: `name`, `start`, `end` (in UTC) |
+| `dealTiers` | the 90%, 70% and 50% sections. Each has a `title` and a list of `games`. |
+| `historicalDeals` | the "biggest discount ever" and "first discounts" sections, same layout |
+| a game in those sections | `appid` (Steam's number for it), `title`, `discount`, `usd`, `eur` (empty until Steam's euro price is fetched), `genre`, `image`, and sometimes a `note` |
+| `humble` | the month (`label`) and its `games`, each with `title`, `genre`, `appid`, `image`, and `battlenetKey` if it's a Battle.net key |
+| `stores`, `storesAsOf` | the store tiles and the date their counts are from |
+
+### Settings
+
+The defaults are in `scripts/lib/config.mjs`. You can change them there:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `MAX_DEALS` | 8 | games per section |
+| `SCAN_LIMIT` | 1500 | how far down Steam's sale list to look |
+| `FIRST_DISCOUNT_DAYS` | 120 | how new a game must be to count as a "first discount" |
+| `STEAM_CC_EUR` | `de` | which country's Steam store gives the euro prices |
+
+---
+
+## 10. Good to know
+
+- Steam and Humble don't offer an official way to read their deals, so dealium reads them the way their
+  own websites do. If Steam or Humble change their sites, an update may stop working until the code is
+  adjusted. The page keeps showing the last good data in the meantime.
+- The update programs were tested with sample data, not yet against the real Steam and Humble sites.
+  The **first real run may need a small fix**: the Actions log will show what went wrong.
+- Covers found by image search come from other websites and can occasionally be the wrong picture.
