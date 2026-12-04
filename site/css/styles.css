@@ -65,7 +65,7 @@ body {
   align-items: center;
   background: var(--bg);
   color: var(--text);
-  font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-family: "Geom", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
 }
 
 main {
