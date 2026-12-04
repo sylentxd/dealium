@@ -1,0 +1,5 @@
+{
+  "_comment": "Fallback used only when scraping the Humble page fails. Fill in the games for the current month, e.g. {\"label\": \"January 2027\", \"games\": [\"Game One\", \"Game Two\", {\"title\": \"A Battle.net game\", \"bnet\": true}]}",
+  "label": "",
+  "games": []
+}

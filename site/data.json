@@ -1,0 +1,190 @@
+{
+  "updated": "2026-12-03T00:00:00Z",
+  "steamSales": [
+    {
+      "name": "Steam Winter Sale",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z"
+    }
+  ],
+  "steamDeals": [
+    {
+      "appid": 1693980,
+      "title": "Dead Space",
+      "discount": 90,
+      "usd": 5.99,
+      "eur": 5.99,
+      "genre": "survival horror"
+    },
+    {
+      "appid": 990080,
+      "title": "Hogwarts Legacy",
+      "discount": 90,
+      "usd": 5.99,
+      "eur": 5.99,
+      "genre": "action RPG"
+    },
+    {
+      "appid": 412020,
+      "title": "Metro Exodus",
+      "discount": 90,
+      "usd": 2.99,
+      "eur": 2.99,
+      "genre": "FPS"
+    },
+    {
+      "appid": 641990,
+      "title": "The Escapists 2",
+      "discount": 90,
+      "usd": 1.99,
+      "eur": 1.99,
+      "genre": "prison sim"
+    },
+    {
+      "appid": 920210,
+      "title": "LEGO Star Wars: The Skywalker Saga",
+      "discount": 90,
+      "usd": 4.99,
+      "eur": 4.99,
+      "genre": "action-adventure"
+    },
+    {
+      "appid": 1222680,
+      "title": "Need for Speed Heat",
+      "discount": 95,
+      "usd": 3.49,
+      "eur": 3.49,
+      "genre": "racing"
+    },
+    {
+      "appid": 976310,
+      "title": "Mortal Kombat 11",
+      "discount": 90,
+      "usd": 4.99,
+      "eur": 4.99,
+      "genre": "fighting"
+    },
+    {
+      "appid": 1659040,
+      "title": "HITMAN World of Assassination",
+      "discount": 90,
+      "usd": 2.99,
+      "eur": 2.99,
+      "genre": "stealth"
+    }
+  ],
+  "humble": {
+    "label": "December 2026",
+    "games": [
+      {
+        "appid": 3017860,
+        "title": "DOOM: The Dark Ages",
+        "note": "FPS",
+        "bnet": true
+      },
+      {
+        "appid": 1836730,
+        "title": "Echo Point Nova",
+        "note": "open-world FPS"
+      },
+      {
+        "appid": 2420660,
+        "title": "Neva",
+        "note": "platformer"
+      },
+      {
+        "appid": 2380050,
+        "title": "Star Trucker",
+        "note": "space trucking"
+      },
+      {
+        "appid": 2026820,
+        "title": "Die in the Dungeon",
+        "note": "roguelike"
+      },
+      {
+        "appid": 1507580,
+        "title": "Enigma of Fear",
+        "note": "horror"
+      },
+      {
+        "appid": 1963570,
+        "title": "Cuisineer",
+        "note": "action RPG"
+      },
+      {
+        "appid": 2097230,
+        "title": "Turnip Boy Robs a Bank",
+        "note": "action-adventure"
+      },
+      {
+        "appid": 2205850,
+        "title": "Dwarves: Glory, Death and Loot",
+        "note": "auto-battler"
+      }
+    ]
+  },
+  "storesAsOf": "2026-12-03",
+  "stores": [
+    {
+      "name": "Steam",
+      "count": 31344,
+      "url": "https://store.steampowered.com/specials"
+    },
+    {
+      "name": "Fanatical",
+      "count": 8312,
+      "url": "https://www.fanatical.com/en/deals"
+    },
+    {
+      "name": "GamesPlanet",
+      "count": 7026,
+      "url": "https://us.gamesplanet.com/"
+    },
+    {
+      "name": "GameBillet",
+      "count": 6312,
+      "url": "https://gamebillet.com/"
+    },
+    {
+      "name": "GOG",
+      "count": 6261,
+      "url": "https://www.gog.com/"
+    },
+    {
+      "name": "GamersGate",
+      "count": 2719,
+      "url": "https://www.gamersgate.com/"
+    },
+    {
+      "name": "WinGameStore",
+      "count": 2505,
+      "url": "https://www.wingamestore.com/"
+    },
+    {
+      "name": "DLGamer",
+      "count": 2376,
+      "url": "https://www.dlgamer.com/"
+    },
+    {
+      "name": "IndieGala",
+      "count": 2294,
+      "url": "https://www.indiegala.com/"
+    },
+    {
+      "name": "Green Man Gaming",
+      "count": 1094,
+      "url": "https://www.greenmangaming.com/"
+    },
+    {
+      "name": "Humble Store",
+      "count": 868,
+      "url": "https://www.humblebundle.com/store"
+    },
+    {
+      "name": "Epic Games Store",
+      "count": 130,
+      "url": "https://store.epicgames.com/"
+    }
+  ]
+}
