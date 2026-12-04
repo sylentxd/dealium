@@ -181,20 +181,24 @@ main {
 .countdown:hover .countdown-state,
 .countdown:focus-visible .countdown-state { color: var(--text-soft); }
 
-/* Days : hours : minutes : seconds. The colons sit in their own narrow columns. */
+/* Days : hours : minutes : seconds, close together. The colons sit in their own narrow columns.
+   Sizes are in em of the digit size set here, so everything scales together. */
 .countdown-units {
   display: grid;
-  grid-template-columns: repeat(7, auto);   /* 4 numbers + 3 colons, each as wide as its content */
-  justify-content: space-between;           /* equal space on both sides of every colon */
+  grid-template-columns: repeat(7, auto);   /* 4 numbers + 3 colons */
+  justify-content: start;
   align-items: start;
-  gap: 0.75rem;
+  gap: 0 0.08em;                            /* space on each side of a colon */
   margin-top: clamp(1.75rem, 4vh, 2.75rem);
+  font-size: clamp(2.75rem, 6.5vw, 5.25rem);   /* the digit size */
 }
 .unit-colon {
+  width: 0.3em;
   color: var(--text-muted);
-  font-size: clamp(2.75rem, 6.5vw, 5.25rem);   /* same size as .unit-number */
+  font-size: 1em;
   font-weight: 300;
   line-height: 1;
+  text-align: center;
   transform: translateY(-0.06em);               /* optically centred on the digits */
 }
 .unit { display: block; }
@@ -202,14 +206,21 @@ main {
 .unit-number {
   display: block;
   color: #ffffff;
-  font-size: clamp(2.75rem, 6.5vw, 5.25rem);
+  font-size: 1em;
   font-weight: 300;
   line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;   /* digits keep a fixed width while ticking */
+  white-space: nowrap;
   transition: color 0.3s;
 }
 .unit-number--days { font-weight: 600; }   /* only the days are bold */
+
+/* One box per digit, all the same width, digit centred in it: the numbers never shift while ticking. */
+.digit {
+  display: inline-block;
+  width: 0.62em;                 /* the widest Geom digit ("8") is about 0.64em at this weight */
+  text-align: center;
+}
+.unit-number--days .digit { width: 0.66em; }   /* bold digits are wider (about 0.67em) */
 
 .unit-label {
   display: block;
@@ -882,9 +893,7 @@ main {
   .countdowns { grid-template-columns: 1fr; gap: 3rem; }
   .column:first-child > .countdown,
   .column:first-child > .timezone-row { margin-right: 0; }
-  .countdown-units { gap: 0.4rem; }
-  .unit-number,
-  .unit-colon { font-size: clamp(2.25rem, 12vw, 4.25rem); }
+  .countdown-units { font-size: clamp(2.25rem, 12vw, 4.25rem); }
 
   .site-footer { column-gap: 0.9rem; }
   .footer-links { gap: 0.8rem; }

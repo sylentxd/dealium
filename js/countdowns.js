@@ -6,6 +6,16 @@
   const { byId, pad2, make, memory, TIME_ZONES, nextHumbleDrop, formatTargetTime } = window.dealium;
 
   /**
+   * Write a number one character per fixed-width box (.digit), so a narrow "1" and a wide "8" take
+   * the same space and nothing moves while the countdown ticks. Only touches the page when it changed.
+   */
+  function setDigits(element, text) {
+    if (element.dataset.value === text) return;
+    element.dataset.value = text;
+    element.replaceChildren(...[...text].map((char) => make("span", "digit", char)));
+  }
+
+  /**
    * Wire up one countdown card (id "steam" or "humble").
    * Returns { show(msLeft, targetMs, stateText) }.
    */
@@ -49,16 +59,16 @@
         if (state !== null && stateLabel.textContent !== state) stateLabel.textContent = state;
 
         if (msLeft === null) {
-          for (const number of Object.values(numbers)) number.textContent = "--";
+          for (const number of Object.values(numbers)) setDigits(number, "--");
         } else {
           let seconds = Math.max(0, Math.floor(msLeft / 1000));
           const days = Math.floor(seconds / 86400);  seconds -= days * 86400;
           const hours = Math.floor(seconds / 3600);  seconds -= hours * 3600;
           const minutes = Math.floor(seconds / 60);  seconds -= minutes * 60;
-          numbers.days.textContent = pad2(days);
-          numbers.hours.textContent = pad2(hours);
-          numbers.minutes.textContent = pad2(minutes);
-          numbers.seconds.textContent = pad2(seconds);
+          setDigits(numbers.days, pad2(days));
+          setDigits(numbers.hours, pad2(hours));
+          setDigits(numbers.minutes, pad2(minutes));
+          setDigits(numbers.seconds, pad2(seconds));
         }
 
         if (targetMs !== newTargetMs) {
