@@ -2,6 +2,7 @@
 //
 //   node scripts/update-data.mjs          refresh everything (needs internet)
 //   node scripts/update-data.mjs --sync   only rebuild data.js from data.json (no internet)
+//   node scripts/update-data.mjs --price-groups  only rebuild the "Under €5" and "Under €10" sections
 //   node scripts/update-data.mjs --reviews  only refresh the review scores (stars)
 //   node scripts/update-data.mjs --ends     only refresh when each discount ends ("ends in" tags)
 //   node scripts/update-data.mjs --humble-value  only refresh the Humble Choice games' full Steam prices
@@ -9,7 +10,8 @@
 //   (the flags above can be combined)
 //
 // What it refreshes:
-//   - Steam deals in three price sections, with Steam's own USD and EUR prices (never converted)
+//   - Steam deals in three percent sections and two price sections (under €5, under €10),
+//     with Steam's own USD and EUR prices (never converted)
 //   - "Biggest discount ever" and "First discounts" (needs ITAD_API_KEY, see README)
 //   - this month's Humble Choice games
 //   - cover images: Steam's own, or a fallback when Steam has none (see lib/images.mjs)
@@ -18,10 +20,11 @@
 // endpoint never wipes the page.
 
 import { config, historicalGroups } from "./lib/config.mjs";
-import { readData, writeData, fingerprint } from "./lib/data-files.mjs";
+import { readData, writeData, fingerprint, steamDealGroups } from "./lib/data-files.mjs";
 import { log, warn } from "./lib/util.mjs";
 import {
-  scanBestReviewed, scanRecentReleases, buildTiers, addReviews, addDiscountEnds, addHumbleValue, addSteamExtras,
+  scanBestReviewed, scanRecentReleases, buildTiers, buildPriceGroups,
+  addReviews, addDiscountEnds, addHumbleValue, addSteamExtras,
 } from "./lib/steam.mjs";
 import { findBiggestDiscountsEver, findFirstDiscounts } from "./lib/itad.mjs";
 import { refreshHumble } from "./lib/humble.mjs";
@@ -36,9 +39,25 @@ if (process.argv.includes("--sync")) {
 
 const before = fingerprint(data);
 
+// Genres and images already stored (by you or an earlier run) are reused per game.
+const knownGames = new Map();
+for (const group of steamDealGroups(data)) {
+  for (const game of group.games ?? []) {
+    if (!knownGames.has(game.appid)) knownGames.set(game.appid, game);
+  }
+}
+
+/** Rebuild "Under €5" and "Under €10", skipping games already in a percent section. */
+async function refreshPriceGroups(scannedGames) {
+  const inTiers = (data.dealTiers ?? []).flatMap((tier) => tier.games.map((game) => game.appid));
+  const groups = await buildPriceGroups(scannedGames, knownGames, data.priceGroups, inTiers);
+  if (groups.length) data.priceGroups = groups;
+}
+
 // Partial refreshes: run only the named steps on the games already on the page.
 // Several can be combined, e.g.  --reviews --ends
 const partialSteps = {
+  "--price-groups": async () => refreshPriceGroups(await scanBestReviewed()),
   "--reviews": () => addReviews(data),
   "--ends": () => addDiscountEnds(data),
   "--humble-value": () => addHumbleValue(data),
@@ -50,14 +69,6 @@ if (requested.length) {
   if (fingerprint(data) !== before) await writeData(data);
   log(`refreshed: ${requested.join(" ")}`);
   process.exit(0);
-}
-
-// Genres and images already stored (by you or an earlier run) are reused per game.
-const knownGames = new Map();
-for (const group of [...(data.dealTiers ?? []), ...(data.historicalDeals ?? [])]) {
-  for (const game of group.games ?? []) {
-    if (!knownGames.has(game.appid)) knownGames.set(game.appid, game);
-  }
 }
 
 /** Put a history-based section into data.historicalDeals, keeping its stored title and text. */
@@ -84,11 +95,18 @@ try {
   warn(`Steam deals update failed: ${error.message}`);
 }
 
+// 1b. "Under €5" and "Under €10" ------------------------------------------------
+try {
+  if (scanned.length) await refreshPriceGroups(scanned);
+} catch (error) {
+  warn(`Price sections update failed: ${error.message}`);
+}
+
 // 2. History-based sections (optional) ------------------------------------------
 if (!config.itadApiKey) {
   warn("ITAD_API_KEY not set: 'Biggest discount ever' and 'First discounts' keep their current lists");
 } else {
-  const alreadyShown = new Set((data.dealTiers ?? []).flatMap((tier) => tier.games.map((game) => game.appid)));
+  const alreadyShown = new Set([...(data.dealTiers ?? []), ...(data.priceGroups ?? [])].flatMap((group) => group.games.map((game) => game.appid)));
 
   try {
     const games = await findBiggestDiscountsEver(scanned, knownGames, alreadyShown);

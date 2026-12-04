@@ -20,7 +20,7 @@ const sampleRow = `
 
 const rows = parseSearchRows(sampleRow);
 assert.equal(rows.length, 1, "bundles are skipped");
-assert.deepEqual(rows[0], { appid: 1693980, title: "Dead Space", discount: 90, released: "Jan 27, 2023" });
+assert.deepEqual(rows[0], { appid: 1693980, title: "Dead Space", discount: 90, released: "Jan 27, 2023", priceUsd: 5.99 });
 
 // Review summary from a search row's tooltip.
 assert.deepEqual(

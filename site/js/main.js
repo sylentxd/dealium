@@ -25,7 +25,7 @@
       tiles.fillGameGrid(byId("steam-games"), firstTier.games, "steam");
       byId("steam-title").textContent = firstTier.title;
     }
-    tiles.fillDealGroups([...otherTiers, ...(data.historicalDeals ?? [])]);
+    tiles.fillDealGroups([...otherTiers, ...(data.priceGroups ?? []), ...(data.historicalDeals ?? [])]);
 
     if (data.humble) {
       tiles.fillGameGrid(byId("humble-games"), data.humble.games, "humble");
@@ -40,7 +40,7 @@
     currency.apply();
 
     // Remember every game shown now, so the next visit can mark the new ones.
-    const allGroups = [...(data.dealTiers ?? []), ...(data.historicalDeals ?? []), data.humble].filter(Boolean);
+    const allGroups = [...(data.dealTiers ?? []), ...(data.priceGroups ?? []), ...(data.historicalDeals ?? []), data.humble].filter(Boolean);
     seen.remember(allGroups.flatMap((group) => (group.games ?? []).map((game) => game.appid)));
   }
 

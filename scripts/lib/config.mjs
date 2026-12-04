@@ -28,6 +28,13 @@ export const tiers = [
   { id: "50", min: 50, max: 69, title: "50% off or more", about: "50% to 69% off, best rated first" },
 ];
 
+// The price sections: best-rated Steam deals by euro price ("under" = strictly below maxEur).
+// A game already shown in a percent section above is not repeated here.
+export const priceGroups = [
+  { id: "under-5", minEur: 0, maxEur: 5, title: "Under €5", about: "Best rated Steam deals under €5" },
+  { id: "under-10", minEur: 5, maxEur: 10, title: "Under €10", about: "Best rated Steam deals from €5 to €10" },
+];
+
 // The two history-based sections. Titles can be changed in data.json; these are the defaults.
 export const historicalGroups = {
   "biggest-ever": { title: "Biggest discount ever", about: "Cheaper than these games have ever been" },

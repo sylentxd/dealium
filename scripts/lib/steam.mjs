@@ -1,7 +1,8 @@
 // Everything that talks to Steam's store: the on-sale list, prices, genres and cover images.
 // These are unofficial endpoints. If one stops working, only this file needs fixing.
 
-import { config, tiers } from "./config.mjs";
+import { config, tiers, priceGroups } from "./config.mjs";
+import { steamDealGroups } from "./data-files.mjs";
 import { http } from "./http.mjs";
 import { sleep, log, warn, decodeHtml } from "./util.mjs";
 import { pickCoverImage, firstWorkingImage } from "./images.mjs";
@@ -105,6 +106,8 @@ export function parseSearchRows(html) {
     );
     const released = /search_released[^>]*>\s*([^<]*?)\s*<\/div>/.exec(row)?.[1] ?? "";
     const game = { appid: Number(appid), title: decodeHtml(title), discount, released };
+    const priceCents = /data-price-final="(\d+)"/.exec(row)?.[1];
+    if (priceCents) game.priceUsd = Number(priceCents) / 100;   // search is in the US store
     const review = parseReviewSummary(row);
     if (review) game.review = review;
     games.push(game);
@@ -140,7 +143,7 @@ export async function steamReview(appid, title) {
  */
 export async function addReviews(data, scanned = []) {
   const fromScan = new Map(scanned.filter((game) => game.review).map((game) => [game.appid, game.review]));
-  const groups = [...(data.dealTiers ?? []), ...(data.historicalDeals ?? []), data.humble].filter(Boolean);
+  const groups = [...steamDealGroups(data), data.humble].filter(Boolean);
   const looked = new Map();
   let found = 0;
 
@@ -215,7 +218,7 @@ export async function steamAchievementCount(appid) {
  * A failed lookup keeps what the game had before.
  */
 export async function addSteamExtras(data) {
-  const groups = [...(data.dealTiers ?? []), ...(data.historicalDeals ?? []), data.humble].filter(Boolean);
+  const groups = [...steamDealGroups(data), data.humble].filter(Boolean);
   const games = groups.flatMap((group) => group.games ?? []).filter((game) => game.appid);
   const appids = [...new Set(games.map((game) => game.appid))];
 
@@ -279,7 +282,7 @@ export async function addHumbleValue(data) {
 
 /** Set game.endsAt (when the discount ends) on every Steam deal on the page. Humble games are skipped. */
 export async function addDiscountEnds(data) {
-  const games = [...(data.dealTiers ?? []), ...(data.historicalDeals ?? [])]
+  const games = steamDealGroups(data)
     .flatMap((group) => group.games ?? [])
     .filter((game) => game.appid);
   const ends = await steamDiscountEnds([...new Set(games.map((game) => game.appid))]);
@@ -389,6 +392,49 @@ export async function buildTiers(scanned, knownGames, previousTiers) {
       log(`section ${tier.id}%+: ${games.length} games`);
     } else {
       warn(`section ${tier.id}%+: only ${games.length} found, keeping the previous list`);
+      if (previous) result.push(previous);
+    }
+  }
+  return result;
+}
+
+/**
+ * Fill the "Under €5" and "Under €10" sections from the scanned games (best rated first).
+ * Games already in a percent section are skipped, and no game appears in both price sections.
+ * The US price from the search list picks likely candidates; the euro price from Steam decides.
+ * Keeps the old section if too few are found.
+ */
+export async function buildPriceGroups(scanned, knownGames, previousGroups, alreadyShown) {
+  const shown = new Set(alreadyShown);
+  const result = [];
+
+  for (const def of priceGroups) {
+    const previous = previousGroups?.find((g) => g.id === def.id);
+    const games = [];
+    let tried = 0;
+
+    for (const candidate of scanned) {
+      if (games.length >= config.maxDealsPerSection || tried >= 80) break;
+      if (shown.has(candidate.appid)) continue;
+      // Euro and dollar prices are usually close: skip what is clearly outside the range.
+      if (candidate.priceUsd != null && (candidate.priceUsd >= def.maxEur * 1.5 || candidate.priceUsd < def.minEur * 0.6)) continue;
+      tried += 1;
+      try {
+        const game = await buildGame(candidate, knownGames);
+        if (game && game.eur >= def.minEur && game.eur < def.maxEur) {
+          games.push(game);
+          shown.add(game.appid);
+        }
+      } catch (error) {
+        warn(`skipping ${candidate.title}: ${error.message}`);
+      }
+    }
+
+    if (games.length >= 3) {
+      result.push({ id: def.id, title: previous?.title ?? def.title, about: previous?.about ?? def.about, maxEur: def.maxEur, minEur: def.minEur, games });
+      log(`section ${def.title}: ${games.length} games`);
+    } else {
+      warn(`section ${def.title}: only ${games.length} found, keeping the previous list`);
       if (previous) result.push(previous);
     }
   }

@@ -13,7 +13,7 @@
 // If Steam cannot be reached for a game, that game is left exactly as it was.
 
 import { config, tiers } from "./lib/config.mjs";
-import { readData, writeData, fingerprint } from "./lib/data-files.mjs";
+import { readData, writeData, fingerprint, steamDealGroups } from "./lib/data-files.mjs";
 import { steamPrice, isOnSale, steamInfo } from "./lib/steam.mjs";
 import { firstWorkingImage, pickCoverImage } from "./lib/images.mjs";
 import { sleep, log, warn } from "./lib/util.mjs";
@@ -89,13 +89,20 @@ async function checkGame(game, minimum) {
   return checked;
 }
 
-for (const group of [...(data.dealTiers ?? []), ...(data.historicalDeals ?? [])]) {
+for (const group of steamDealGroups(data)) {
   log(`--- ${group.title}`);
   const minimum = minimumFor(group);
   const kept = [];
   for (const game of group.games ?? []) {
     const result = await checkGame(game, minimum);
-    if (result) kept.push(result);
+    if (!result) continue;
+    // Price sections ("Under €5"): drop a game whose euro price is no longer in the range.
+    if (group.maxEur != null && result.eur != null && (result.eur >= group.maxEur || result.eur < (group.minEur ?? 0))) {
+      report.dropped += 1;
+      log(`DROP  ${game.title}: now €${result.eur}, outside ${group.title}`);
+      continue;
+    }
+    kept.push(result);
   }
   group.games = kept;
 }

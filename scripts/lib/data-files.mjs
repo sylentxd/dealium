@@ -19,5 +19,12 @@ export async function writeData(data) {
   );
 }
 
+/** Every Steam deal section on the page: percent sections, price sections, history sections. */
+export const steamDealGroups = (data) => [
+  ...(data.dealTiers ?? []),
+  ...(data.priceGroups ?? []),
+  ...(data.historicalDeals ?? []),
+];
+
 /** Same shape without the timestamp, to tell whether anything really changed. */
 export const fingerprint = (data) => JSON.stringify({ ...data, updated: undefined });

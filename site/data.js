@@ -24,7 +24,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Very Positive",
             "percent": 91,
-            "count": 145598
+            "count": 145600
           },
           "endsAt": "2026-12-07T18:00:00.000Z",
           "deckVerified": true,
@@ -231,7 +231,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Very Positive",
             "percent": 92,
-            "count": 328973
+            "count": 328986
           },
           "endsAt": "2026-12-07T18:00:00.000Z",
           "achievements": 51
@@ -283,7 +283,6 @@ window.DEALIUM_DATA = {
             "percent": 91,
             "count": 111955
           },
-          "endsAt": "2026-12-04T15:00:00.000Z",
           "achievements": 123
         },
         {
@@ -297,7 +296,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Very Positive",
             "percent": 92,
-            "count": 52574
+            "count": 52576
           },
           "endsAt": "2026-12-07T18:00:00.000Z",
           "deckVerified": true,
@@ -314,7 +313,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Very Positive",
             "percent": 89,
-            "count": 406424
+            "count": 406437
           },
           "endsAt": "2026-12-11T01:00:00.000Z",
           "deckVerified": true,
@@ -355,7 +354,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Overwhelmingly Positive",
             "percent": 97,
-            "count": 80411
+            "count": 80412
           },
           "endsAt": "2026-12-05T18:00:00.000Z",
           "deckVerified": true,
@@ -372,7 +371,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Overwhelmingly Positive",
             "percent": 95,
-            "count": 54204
+            "count": 54205
           },
           "endsAt": "2026-12-05T18:00:00.000Z",
           "deckVerified": true,
@@ -471,7 +470,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Very Positive",
             "percent": 94,
-            "count": 108290
+            "count": 108289
           },
           "endsAt": "2026-12-07T18:00:00.000Z",
           "deckVerified": true,
@@ -520,7 +519,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Very Positive",
             "percent": 92,
-            "count": 50219
+            "count": 50221
           },
           "endsAt": "2026-12-07T18:00:00.000Z",
           "achievements": 41
@@ -553,7 +552,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Very Positive",
             "percent": 89,
-            "count": 19823
+            "count": 19824
           },
           "endsAt": "2026-12-04T18:00:00.000Z",
           "deckVerified": true,
@@ -644,7 +643,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Very Positive",
             "percent": 90,
-            "count": 22250
+            "count": 22251
           },
           "endsAt": "2026-12-07T18:00:00.000Z",
           "deckVerified": true,
@@ -711,7 +710,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Very Positive",
             "percent": 87,
-            "count": 5598
+            "count": 5599
           },
           "endsAt": "2026-12-07T18:00:00.000Z",
           "deckVerified": true,
@@ -753,7 +752,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Mixed",
             "percent": 49,
-            "count": 5876
+            "count": 5877
           },
           "endsAt": "2026-12-15T18:00:00.000Z",
           "achievements": 46
@@ -770,7 +769,7 @@ window.DEALIUM_DATA = {
           "review": {
             "label": "Mixed",
             "percent": 55,
-            "count": 2049
+            "count": 2050
           },
           "endsAt": "2026-12-04T18:00:00.000Z",
           "deckVerified": true,
@@ -790,7 +789,7 @@ window.DEALIUM_DATA = {
         "review": {
           "label": "Very Positive",
           "percent": 86,
-          "count": 20713
+          "count": 20714
         },
         "fullUsd": 49.99,
         "fullEur": 49.99,
@@ -971,6 +970,552 @@ window.DEALIUM_DATA = {
       "name": "Epic Games Store",
       "count": 130,
       "url": "https://store.epicgames.com/"
+    }
+  ],
+  "priceGroups": [
+    {
+      "id": "under-5",
+      "title": "Under €5",
+      "about": "Best rated Steam deals under €5",
+      "maxEur": 5,
+      "minEur": 0,
+      "games": [
+        {
+          "appid": 2070550,
+          "title": "A Castle Full of Cats",
+          "discount": 60,
+          "usd": 1.59,
+          "eur": 1.56,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2070550/header.jpg?t=1764106481",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 99,
+            "count": 2412
+          },
+          "endsAt": "2026-12-16T17:00:00.000Z",
+          "achievements": 35
+        },
+        {
+          "appid": 2179170,
+          "title": "A Tower Full of Cats",
+          "discount": 50,
+          "usd": 2.99,
+          "eur": 2.94,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2179170/header.jpg?t=1764106676",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 99,
+            "count": 1354
+          },
+          "endsAt": "2026-12-16T17:00:00.000Z",
+          "achievements": 73
+        },
+        {
+          "appid": 1422650,
+          "title": "Chicken Hill",
+          "discount": 54,
+          "usd": 1.37,
+          "eur": 1.37,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1422650/header.jpg?t=1780270203",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 99,
+            "count": 1179
+          },
+          "endsAt": "2026-12-05T18:00:00.000Z",
+          "achievements": 25
+        },
+        {
+          "appid": 433340,
+          "title": "Slime Rancher",
+          "discount": 80,
+          "usd": 3.99,
+          "eur": 3.79,
+          "genre": "action, adventure",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/433340/header.jpg?t=1758651509",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 66162
+          },
+          "endsAt": "2026-12-17T18:00:00.000Z",
+          "achievements": 57
+        },
+        {
+          "appid": 1424330,
+          "title": "Wobbledogs",
+          "discount": 75,
+          "usd": 4.99,
+          "eur": 4.99,
+          "genre": "casual, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1424330/header.jpg?t=1783596978",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 12127
+          },
+          "endsAt": "2026-12-17T18:00:00.000Z",
+          "achievements": 73
+        },
+        {
+          "appid": 3370870,
+          "title": "Berry Bury Berry",
+          "discount": 40,
+          "usd": 4.79,
+          "eur": 4.67,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3370870/4622468af31c1bbd2d87e53a1971719d1cead354/header.jpg?t=1795719220",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 97,
+            "count": 7026
+          },
+          "endsAt": "2026-12-06T17:00:00.000Z",
+          "achievements": 61
+        },
+        {
+          "appid": 1328840,
+          "title": "Lost in Play",
+          "discount": 80,
+          "usd": 3.99,
+          "eur": 2.85,
+          "genre": "adventure, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1328840/header.jpg?t=1787045740",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 97,
+            "count": 1931
+          },
+          "endsAt": "2026-12-04T18:30:00.000Z",
+          "deckVerified": true,
+          "achievements": 19
+        },
+        {
+          "appid": 2088840,
+          "title": "Picayune Dreams",
+          "discount": 50,
+          "usd": 2.49,
+          "eur": 2.49,
+          "genre": "action",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2088840/header.jpg?t=1796318059",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 3611
+          },
+          "endsAt": "2026-12-10T18:00:00.000Z",
+          "achievements": 140
+        },
+        {
+          "appid": 1969080,
+          "title": "A Building Full of Cats",
+          "discount": 70,
+          "usd": 0.89,
+          "eur": 0.88,
+          "genre": "casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1969080/header.jpg?t=1786300731",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 99,
+            "count": 2095
+          },
+          "endsAt": "2026-12-16T17:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 24
+        },
+        {
+          "appid": 3618030,
+          "title": "Flock Around",
+          "discount": 30,
+          "usd": 3.49,
+          "eur": 3.21,
+          "genre": "casual, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3618030/1410006e42c90a7929161a991ff087ecc85f6aa7/header.jpg?t=1794867332",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 2223
+          },
+          "endsAt": "2026-12-09T18:00:00.000Z",
+          "achievements": 31
+        },
+        {
+          "appid": 1725640,
+          "title": "Sudocats",
+          "discount": 60,
+          "usd": 0.79,
+          "eur": 0.78,
+          "genre": "casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1725640/header.jpg?t=1764106777",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 1749
+          },
+          "endsAt": "2026-12-16T17:00:00.000Z",
+          "achievements": 15
+        },
+        {
+          "appid": 2356500,
+          "title": "Travellin Cats in Bali",
+          "discount": 51,
+          "usd": 0.49,
+          "eur": 0.49,
+          "genre": "casual, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2356500/b5d27d08fcc77030cfd5e88399ca12d6d90e579a/header.jpg?t=1775748800",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 1328
+          },
+          "endsAt": "2026-12-05T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 102
+        },
+        {
+          "appid": 1500740,
+          "title": "Snail Simulator",
+          "discount": 30,
+          "usd": 3.49,
+          "eur": 3.49,
+          "genre": "action, adventure",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1500740/a694fa0fb940262e8a3e4d0a0e88382a04ecd09e/header.jpg?t=1790529804",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 1318
+          },
+          "endsAt": "2026-12-06T18:00:00.000Z",
+          "achievements": 240
+        },
+        {
+          "appid": 1817000,
+          "title": "Zodiacats",
+          "discount": 60,
+          "usd": 0.79,
+          "eur": 0.78,
+          "genre": "casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1817000/header.jpg?t=1764106800",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 1296
+          },
+          "endsAt": "2026-12-16T17:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 18
+        },
+        {
+          "appid": 2608040,
+          "title": "Travellin Cats in China",
+          "discount": 51,
+          "usd": 0.49,
+          "eur": 0.49,
+          "genre": "casual, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2608040/184ce66e8e8d09187bba8beaacecb89e69b00cf2/header.jpg?t=1775748899",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 1057
+          },
+          "endsAt": "2026-12-05T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 100
+        },
+        {
+          "appid": 398000,
+          "title": "Little Big Adventure 2",
+          "discount": 70,
+          "usd": 2.99,
+          "eur": 2.84,
+          "genre": "action, adventure",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/398000/c9b5a0ed870914082be9a597e906a58ff6e56404/header.jpg?t=1790110043",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 860
+          },
+          "endsAt": "2026-12-04T18:00:00.000Z",
+          "achievements": 20
+        }
+      ]
+    },
+    {
+      "id": "under-10",
+      "title": "Under €10",
+      "about": "Best rated Steam deals from €5 to €10",
+      "maxEur": 10,
+      "minEur": 5,
+      "games": [
+        {
+          "appid": 2393760,
+          "title": "Tall Trails",
+          "discount": 30,
+          "usd": 6.99,
+          "eur": 6.82,
+          "genre": "action, adventure",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2393760/0a4b1e6a1289ec91d7791f1be463f6a7123003e6/header.jpg?t=1787765199",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 99,
+            "count": 715
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 16
+        },
+        {
+          "appid": 2207440,
+          "title": "LOK Digital",
+          "discount": 40,
+          "usd": 8.99,
+          "eur": 8.87,
+          "genre": "casual, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2207440/7dda1309b4cb876ce577a4c3693bb9f7cb1eda50/header.jpg?t=1791415251",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 99,
+            "count": 527
+          },
+          "endsAt": "2026-12-17T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 20
+        },
+        {
+          "appid": 1089980,
+          "title": "The Henry Stickmin Collection",
+          "discount": 60,
+          "usd": 5.99,
+          "eur": 5.59,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1089980/header.jpg?t=1781289354",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 41341
+          },
+          "endsAt": "2026-12-05T17:01:00.000Z",
+          "deckVerified": true,
+          "achievements": 82
+        },
+        {
+          "appid": 1230140,
+          "title": "ATRI -My Dear Moments-",
+          "discount": 60,
+          "usd": 8.39,
+          "eur": 7.05,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1230140/header.jpg?t=1761759369",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 97,
+            "count": 972
+          },
+          "endsAt": "2026-12-17T18:00:00.000Z",
+          "deckVerified": true
+        },
+        {
+          "appid": 1999520,
+          "title": "CATO: Buttered Cat",
+          "discount": 40,
+          "usd": 6.59,
+          "eur": 6.47,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1999520/header.jpg?t=1796288297",
+          "review": {
+            "label": "Very Positive",
+            "percent": 98,
+            "count": 452
+          },
+          "endsAt": "2026-12-07T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 22
+        },
+        {
+          "appid": 2701720,
+          "title": "Wagotabi: A Japanese Journey",
+          "discount": 30,
+          "usd": 6.99,
+          "eur": 6.99,
+          "genre": "casual, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2701720/header.jpg?t=1795614581",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 1708
+          },
+          "endsAt": "2026-12-04T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 41
+        },
+        {
+          "appid": 2840190,
+          "title": "Great God Grove",
+          "discount": 50,
+          "usd": 9.99,
+          "eur": 9.99,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2840190/header.jpg?t=1781829435",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 1408
+          },
+          "endsAt": "2026-12-05T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 42
+        },
+        {
+          "appid": 2059670,
+          "title": "Moss II VR",
+          "discount": 50,
+          "usd": 9.99,
+          "eur": 9.75,
+          "genre": "action, adventure",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2059670/f452060f1e0db1e358a61bb5ecb898f36533fd07/header.jpg?t=1784211429",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 750
+          },
+          "endsAt": "2026-12-09T18:00:00.000Z",
+          "achievements": 45
+        },
+        {
+          "appid": 2050650,
+          "title": "Resident Evil 4",
+          "discount": 75,
+          "usd": 9.99,
+          "eur": 9.99,
+          "genre": "action, adventure",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg?t=1772502922",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 96,
+            "count": 75044
+          },
+          "endsAt": "2026-12-17T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 46
+        },
+        {
+          "appid": 646570,
+          "title": "Slay the Spire",
+          "discount": 75,
+          "usd": 6.24,
+          "eur": 5.74,
+          "genre": "indie, strategy",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/header.jpg?t=1774015376",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 97,
+            "count": 77710
+          },
+          "endsAt": "2026-12-17T17:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 46
+        },
+        {
+          "appid": 883710,
+          "title": "Resident Evil 2",
+          "discount": 80,
+          "usd": 7.99,
+          "eur": 7.99,
+          "genre": "action",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/883710/header.jpg?t=1779433152",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 96,
+            "count": 61345
+          },
+          "endsAt": "2026-12-17T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 44
+        },
+        {
+          "appid": 787480,
+          "title": "Phoenix Wright: Ace Attorney Trilogy",
+          "discount": 75,
+          "usd": 7.49,
+          "eur": 7.49,
+          "genre": "adventure",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/787480/header.jpg?t=1768866317",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 97,
+            "count": 10439
+          },
+          "endsAt": "2026-12-17T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 30
+        },
+        {
+          "appid": 1533420,
+          "title": "Neon White",
+          "discount": 60,
+          "usd": 9.99,
+          "eur": 9.51,
+          "genre": "action, adventure",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1533420/header.jpg?t=1785424399",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 12830
+          },
+          "endsAt": "2026-12-05T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 63
+        },
+        {
+          "appid": 1996010,
+          "title": "Crow Country",
+          "discount": 50,
+          "usd": 9.99,
+          "eur": 9.75,
+          "genre": "action, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1996010/header.jpg?t=1796322521",
+          "endsAt": "2026-12-17T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 15
+        },
+        {
+          "appid": 1201270,
+          "title": "A Space for the Unbound",
+          "discount": 50,
+          "usd": 9.99,
+          "eur": 9.75,
+          "genre": "adventure, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1201270/header.jpg?t=1783577808",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 4496
+          },
+          "endsAt": "2026-12-17T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 25
+        },
+        {
+          "appid": 1967430,
+          "title": "Ghost Trick: Phantom Detective",
+          "discount": 67,
+          "usd": 9.89,
+          "eur": 9.89,
+          "genre": "action, adventure",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1967430/header.jpg?t=1787717141",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 97,
+            "count": 2165
+          },
+          "endsAt": "2026-12-17T18:00:00.000Z",
+          "deckVerified": true,
+          "achievements": 30
+        }
+      ]
     }
   ]
 };
