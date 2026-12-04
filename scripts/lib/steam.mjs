@@ -7,6 +7,7 @@ import { sleep, log, warn, decodeHtml } from "./util.mjs";
 import { pickCoverImage, firstWorkingImage } from "./images.mjs";
 
 const POLITE_PAUSE_MS = 600;   // pause between Steam requests
+const REVIEW_PAUSE_MS = 1500;  // review lookups use the search page, which rate-limits sooner
 
 // --- Prices, genres, images --------------------------------------------------
 
@@ -103,9 +104,65 @@ export function parseSearchRows(html) {
       /data-discount="(\d+)"/.exec(row)?.[1] ?? /discount_pct">-(\d+)%/.exec(row)?.[1] ?? 0
     );
     const released = /search_released[^>]*>\s*([^<]*?)\s*<\/div>/.exec(row)?.[1] ?? "";
-    games.push({ appid: Number(appid), title: decodeHtml(title), discount, released });
+    const game = { appid: Number(appid), title: decodeHtml(title), discount, released };
+    const review = parseReviewSummary(row);
+    if (review) game.review = review;
+    games.push(game);
   }
   return games;
+}
+
+/**
+ * The review summary in a search row's tooltip, e.g.
+ * "Very Positive<br>94% of the 4,027 user reviews for this game are positive."
+ * -> { label: "Very Positive", percent: 94, count: 4027 }. null when the game has no score yet.
+ */
+export function parseReviewSummary(row) {
+  const tooltip = /search_review_summary[^"]*"\s+data-tooltip-html="([^"]*)"/.exec(row)?.[1];
+  if (!tooltip) return null;
+  const text = decodeHtml(tooltip.replace(/&lt;br&gt;/g, "\n"));
+  const match = /^([^\n]+)\n(\d+)% of the ([\d,]+) user reviews/.exec(text);
+  if (!match) return null;
+  return { label: match[1].trim(), percent: Number(match[2]), count: Number(match[3].replace(/,/g, "")) };
+}
+
+/** Review summary for one game, found by searching Steam for its title. null if Steam has none. */
+export async function steamReview(appid, title) {
+  const query = new URLSearchParams({ term: title, count: "25", category1: "998", cc: "us", l: "english", infinite: "1" });
+  const json = await http(`https://store.steampowered.com/search/results/?${query}`, { json: true });
+  return parseSearchRows(json.results_html ?? "").find((game) => game.appid === appid)?.review ?? null;
+}
+
+/**
+ * Give every game on the page a review summary: { label, percent, count }.
+ * Games from the on-sale scan already have one; the rest (Humble, history sections) are looked up.
+ * A failed lookup keeps whatever review the game had before.
+ */
+export async function addReviews(data, scanned = []) {
+  const fromScan = new Map(scanned.filter((game) => game.review).map((game) => [game.appid, game.review]));
+  const groups = [...(data.dealTiers ?? []), ...(data.historicalDeals ?? []), data.humble].filter(Boolean);
+  const looked = new Map();
+  let found = 0;
+
+  for (const game of groups.flatMap((group) => group.games ?? [])) {
+    if (!game.appid) continue;
+    let review = fromScan.get(game.appid) ?? looked.get(game.appid);
+    if (review === undefined) {
+      try {
+        review = await steamReview(game.appid, game.title);
+      } catch (error) {
+        warn(`no review for ${game.title}: ${error.message}`);
+        review = null;
+      }
+      looked.set(game.appid, review);
+      await sleep(REVIEW_PAUSE_MS);
+    }
+    if (review) {
+      game.review = review;
+      found += 1;
+    }
+  }
+  log(`reviews: ${found} games have a review score`);
 }
 
 async function fetchSearchPage(sortBy, start) {

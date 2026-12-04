@@ -2,6 +2,7 @@
 //
 //   node scripts/update-data.mjs          refresh everything (needs internet)
 //   node scripts/update-data.mjs --sync   only rebuild data.js from data.json (no internet)
+//   node scripts/update-data.mjs --reviews  only refresh the review scores (stars)
 //
 // What it refreshes:
 //   - Steam deals in three price sections, with Steam's own USD and EUR prices (never converted)
@@ -15,7 +16,7 @@
 import { config, historicalGroups } from "./lib/config.mjs";
 import { readData, writeData, fingerprint } from "./lib/data-files.mjs";
 import { log, warn } from "./lib/util.mjs";
-import { scanBestReviewed, scanRecentReleases, buildTiers } from "./lib/steam.mjs";
+import { scanBestReviewed, scanRecentReleases, buildTiers, addReviews } from "./lib/steam.mjs";
 import { findBiggestDiscountsEver, findFirstDiscounts } from "./lib/itad.mjs";
 import { refreshHumble } from "./lib/humble.mjs";
 
@@ -28,6 +29,13 @@ if (process.argv.includes("--sync")) {
 }
 
 const before = fingerprint(data);
+
+if (process.argv.includes("--reviews")) {
+  await addReviews(data);
+  if (fingerprint(data) !== before) await writeData(data);
+  log("review scores refreshed");
+  process.exit(0);
+}
 
 // Genres and images already stored (by you or an earlier run) are reused per game.
 const knownGames = new Map();
@@ -94,7 +102,14 @@ try {
   warn(`Humble update failed: ${error.message}`);
 }
 
-// 4. Save only if something changed ---------------------------------------------
+// 4. Steam review scores (stars on every tile) -----------------------------------
+try {
+  await addReviews(data, scanned);
+} catch (error) {
+  warn(`Review update failed: ${error.message}`);
+}
+
+// 5. Save only if something changed ---------------------------------------------
 if (fingerprint(data) !== before) {
   data.updated = new Date().toISOString();
   await writeData(data);

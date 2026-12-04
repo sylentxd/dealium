@@ -56,6 +56,32 @@
     return price;
   }
 
+  /**
+   * Steam review score as five stars (94% positive = 4.7 stars, partly filled), the percent
+   * and the number of reviews. The tooltip gives Steam's own wording, e.g. "Very Positive".
+   */
+  function makeReviewStars(review) {
+    const line = make("span", "game-review");
+    const count = Number(review.count).toLocaleString("en-US");
+    line.title = `${review.label}: ${review.percent}% of ${count} Steam reviews are positive`;
+
+    const stars = make("span", "review-stars");
+    stars.setAttribute("aria-hidden", "true");
+    stars.style.setProperty("--fill", `${review.percent}%`);
+    stars.append(make("span", "review-stars-empty", "★★★★★"),
+                 make("span", "review-stars-full", "★★★★★"));
+
+    line.append(stars, make("span", "review-percent", `${review.percent}%`));
+    line.appendChild(make("span", "review-count", `(${compactCount(review.count)})`));
+    line.appendChild(make("span", "sr-only", line.title));
+    return line;
+  }
+
+  /** 4027 -> "4K", 125300 -> "125K", 1500000 -> "1.5M". */
+  function compactCount(n) {
+    return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+  }
+
   function makeBattlenetBadge() {
     const badge = make("span", "humble-badge");
     const logo = make("img");
@@ -89,6 +115,7 @@
       if (game.battlenetKey) top.appendChild(makeBattlenetBadge());
       if (game.genre) info.appendChild(make("span", "humble-genre", game.genre));
     }
+    if (game.review?.percent != null) info.appendChild(makeReviewStars(game.review));
 
     tile.append(top, info);
     return tile;

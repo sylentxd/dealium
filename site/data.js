@@ -20,7 +20,12 @@ window.DEALIUM_DATA = {
           "usd": 5.99,
           "eur": 5.99,
           "genre": "action RPG",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/990080/be2971b1023bccb04f993887d70ef4d2060262cf/header.jpg?t=1790708992"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/990080/be2971b1023bccb04f993887d70ef4d2060262cf/header.jpg?t=1790708992",
+          "review": {
+            "label": "Very Positive",
+            "percent": 91,
+            "count": 145598
+          }
         },
         {
           "appid": 641990,
@@ -29,7 +34,12 @@ window.DEALIUM_DATA = {
           "usd": 1.99,
           "eur": 1.99,
           "genre": "prison sim",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/641990/header.jpg?t=1795604869"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/641990/header.jpg?t=1795604869",
+          "review": {
+            "label": "Very Positive",
+            "percent": 90,
+            "count": 11462
+          }
         },
         {
           "appid": 920210,
@@ -38,7 +48,12 @@ window.DEALIUM_DATA = {
           "usd": 4.99,
           "eur": 4.99,
           "genre": "action-adventure",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/920210/header.jpg?t=1793839537"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/920210/header.jpg?t=1793839537",
+          "review": {
+            "label": "Very Positive",
+            "percent": 89,
+            "count": 26854
+          }
         },
         {
           "appid": 976310,
@@ -47,7 +62,12 @@ window.DEALIUM_DATA = {
           "usd": 4.99,
           "eur": 4.99,
           "genre": "fighting",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976310/header.jpg?t=1780429525"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976310/header.jpg?t=1780429525",
+          "review": {
+            "label": "Very Positive",
+            "percent": 86,
+            "count": 26150
+          }
         },
         {
           "appid": 1659040,
@@ -56,7 +76,12 @@ window.DEALIUM_DATA = {
           "usd": 2.99,
           "eur": 2.99,
           "genre": "stealth",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1659040/a5296d01885f78286a5dea976a039f4b3bc45cf9/header_alt_assets_16.jpg?t=1796219082"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1659040/a5296d01885f78286a5dea976a039f4b3bc45cf9/header_alt_assets_16.jpg?t=1796219082",
+          "review": {
+            "label": "Very Positive",
+            "percent": 88,
+            "count": 32706
+          }
         },
         {
           "appid": 356190,
@@ -65,7 +90,12 @@ window.DEALIUM_DATA = {
           "usd": 4.99,
           "eur": 3.99,
           "genre": "action RPG",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/356190/header.jpg?t=1780594801"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/356190/header.jpg?t=1780594801",
+          "review": {
+            "label": "Very Positive",
+            "percent": 88,
+            "count": 37289
+          }
         },
         {
           "appid": 552500,
@@ -74,7 +104,12 @@ window.DEALIUM_DATA = {
           "usd": 2.99,
           "eur": 2.79,
           "genre": "co-op action",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/552500/header.jpg?t=1764008361"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/552500/header.jpg?t=1764008361",
+          "review": {
+            "label": "Very Positive",
+            "percent": 90,
+            "count": 44154
+          }
         },
         {
           "appid": 815370,
@@ -83,7 +118,12 @@ window.DEALIUM_DATA = {
           "usd": 2.79,
           "eur": 2.39,
           "genre": "survival",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/815370/header.jpg?t=1783077147"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/815370/header.jpg?t=1783077147",
+          "review": {
+            "label": "Very Positive",
+            "percent": 85,
+            "count": 27833
+          }
         },
         {
           "appid": 924970,
@@ -92,7 +132,12 @@ window.DEALIUM_DATA = {
           "usd": 5.99,
           "eur": 5.99,
           "genre": "co-op shooter",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/924970/header.jpg?t=1793901590"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/924970/header.jpg?t=1793901590",
+          "review": {
+            "label": "Mostly Positive",
+            "percent": 71,
+            "count": 25510
+          }
         }
       ]
     },
@@ -108,7 +153,12 @@ window.DEALIUM_DATA = {
           "usd": 2.79,
           "eur": 2.75,
           "genre": "tower defense",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/960090/header.jpg?t=1782123772"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/960090/header.jpg?t=1782123772",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 97,
+            "count": 234495
+          }
         },
         {
           "appid": 504230,
@@ -117,7 +167,12 @@ window.DEALIUM_DATA = {
           "usd": 4.99,
           "eur": 4.74,
           "genre": "platformer",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/header.jpg?t=1714089525"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/header.jpg?t=1714089525",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 97,
+            "count": 63392
+          }
         },
         {
           "appid": 282140,
@@ -126,7 +181,12 @@ window.DEALIUM_DATA = {
           "usd": 5.99,
           "eur": 5.79,
           "genre": "sci-fi horror",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/282140/header.jpg?t=1786607913"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/282140/header.jpg?t=1786607913",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 95,
+            "count": 25052
+          }
         },
         {
           "appid": 1174180,
@@ -135,7 +195,12 @@ window.DEALIUM_DATA = {
           "usd": 14.99,
           "eur": 14.99,
           "genre": "open-world action",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg?t=1759502961"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg?t=1759502961",
+          "review": {
+            "label": "Very Positive",
+            "percent": 92,
+            "count": 328973
+          }
         },
         {
           "appid": 632470,
@@ -144,7 +209,12 @@ window.DEALIUM_DATA = {
           "usd": 9.99,
           "eur": 9.49,
           "genre": "RPG",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632470/816ea59d6d8ac525f79a07c3a7afa94eddb3437c/header.jpg?t=1780913406"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632470/816ea59d6d8ac525f79a07c3a7afa94eddb3437c/header.jpg?t=1780913406",
+          "review": {
+            "label": "Very Positive",
+            "percent": 92,
+            "count": 58761
+          }
         },
         {
           "appid": 262060,
@@ -153,7 +223,12 @@ window.DEALIUM_DATA = {
           "usd": 3.74,
           "eur": 3.44,
           "genre": "roguelike RPG",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/262060/58cc9af814f8767242167a3f8ad013c1ac471074/header.jpg?t=1789168187"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/262060/58cc9af814f8767242167a3f8ad013c1ac471074/header.jpg?t=1789168187",
+          "review": {
+            "label": "Very Positive",
+            "percent": 90,
+            "count": 57731
+          }
         },
         {
           "appid": 107410,
@@ -162,7 +237,12 @@ window.DEALIUM_DATA = {
           "usd": 7.49,
           "eur": 7.49,
           "genre": "military sim",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/107410/header.jpg?t=1786458620"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/107410/header.jpg?t=1786458620",
+          "review": {
+            "label": "Very Positive",
+            "percent": 91,
+            "count": 111955
+          }
         },
         {
           "appid": 208650,
@@ -171,7 +251,12 @@ window.DEALIUM_DATA = {
           "usd": 3.99,
           "eur": 3.99,
           "genre": "action-adventure",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/208650/header.jpg?t=1794605442"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/208650/header.jpg?t=1794605442",
+          "review": {
+            "label": "Very Positive",
+            "percent": 92,
+            "count": 52574
+          }
         },
         {
           "appid": 1091500,
@@ -180,7 +265,12 @@ window.DEALIUM_DATA = {
           "usd": 17.99,
           "eur": 17.99,
           "genre": "action RPG",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/48a93d6445a67520ea49833c93dae8f2e68fc540/header_alt_assets_9.jpg?t=1794474878"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/48a93d6445a67520ea49833c93dae8f2e68fc540/header_alt_assets_9.jpg?t=1794474878",
+          "review": {
+            "label": "Very Positive",
+            "percent": 89,
+            "count": 406424
+          }
         }
       ]
     },
@@ -196,7 +286,12 @@ window.DEALIUM_DATA = {
           "usd": 19.99,
           "eur": 19.99,
           "genre": "action RPG",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/4b5b1ba5061b8a992cc69ac58b4245434edb4296/header.jpg?t=1793900434"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/4b5b1ba5061b8a992cc69ac58b4245434edb4296/header.jpg?t=1793900434",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 96,
+            "count": 254064
+          }
         },
         {
           "appid": 1332010,
@@ -205,7 +300,12 @@ window.DEALIUM_DATA = {
           "usd": 14.99,
           "eur": 14.24,
           "genre": "adventure",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1332010/71daca1910d664d31240b9623a495e0c0828807f/header.jpg?t=1785424330"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1332010/71daca1910d664d31240b9623a495e0c0828807f/header.jpg?t=1785424330",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 97,
+            "count": 80411
+          }
         },
         {
           "appid": 753640,
@@ -214,7 +314,12 @@ window.DEALIUM_DATA = {
           "usd": 12.49,
           "eur": 11.49,
           "genre": "exploration",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/753640/079ae4a7ff4b5875adc5c63c4c0b84e5a3e6966b/header.jpg?t=1785424341"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/753640/079ae4a7ff4b5875adc5c63c4c0b84e5a3e6966b/header.jpg?t=1785424341",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 95,
+            "count": 54204
+          }
         },
         {
           "appid": 1931770,
@@ -223,7 +328,12 @@ window.DEALIUM_DATA = {
           "usd": 9.99,
           "eur": 9.99,
           "genre": "puzzle",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1931770/header.jpg?t=1774006124"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1931770/header.jpg?t=1774006124",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 13606
+          }
         },
         {
           "appid": 508440,
@@ -232,7 +342,12 @@ window.DEALIUM_DATA = {
           "usd": 6.79,
           "eur": 6.45,
           "genre": "physics sandbox",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/508440/header.jpg?t=1730715415"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/508440/header.jpg?t=1730715415",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 98,
+            "count": 85576
+          }
         },
         {
           "appid": 632360,
@@ -241,7 +356,12 @@ window.DEALIUM_DATA = {
           "usd": 8.24,
           "eur": 8.24,
           "genre": "roguelike shooter",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/header.jpg?t=1791475448"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/header.jpg?t=1791475448",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 95,
+            "count": 166002
+          }
         },
         {
           "appid": 233860,
@@ -250,7 +370,12 @@ window.DEALIUM_DATA = {
           "usd": 11.99,
           "eur": 10.79,
           "genre": "open-world RPG",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233860/fa72ac8a032fd876780cd5b554e4c03b4976ef74/header.jpg?t=1779293333"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233860/fa72ac8a032fd876780cd5b554e4c03b4976ef74/header.jpg?t=1779293333",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 95,
+            "count": 49313
+          }
         },
         {
           "appid": 1562430,
@@ -259,7 +384,12 @@ window.DEALIUM_DATA = {
           "usd": 10.79,
           "eur": 10.79,
           "genre": "fishing adventure",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1562430/header.jpg?t=1793158823"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1562430/header.jpg?t=1793158823",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 96,
+            "count": 33334
+          }
         },
         {
           "appid": 374320,
@@ -268,7 +398,12 @@ window.DEALIUM_DATA = {
           "usd": 29.99,
           "eur": 29.99,
           "genre": "action RPG",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/header.jpg?t=1748630784"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/header.jpg?t=1748630784",
+          "review": {
+            "label": "Very Positive",
+            "percent": 94,
+            "count": 108290
+          }
         },
         {
           "appid": 602960,
@@ -277,7 +412,12 @@ window.DEALIUM_DATA = {
           "usd": 17.49,
           "eur": 17.49,
           "genre": "co-op sim",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/602960/0ca63d888fb17c76fdff740d4baa64744d51463b/header_alt_assets_23.jpg?t=1796221614"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/602960/0ca63d888fb17c76fdff740d4baa64744d51463b/header_alt_assets_23.jpg?t=1796221614",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 95,
+            "count": 29348
+          }
         },
         {
           "appid": 312520,
@@ -286,7 +426,12 @@ window.DEALIUM_DATA = {
           "usd": 11.24,
           "eur": 10.7,
           "genre": "survival platformer",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/312520/dc5bd100e86dbdb088e7ff17cdb601e7eb2e00bc/header.jpg?t=1793911550"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/312520/dc5bd100e86dbdb088e7ff17cdb601e7eb2e00bc/header.jpg?t=1793911550",
+          "review": {
+            "label": "Very Positive",
+            "percent": 94,
+            "count": 31428
+          }
         },
         {
           "appid": 570940,
@@ -295,7 +440,12 @@ window.DEALIUM_DATA = {
           "usd": 19.99,
           "eur": 19.99,
           "genre": "action RPG",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570940/header.jpg?t=1778518110"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570940/header.jpg?t=1778518110",
+          "review": {
+            "label": "Very Positive",
+            "percent": 92,
+            "count": 50219
+          }
         },
         {
           "appid": 848450,
@@ -304,7 +454,12 @@ window.DEALIUM_DATA = {
           "usd": 9.89,
           "eur": 9.89,
           "genre": "survival",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/848450/header.jpg?t=1777456254"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/848450/header.jpg?t=1777456254",
+          "review": {
+            "label": "Very Positive",
+            "percent": 89,
+            "count": 55830
+          }
         },
         {
           "appid": 1465360,
@@ -313,7 +468,12 @@ window.DEALIUM_DATA = {
           "usd": 11.99,
           "eur": 11.99,
           "genre": "driving sim",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1465360/header.jpg?t=1792504894"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1465360/header.jpg?t=1792504894",
+          "review": {
+            "label": "Very Positive",
+            "percent": 89,
+            "count": 19823
+          }
         }
       ]
     }
@@ -331,7 +491,12 @@ window.DEALIUM_DATA = {
           "usd": 7.49,
           "eur": 7.49,
           "genre": "fighting",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1971870/header.jpg?t=1778795130"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1971870/header.jpg?t=1778795130",
+          "review": {
+            "label": "Mostly Positive",
+            "percent": 73,
+            "count": 17781
+          }
         },
         {
           "appid": 1336490,
@@ -340,7 +505,12 @@ window.DEALIUM_DATA = {
           "usd": 5.99,
           "eur": 5.99,
           "genre": "city builder",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1336490/4df5edc84dea5dae1269f3f95c2bd2cf22333af6/header.jpg?t=1796333927"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1336490/4df5edc84dea5dae1269f3f95c2bd2cf22333af6/header.jpg?t=1796333927",
+          "review": {
+            "label": "Overwhelmingly Positive",
+            "percent": 95,
+            "count": 19476
+          }
         },
         {
           "appid": 2124490,
@@ -349,7 +519,12 @@ window.DEALIUM_DATA = {
           "usd": 19.59,
           "eur": 19.59,
           "genre": "survival horror",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2124490/header.jpg?t=1744248682"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2124490/header.jpg?t=1744248682",
+          "review": {
+            "label": "Very Positive",
+            "percent": 94,
+            "count": 24450
+          }
         },
         {
           "appid": 2947440,
@@ -358,7 +533,12 @@ window.DEALIUM_DATA = {
           "usd": 19.59,
           "eur": 19.59,
           "genre": "survival horror",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2947440/7e5d923ac622bd1775ebc9b5d4b5b0a24bf5ed40/header.jpg?t=1770169624"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2947440/7e5d923ac622bd1775ebc9b5d4b5b0a24bf5ed40/header.jpg?t=1770169624",
+          "review": {
+            "label": "Very Positive",
+            "percent": 81,
+            "count": 9645
+          }
         },
         {
           "appid": 3768760,
@@ -367,7 +547,12 @@ window.DEALIUM_DATA = {
           "usd": 34.99,
           "eur": 34.99,
           "genre": "stealth action",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/be65391533f072e79699be70ef2d47b7b2ac57ee/header_alt_assets_5.jpg?t=1796125511"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/be65391533f072e79699be70ef2d47b7b2ac57ee/header_alt_assets_5.jpg?t=1796125511",
+          "review": {
+            "label": "Very Positive",
+            "percent": 90,
+            "count": 22250
+          }
         },
         {
           "appid": 1355090,
@@ -376,7 +561,12 @@ window.DEALIUM_DATA = {
           "usd": 2.99,
           "eur": 2.89,
           "genre": "train sim",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1355090/419be064f6918b504d5925f4c4811a0e9bd404a8/header_alt_assets_2.jpg?t=1795481253"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1355090/419be064f6918b504d5925f4c4811a0e9bd404a8/header_alt_assets_2.jpg?t=1795481253",
+          "review": {
+            "label": "Very Positive",
+            "percent": 84,
+            "count": 1239
+          }
         },
         {
           "appid": 2495100,
@@ -385,7 +575,12 @@ window.DEALIUM_DATA = {
           "usd": 19.99,
           "eur": 19.99,
           "genre": "adventure",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2495100/33b3efa148506359eb8d6e973f59a38cb95cc794/header.jpg?t=1796337921"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2495100/33b3efa148506359eb8d6e973f59a38cb95cc794/header.jpg?t=1796337921",
+          "review": {
+            "label": "Very Positive",
+            "percent": 93,
+            "count": 6565
+          }
         },
         {
           "appid": 1385380,
@@ -394,7 +589,12 @@ window.DEALIUM_DATA = {
           "usd": 6.99,
           "eur": 6.99,
           "genre": "deckbuilder RPG",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1385380/header.jpg?t=1796216487"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1385380/header.jpg?t=1796216487",
+          "review": {
+            "label": "Very Positive",
+            "percent": 81,
+            "count": 7893
+          }
         },
         {
           "appid": 2904000,
@@ -403,7 +603,12 @@ window.DEALIUM_DATA = {
           "usd": 5.84,
           "eur": 5.75,
           "genre": "co-op roguelite",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2904000/c0d486d416483141406331bd9831794693860115/header_alt_assets_5.jpg?t=1795623173"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2904000/c0d486d416483141406331bd9831794693860115/header_alt_assets_5.jpg?t=1795623173",
+          "review": {
+            "label": "Very Positive",
+            "percent": 87,
+            "count": 5598
+          }
         },
         {
           "appid": 2321470,
@@ -412,7 +617,12 @@ window.DEALIUM_DATA = {
           "usd": 6.49,
           "eur": 6.49,
           "genre": "roguelite shooter",
-          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2321470/header.jpg?t=1794920587"
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2321470/header.jpg?t=1794920587",
+          "review": {
+            "label": "Very Positive",
+            "percent": 87,
+            "count": 24364
+          }
         }
       ]
     },
@@ -429,7 +639,12 @@ window.DEALIUM_DATA = {
           "eur": 39.99,
           "genre": "football",
           "note": "released Sep 2026",
-          "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4080220/b2e806003c348d3348774cddb10e5b31cd787ecf/capsule_231x87.jpg"
+          "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4080220/b2e806003c348d3348774cddb10e5b31cd787ecf/capsule_231x87.jpg",
+          "review": {
+            "label": "Mixed",
+            "percent": 49,
+            "count": 5876
+          }
         },
         {
           "appid": 4356430,
@@ -439,7 +654,12 @@ window.DEALIUM_DATA = {
           "eur": 31.5,
           "genre": "basketball",
           "note": "released Sep 2026",
-          "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4356430/92d7aa92bafdd80d200ef25467a3680cf525836a/capsule_231x87.jpg"
+          "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4356430/92d7aa92bafdd80d200ef25467a3680cf525836a/capsule_231x87.jpg",
+          "review": {
+            "label": "Mixed",
+            "percent": 55,
+            "count": 2049
+          }
         }
       ]
     }
@@ -451,47 +671,92 @@ window.DEALIUM_DATA = {
         "appid": 3017860,
         "title": "DOOM: The Dark Ages",
         "genre": "FPS",
-        "battlenetKey": true
+        "battlenetKey": true,
+        "review": {
+          "label": "Very Positive",
+          "percent": 86,
+          "count": 20713
+        }
       },
       {
         "appid": 1836730,
         "title": "Echo Point Nova",
-        "genre": "open-world FPS"
+        "genre": "open-world FPS",
+        "review": {
+          "label": "Overwhelmingly Positive",
+          "percent": 96,
+          "count": 6327
+        }
       },
       {
         "appid": 2420660,
         "title": "Neva",
-        "genre": "platformer"
+        "genre": "platformer",
+        "review": {
+          "label": "Very Positive",
+          "percent": 94,
+          "count": 4027
+        }
       },
       {
         "appid": 2380050,
         "title": "Star Trucker",
-        "genre": "space trucking"
+        "genre": "space trucking",
+        "review": {
+          "label": "Mostly Positive",
+          "percent": 78,
+          "count": 3301
+        }
       },
       {
         "appid": 2026820,
         "title": "Die in the Dungeon",
-        "genre": "roguelike"
+        "genre": "roguelike",
+        "review": {
+          "label": "Very Positive",
+          "percent": 93,
+          "count": 2113
+        }
       },
       {
         "appid": 1507580,
         "title": "Enigma of Fear",
-        "genre": "horror"
+        "genre": "horror",
+        "review": {
+          "label": "Very Positive",
+          "percent": 89,
+          "count": 244
+        }
       },
       {
         "appid": 1963570,
         "title": "Cuisineer",
-        "genre": "action RPG"
+        "genre": "action RPG",
+        "review": {
+          "label": "Mostly Positive",
+          "percent": 76,
+          "count": 1839
+        }
       },
       {
         "appid": 2097230,
         "title": "Turnip Boy Robs a Bank",
-        "genre": "action-adventure"
+        "genre": "action-adventure",
+        "review": {
+          "label": "Overwhelmingly Positive",
+          "percent": 95,
+          "count": 1907
+        }
       },
       {
         "appid": 2205850,
         "title": "Dwarves: Glory, Death and Loot",
-        "genre": "auto-battler"
+        "genre": "auto-battler",
+        "review": {
+          "label": "Very Positive",
+          "percent": 82,
+          "count": 834
+        }
       }
     ]
   },

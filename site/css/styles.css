@@ -37,6 +37,8 @@
   --footer-separator: #262626;
   --switch-active: #161616; /* selected currency button */
   --note-underline: #333333;
+  --review-star: #f2f2f2;        /* filled part of the review stars */
+  --review-star-empty: #4a4a4a;  /* the rest */
 
   --content-width: 76rem;
 
@@ -382,12 +384,43 @@ main {
   font-weight: 500;
 }
 
+/* --- Review stars (both tile kinds) --- */
+.game-review {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  color: var(--tile-genre);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* Two rows of five stars on top of each other: the bright row is cut to --fill (the % positive). */
+.review-stars {
+  position: relative;
+  display: inline-block;
+  font-size: 0.8125rem;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+.review-stars-empty { color: var(--review-star-empty); }
+.review-stars-full {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fill);
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--review-star);
+}
+.review-count { color: var(--text-soft); }
+
 /* Strong shadow on every piece of text so it stays readable over any cover. */
 .game-tag,
 .game-title,
 .steam-price,
 .steam-genre,
-.humble-genre {
+.humble-genre,
+.game-review {
   text-shadow:
     0 0 5px #000,
     0 0 5px #000,

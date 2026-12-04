@@ -1,7 +1,7 @@
 // Quick checks of the parts that do not need internet.  Run:  node scripts/selftest.mjs
 
 import assert from "node:assert/strict";
-import { parseSearchRows, isOnSale } from "./lib/steam.mjs";
+import { parseSearchRows, parseReviewSummary, isOnSale } from "./lib/steam.mjs";
 import { isFirstDiscount } from "./lib/itad.mjs";
 import { currentChoiceLabel } from "./lib/humble.mjs";
 import { decodeHtml, normalizeTitle } from "./lib/util.mjs";
@@ -21,6 +21,15 @@ const sampleRow = `
 const rows = parseSearchRows(sampleRow);
 assert.equal(rows.length, 1, "bundles are skipped");
 assert.deepEqual(rows[0], { appid: 1693980, title: "Dead Space", discount: 90, released: "Jan 27, 2023" });
+
+// Review summary from a search row's tooltip.
+assert.deepEqual(
+  parseReviewSummary(
+    `<span class="search_review_summary positive" data-tooltip-html="Very Positive&lt;br&gt;94% of the 4,027 user reviews for this game are positive.&lt;br&gt;&lt;br&gt;The review score...">`
+  ),
+  { label: "Very Positive", percent: 94, count: 4027 }
+);
+assert.equal(parseReviewSummary(`<span class="title">No reviews</span>`), null);
 
 assert.equal(isFirstDiscount([{ timestamp: "2026-01-01", deal: { cut: 0 } }, { timestamp: "2026-11-01", deal: { cut: 30 } }]), true);
 assert.equal(

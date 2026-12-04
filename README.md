@@ -43,7 +43,7 @@ Every 6 hours GitHub runs three small programs, in this order:
 | Step | What it does |
 | --- | --- |
 | **Self-test** | Quick check that the code still works. |
-| **Refresh** | Asks Steam which games are on sale, best reviewed first, and picks 16 games for each section (90%, 70%, 50% off). Also reads this month's Humble Choice games. |
+| **Refresh** | Asks Steam which games are on sale, best reviewed first, and picks 16 games for each section (90%, 70%, 50% off). Also reads this month's Humble Choice games, and Steam's review score for every game (the stars on each tile). |
 | **Double-check games** | Asks Steam again about **every** game on the page. A game stays only if Steam confirms it is really on sale. Games whose sale ended are removed. |
 | **Double-check stores** | Opens every store's link and reports broken ones. With the IsThereAnyDeal key, it also updates each store's deal count. |
 
@@ -175,6 +175,7 @@ Install **Node.js** (version 18 or newer) from nodejs.org, open a terminal in th
 | `node scripts/verify-stores.mjs --dry-run` | Same check, but only shows what it would change. |
 | `node scripts/selftest.mjs` | Quick check that the code works. Needs no internet. |
 | `node scripts/update-data.mjs --sync` | Run this after you edit `data.json` by hand (see below). |
+| `node scripts/update-data.mjs --reviews` | Only refreshes the review scores (stars) for the games already on the page. |
 
 Why `--sync`? The page reads `data.json` when it is online. When you open it by double-click, browsers
 don't allow that, so it reads `data.js` instead, which is a copy. `--sync` updates that copy.
