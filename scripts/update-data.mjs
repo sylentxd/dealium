@@ -1,4 +1,4 @@
-// Refreshes site/data.json (and the generated site/data.js).
+// Refreshes data.json (and the generated data.js).
 //
 //   node scripts/update-data.mjs          refresh everything (needs internet)
 //   node scripts/update-data.mjs --sync   only rebuild data.js from data.json (no internet)

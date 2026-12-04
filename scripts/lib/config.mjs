@@ -4,8 +4,8 @@
 const root = new URL("../../", import.meta.url);
 
 export const paths = {
-  dataJson: new URL("site/data.json", root),   // the data the page reads
-  dataJs: new URL("site/data.js", root),       // generated copy, so the page also works by double-click
+  dataJson: new URL("data.json", root),        // the data the page reads
+  dataJs: new URL("data.js", root),            // generated copy, so the page also works by double-click
   humbleManual: new URL("humble.manual.json", root),
 };
 
