@@ -72,8 +72,12 @@
       currency = button.dataset.currency;
       memory.set("currency", currency);
       apply();
+      document.dispatchEvent(new CustomEvent("dealium:currency"));   // e.g. re-sort by price
     });
   }
 
-  window.dealium.currency = { apply, setHumbleGames };
+  /** "EUR" or "USD". */
+  const current = () => currency;
+
+  window.dealium.currency = { apply, setHumbleGames, current };
 })();

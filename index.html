@@ -1,8 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>dealium - game deals, together</title>
+  <meta name="description" content="Steam games at 90%, 70% and 50% off, this month's Humble Choice and free Epic games, with countdowns to the next sales. Updated every 6 hours.">
+  <meta name="theme-color" content="#000000">
+
+  <!-- Link previews (Discord, Twitter/X, Reddit, WhatsApp...). The image is assets/preview.png.
+       If the site moves to another address, change the two addresses below. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="dealium">
+  <meta property="og:title" content="dealium - game deals, together">
+  <meta property="og:description" content="Steam games at 90%, 70% and 50% off, this month's Humble Choice and free Epic games, with countdowns to the next sales.">
+  <meta property="og:url" content="https://sylentxd.github.io/dealium/">
+  <meta property="og:image" content="https://sylentxd.github.io/dealium/assets/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="dealium: Steam deals, Humble Choice and free Epic games">
+  <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geom:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
@@ -15,6 +31,12 @@
     <button type="button" data-currency="EUR" aria-pressed="true">€</button>
     <button type="button" data-currency="USD" aria-pressed="false">$</button>
   </div>
+
+  <!-- Filter menu for the Steam sections, filled by js/filters.js. -->
+  <details class="steam-filters" id="steam-filters">
+    <summary>Filter <span class="filters-count" hidden></span></summary>
+    <div class="filters-panel"></div>
+  </details>
 
   <h1 class="sr-only">dealium</h1>
 
@@ -136,6 +158,7 @@
   <script src="js/seen.js"></script>
   <script src="js/tiles.js"></script>
   <script src="js/currency.js"></script>
+  <script src="js/filters.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -3,7 +3,11 @@
 
 (() => {
   "use strict";
-  const { byId, make, makeLink, formatDate, countdowns, tiles, currency, seen } = window.dealium;
+  const { byId, make, makeLink, formatDate, countdowns, tiles, currency, seen, filters } = window.dealium;
+
+  // The footer's "updated … ago" turns red when the data is older than this: two missed automatic
+  // updates (every 6 hours) plus some slack, which usually means the update is failing.
+  const STALE_AFTER_HOURS = 13;
 
   const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
@@ -44,7 +48,14 @@
     if (data.updated) {
       const updated = make("span", "footer-updated");
       updated.title = `Data last updated ${new Date(data.updated).toLocaleString()}`;
-      const tick = () => { updated.textContent = `updated ${timeAgo(data.updated)}`; };
+      const tick = () => {
+        updated.textContent = `updated ${timeAgo(data.updated)}`;
+        const stale = Date.now() - Date.parse(data.updated) > STALE_AFTER_HOURS * 3600000;
+        updated.classList.toggle("footer-updated--stale", stale);
+        updated.title = (stale
+          ? `No new data for over ${STALE_AFTER_HOURS} hours: prices may be out of date. Last updated `
+          : "Data last updated ") + new Date(data.updated).toLocaleString();
+      };
       tick();
       setInterval(tick, 60000);
       parts.push(updated);
@@ -87,16 +98,40 @@
     }
   }
 
+  /** A Steam section as the Filter menu wants it: only matching games, in the chosen order. */
+  function filtered(group) {
+    return {
+      ...group,
+      title: filters.describe(group.title),
+      about: filters.describe(group.about),
+      games: filters.apply(group.games),
+      emptyNote: group.games?.length ? "No games here match your filters." : null,
+    };
+  }
+
+  /** The first price section sits under the Steam countdown, the rest below both countdowns. */
+  function showSteamSections(data) {
+    const [firstTier, ...otherTiers] = data.dealTiers ?? [];
+    if (firstTier) {
+      const view = filtered(firstTier);
+      tiles.fillGameGrid(byId("steam-games"), view.games, "steam", view.emptyNote);
+      byId("steam-title").textContent = view.title;
+    }
+    tiles.fillDealGroups([...otherTiers, ...(data.priceGroups ?? []), ...(data.historicalDeals ?? [])].map(filtered));
+  }
+
   function showData(data) {
     countdowns.setSteamSales(data.steamSales);
 
-    // The first price section sits under the Steam countdown, the rest below both countdowns.
-    const [firstTier, ...otherTiers] = data.dealTiers ?? [];
-    if (firstTier) {
-      tiles.fillGameGrid(byId("steam-games"), firstTier.games, "steam");
-      byId("steam-title").textContent = firstTier.title;
-    }
-    tiles.fillDealGroups([...otherTiers, ...(data.priceGroups ?? []), ...(data.historicalDeals ?? [])]);
+    // The Steam sections follow the Filter menu: draw them now, and again whenever it changes.
+    const allSteamGames = [...(data.dealTiers ?? []), ...(data.priceGroups ?? []), ...(data.historicalDeals ?? [])]
+      .flatMap((group) => group.games ?? []);
+    filters.build(allSteamGames);
+    filters.onChange(() => {
+      showSteamSections(data);
+      currency.apply();
+    });
+    showSteamSections(data);
 
     if (data.humble) {
       tiles.fillGameGrid(byId("humble-games"), data.humble.games, "humble");

@@ -664,6 +664,8 @@ main {
 }
 .footer-meta a:hover,
 .footer-meta a:focus-visible { color: var(--text); }
+/* "updated 14 hours ago" in red: the automatic update has probably stopped working. */
+.footer-updated--stale { color: var(--ends-soon); }
 .footer-links--left  { justify-content: flex-end; }
 .footer-links--right { justify-content: flex-start; }
 
@@ -736,6 +738,105 @@ main {
 .currency-switch button:hover { color: var(--text); }
 .currency-switch button[aria-pressed="true"] { background: var(--switch-active); color: var(--text); }
 .currency-switch button:focus-visible { outline: 1px solid var(--text-soft); }
+
+/* Filter menu for the Steam sections (top right, left of the currency switch). */
+.steam-filters {
+  position: fixed;
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+  right: calc(1.25rem + 4.75rem);   /* the currency switch's width plus a small gap */
+  z-index: 5;
+}
+.steam-filters summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: calc(1.7rem + 6px);       /* same height as the currency switch */
+  padding: 0 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #000;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  list-style: none;
+  cursor: pointer;
+  transition: color 0.3s, border-color 0.3s;
+}
+.steam-filters summary::-webkit-details-marker { display: none; }
+.steam-filters summary:hover,
+.steam-filters[open] summary,
+.steam-filters--active summary { color: var(--text); }
+.steam-filters--active summary { border-color: var(--line-hover); }
+.steam-filters summary:focus-visible { outline: 1px solid var(--text-soft); }
+.filters-count {                    /* how many filters are on */
+  min-width: 1.1rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: #000;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  text-align: center;
+}
+.filters-count[hidden] { display: none; }
+
+.filters-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  gap: 0.7rem;
+  width: 15.5rem;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--line-hover);
+  border-radius: 0.6rem;
+  background: #050505;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+  font-size: 0.8125rem;
+}
+.filters-heading { margin: 0; color: var(--text-muted); font-size: 0.75rem; }
+.filters-check {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.filters-check input { margin: 0; accent-color: var(--text); }
+.filters-select { display: grid; gap: 0.3rem; color: var(--text-muted); font-size: 0.75rem; }
+.filters-select select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: #000;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+.filters-reset {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.filters-reset:hover { color: var(--text); }
+
+/* Shown in a section when the filters leave it empty. */
+.grid-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 1.2rem 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
 
 
 /* 9. Small screens and reduced motion ----------------------------------- */

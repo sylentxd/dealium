@@ -214,8 +214,10 @@
     tile.appendChild(dot);
   }
 
-  function fillGameGrid(container, games, kind) {
+  /** Fill a grid with tiles. With no games and an `emptyNote`, the grid shows that note instead. */
+  function fillGameGrid(container, games, kind, emptyNote) {
     container.replaceChildren(...(games ?? []).map((game, index) => createGameTile(game, kind, index)));
+    if (!games?.length && emptyNote) container.appendChild(make("p", "grid-empty", emptyNote));
     for (const title of container.querySelectorAll(".game-title")) titleWatcher?.observe(title);
   }
 
@@ -248,14 +250,14 @@
   function fillDealGroups(groups) {
     const sections = [];
     for (const group of groups) {
-      if (!group.games?.length) continue;
+      if (!group.games?.length && !group.emptyNote) continue;
 
       const section = make("div", "deal-group");
       section.appendChild(make("p", "section-title", group.title));
       if (group.about) section.appendChild(make("p", "section-about", group.about));
 
       const grid = make("div", "game-grid");
-      fillGameGrid(grid, group.games, "steam");
+      fillGameGrid(grid, group.games, "steam", group.emptyNote);
       section.appendChild(grid);
       sections.push(section);
     }
