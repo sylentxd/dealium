@@ -17,7 +17,28 @@
     return "just now";
   }
 
-  /** Footer line: "updated 2 hours ago · version 26f99bc". The "ago" part keeps itself current. */
+  // When the automatic update runs: every 6 hours at 17 minutes past (00:17, 06:17, 12:17, 18:17 UTC).
+  // Keep in step with the "cron" line in .github/workflows/update-and-deploy.yml.
+  const UPDATE_EVERY_HOURS = 6;
+  const UPDATE_MINUTE = 17;
+
+  /** The next scheduled update after now. */
+  function nextUpdate(now = Date.now()) {
+    const run = new Date(now);
+    run.setUTCMinutes(UPDATE_MINUTE, 0, 0);
+    run.setUTCHours(Math.floor(run.getUTCHours() / UPDATE_EVERY_HOURS) * UPDATE_EVERY_HOURS);
+    while (run.getTime() <= now) run.setUTCHours(run.getUTCHours() + UPDATE_EVERY_HOURS);
+    return run;
+  }
+
+  /** "2h 40m", "35m". */
+  function timeUntil(date) {
+    const minutes = Math.max(1, Math.ceil((date.getTime() - Date.now()) / 60000));
+    const hours = Math.floor(minutes / 60);
+    return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+  }
+
+  /** Footer line: "updated 2 hours ago · updates every 6h, next in ~2h 40m · version 0.0.12". Keeps itself current. */
   function fillFooterMeta(data) {
     const parts = [];
     if (data.updated) {
@@ -28,6 +49,20 @@
       setInterval(tick, 60000);
       parts.push(updated);
     }
+
+    const schedule = make("span", "footer-schedule");
+    schedule.title =
+      `Steam deals, Humble Choice, Epic free games and store counts refresh every ${UPDATE_EVERY_HOURS} hours ` +
+      "(GitHub can start a few minutes late). Countdowns and “ends in” tags run live.";
+    const tickSchedule = () => {
+      const next = nextUpdate();
+      schedule.textContent = `updates every ${UPDATE_EVERY_HOURS}h, next in ~${timeUntil(next)}`;
+      schedule.dataset.next = next.toISOString();
+    };
+    tickSchedule();
+    setInterval(tickSchedule, 60000);
+    parts.push(schedule);
+
     if (data.version?.name) {
       const version = makeLink("footer-version", data.version.url);
       version.textContent = `version ${data.version.name}`;
