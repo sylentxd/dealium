@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T13:18:12.332Z",
+  "updated": "2026-12-04T13:31:15.291Z",
   "steamSales": [
     {
       "name": "Steam Winter Sale",
@@ -51,6 +51,38 @@
           "usd": 2.99,
           "eur": 2.99,
           "genre": "stealth"
+        },
+        {
+          "appid": 356190,
+          "title": "Middle-earth: Shadow of War",
+          "discount": 90,
+          "usd": 4.99,
+          "eur": 3.99,
+          "genre": "action RPG"
+        },
+        {
+          "appid": 552500,
+          "title": "Warhammer: Vermintide 2",
+          "discount": 90,
+          "usd": 2.99,
+          "eur": 2.79,
+          "genre": "co-op action"
+        },
+        {
+          "appid": 815370,
+          "title": "Green Hell",
+          "discount": 90,
+          "usd": 2.79,
+          "eur": 2.39,
+          "genre": "survival"
+        },
+        {
+          "appid": 924970,
+          "title": "Back 4 Blood",
+          "discount": 90,
+          "usd": 5.99,
+          "eur": 5.99,
+          "genre": "co-op shooter"
         }
       ]
     },
@@ -90,6 +122,46 @@
           "usd": 14.99,
           "eur": 14.99,
           "genre": "open-world action"
+        },
+        {
+          "appid": 632470,
+          "title": "Disco Elysium - The Final Cut",
+          "discount": 75,
+          "usd": 9.99,
+          "eur": 9.49,
+          "genre": "RPG"
+        },
+        {
+          "appid": 262060,
+          "title": "Darkest Dungeon",
+          "discount": 85,
+          "usd": 3.74,
+          "eur": 3.44,
+          "genre": "roguelike RPG"
+        },
+        {
+          "appid": 107410,
+          "title": "Arma 3",
+          "discount": 75,
+          "usd": 7.49,
+          "eur": 7.49,
+          "genre": "military sim"
+        },
+        {
+          "appid": 208650,
+          "title": "Batman: Arkham Knight",
+          "discount": 80,
+          "usd": 3.99,
+          "eur": 3.99,
+          "genre": "action-adventure"
+        },
+        {
+          "appid": 1091500,
+          "title": "Cyberpunk 2077",
+          "discount": 70,
+          "usd": 17.99,
+          "eur": 17.99,
+          "genre": "action RPG"
         }
       ]
     },
@@ -161,6 +233,54 @@
           "usd": 10.79,
           "eur": 10.79,
           "genre": "fishing adventure"
+        },
+        {
+          "appid": 374320,
+          "title": "DARK SOULS III",
+          "discount": 50,
+          "usd": 29.99,
+          "eur": 29.99,
+          "genre": "action RPG"
+        },
+        {
+          "appid": 602960,
+          "title": "Barotrauma",
+          "discount": 50,
+          "usd": 17.49,
+          "eur": 17.49,
+          "genre": "co-op sim"
+        },
+        {
+          "appid": 312520,
+          "title": "Rain World",
+          "discount": 55,
+          "usd": 11.24,
+          "eur": 10.7,
+          "genre": "survival platformer"
+        },
+        {
+          "appid": 570940,
+          "title": "DARK SOULS: REMASTERED",
+          "discount": 50,
+          "usd": 19.99,
+          "eur": 19.99,
+          "genre": "action RPG"
+        },
+        {
+          "appid": 848450,
+          "title": "Subnautica: Below Zero",
+          "discount": 67,
+          "usd": 9.89,
+          "eur": 9.89,
+          "genre": "survival"
+        },
+        {
+          "appid": 1465360,
+          "title": "SnowRunner",
+          "discount": 60,
+          "usd": 11.99,
+          "eur": 11.99,
+          "genre": "driving sim"
         }
       ]
     }
@@ -226,6 +346,30 @@
           "usd": 19.99,
           "eur": 19.99,
           "genre": "adventure"
+        },
+        {
+          "appid": 1385380,
+          "title": "Across the Obelisk",
+          "discount": 65,
+          "usd": 6.99,
+          "eur": 6.99,
+          "genre": "deckbuilder RPG"
+        },
+        {
+          "appid": 2904000,
+          "title": "The Spell Brigade",
+          "discount": 55,
+          "usd": 5.84,
+          "eur": 5.75,
+          "genre": "co-op roguelite"
+        },
+        {
+          "appid": 2321470,
+          "title": "Deep Rock Galactic: Survivor",
+          "discount": 50,
+          "usd": 6.49,
+          "eur": 6.49,
+          "genre": "roguelite shooter"
         }
       ]
     },

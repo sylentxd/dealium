@@ -10,7 +10,7 @@ export const paths = {
 };
 
 export const config = {
-  maxDealsPerSection: Number(process.env.MAX_DEALS ?? 8),
+  maxDealsPerSection: Number(process.env.MAX_DEALS ?? 16),
   scanLimit: Number(process.env.SCAN_LIMIT ?? 1500),             // how deep to read Steam's on-sale list
   newReleaseDays: Number(process.env.FIRST_DISCOUNT_DAYS ?? 120), // "recent release" window
   euroCountry: process.env.STEAM_CC_EUR ?? "de",                  // country whose euro prices Steam returns

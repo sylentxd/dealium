@@ -43,7 +43,7 @@ Every 6 hours GitHub runs three small programs, in this order:
 | Step | What it does |
 | --- | --- |
 | **Self-test** | Quick check that the code still works. |
-| **Refresh** | Asks Steam which games are on sale, best reviewed first, and picks 8 games for each section (90%, 70%, 50% off). Also reads this month's Humble Choice games. |
+| **Refresh** | Asks Steam which games are on sale, best reviewed first, and picks 16 games for each section (90%, 70%, 50% off). Also reads this month's Humble Choice games. |
 | **Double-check** | Asks Steam again about **every** game on the page. A game stays only if Steam confirms it is really on sale. Games whose sale ended are removed. |
 
 Then it publishes the new page.
@@ -221,7 +221,7 @@ The defaults are in `scripts/lib/config.mjs`. You can change them there:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `MAX_DEALS` | 8 | games per section |
+| `MAX_DEALS` | 16 | games per section |
 | `SCAN_LIMIT` | 1500 | how far down Steam's sale list to look |
 | `FIRST_DISCOUNT_DAYS` | 120 | how new a game must be to count as a "first discount" |
 | `STEAM_CC_EUR` | `de` | which country's Steam store gives the euro prices |
