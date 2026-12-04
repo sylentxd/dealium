@@ -6,6 +6,7 @@ dealium is a one-page website that shows game deals on a black, minimal backgrou
 - Steam games that are **90%, 70% and 50% off**, with real euro and dollar prices
 - games at their **biggest discount ever**, and new games on their **first discount**
 - this month's **Humble Choice** games
+- games that are **free to keep on the Epic Games Store** right now, and the next ones
 - a list of game **stores** with how many deals each has
 
 Once it is set up, it **updates itself every 6 hours**. You don't have to do anything.
@@ -43,7 +44,7 @@ Every 6 hours GitHub runs three small programs, in this order:
 | Step | What it does |
 | --- | --- |
 | **Self-test** | Quick check that the code still works. |
-| **Refresh** | Asks Steam which games are on sale, best reviewed first, and picks 16 games for each section (90%, 70%, 50% off). Also reads this month's Humble Choice games, and Steam's review score for every game (the stars on each tile), when each discount ends (the "ends in" tag), what the Humble Choice games cost on Steam at full price, how many achievements each game has and whether it is Steam Deck Verified. |
+| **Refresh** | Asks Steam which games are on sale, best reviewed first, and picks 16 games for each section (90%, 70%, 50% off). Also reads this month's Humble Choice games, and Steam's review score for every game (the stars on each tile), when each discount ends (the "ends in" tag), what the Humble Choice games cost on Steam at full price, how many achievements each game has and whether it is Steam Deck Verified. Also reads which games are free on the Epic Games Store now and next, with Epic's normal euro and dollar prices. |
 | **Double-check games** | Asks Steam again about **every** game on the page. A game stays only if Steam confirms it is really on sale. Games whose sale ended are removed. |
 | **Double-check stores** | Opens every store's link and reports broken ones. With the IsThereAnyDeal key, it also updates each store's deal count. |
 
@@ -52,7 +53,9 @@ Then it publishes the new page.
 **Prices are never converted or guessed.** The dollar price comes from Steam's US store and the euro
 price from Steam's euro store, exactly as Steam shows them.
 
-The countdowns don't need any updating: they tick live in the visitor's browser.
+The countdowns don't need any updating: they tick live in the visitor's browser. The Epic tiles work
+the same way: a "Next" game turns into "Free" when its time comes, and disappears when it is over,
+even between updates.
 
 ---
 
@@ -131,6 +134,10 @@ Run the double-check (section 8): it asks Steam for each game's exact picture ad
 You can also set it yourself: in `site/data.json`, set the game's `"image"` to a picture address, or to a
 list of addresses (the page uses the first one that loads).
 
+**The Epic section is missing.**
+It hides itself when there is no free game to show. If Epic has one and the page doesn't, look for
+`Epic` in the Actions log, or run `node scripts/update-data.mjs --epic`.
+
 **Something else broke.**
 Open the **Actions** tab, click the latest run, and read the log. Every step writes in plain words what it
 found, what it changed and what failed. A failed step never wipes the page: it keeps the previous data.
@@ -153,6 +160,9 @@ The names describe what they style:
 | `.steam-genre` | the genre line under a Steam game's name |
 | `.humble-genre` | the genre line under a Humble game's name (a little smaller) |
 | `.humble-badge` | the Battle.net logo on a Humble tile |
+| `.game--epic` | one tile in the Epic free games section |
+| `.epic-normal-price` | the crossed-out normal price on an Epic tile |
+| `.epic-when` | the "Free to keep until …" line on an Epic tile |
 | `.store` | one store tile |
 | `.store-logo`, `.store-watermark` | the small logo next to a store's name, and the big faded one in the corner |
 | `.site-footer` | the bar at the bottom |
@@ -178,7 +188,8 @@ Install **Node.js** (version 18 or newer) from nodejs.org, open a terminal in th
 | `node scripts/update-data.mjs --reviews` | Only refreshes the review scores (stars) for the games already on the page. |
 | `node scripts/update-data.mjs --ends` | Only refreshes when each discount ends (the "ends in" tags). |
 | `node scripts/update-data.mjs --humble-value` | Only refreshes the Humble Choice games' full Steam prices (the "worth …" line). |
-| `node scripts/update-data.mjs --extras` | Only refreshes achievement counts and the Steam Deck Verified icons. These four flags can be combined. |
+| `node scripts/update-data.mjs --extras` | Only refreshes achievement counts and the Steam Deck Verified icons. |
+| `node scripts/update-data.mjs --epic` | Only refreshes the free games on the Epic Games Store. These flags can be combined. |
 
 Why `--sync`? The page reads `data.json` when it is online. When you open it by double-click, browsers
 don't allow that, so it reads `data.js` instead, which is a copy. `--sync` updates that copy.
@@ -213,6 +224,7 @@ scripts/                    the programs that update data.json
     config.mjs                settings
     steam.mjs                 talking to Steam
     humble.mjs                Humble Choice
+    epic.mjs                  free games on the Epic Games Store
     itad.mjs                  price history (IsThereAnyDeal)
     images.mjs                cover images and fallbacks
     stores.mjs                store links and deal counts
@@ -232,6 +244,7 @@ humble.manual.json          your backup list for Humble Choice
 | `historicalDeals` | the "biggest discount ever" and "first discounts" sections, same layout |
 | a game in those sections | `appid` (Steam's number for it), `title`, `discount`, `usd`, `eur` (empty until Steam's euro price is fetched), `genre`, `image` (one address or a list), and sometimes a `note` |
 | `humble` | the month (`label`) and its `games`, each with `title`, `genre`, `appid`, `image`, and `battlenetKey` if it's a Battle.net key |
+| `epic` | the Epic free games: each has `id`, `title`, `url`, `image`, `freeFrom` and `freeUntil` (UTC), Epic's normal price as `usd` and `eur`, and `mystery` for a game Epic hasn't revealed yet |
 | `stores`, `storesAsOf` | the store tiles (`name`, `count`, `url`, optional `logo`) and the date their counts are from |
 
 ### Settings
@@ -243,14 +256,14 @@ The defaults are in `scripts/lib/config.mjs`. You can change them there:
 | `MAX_DEALS` | 16 | games per section |
 | `SCAN_LIMIT` | 1500 | how far down Steam's sale list to look |
 | `FIRST_DISCOUNT_DAYS` | 120 | how new a game must be to count as a "first discount" |
-| `STEAM_CC_EUR` | `de` | which country's Steam store gives the euro prices |
+| `STEAM_CC_EUR` | `de` | which country's store gives the euro prices (Steam and Epic) |
 
 ---
 
 ## 10. Good to know
 
-- Steam and Humble don't offer an official way to read their deals, so dealium reads them the way their
-  own websites do. If Steam or Humble change their sites, an update may stop working until the code is
+- Steam, Humble and Epic don't offer an official way to read their deals, so dealium reads them the way their
+  own websites do. If one of them changes its site, an update may stop working until the code is
   adjusted. The page keeps showing the last good data in the meantime.
 - The update programs were tested with sample data, not yet against the real Steam and Humble sites.
   The **first real run may need a small fix**: the Actions log will show what went wrong.

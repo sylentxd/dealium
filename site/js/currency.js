@@ -48,7 +48,7 @@
 
       const missingEuro = currency === "EUR" && Number.isNaN(eur);
       price.classList.toggle("steam-price--no-euro", missingEuro);
-      price.title = missingEuro ? "No euro price from Steam yet: run scripts/verify-deals.mjs" : "";
+      price.title = missingEuro ? "No euro price from Steam yet: run scripts/verify-deals.mjs" : (price.dataset.tooltip ?? "");
 
       if (missingEuro) price.textContent = "price unknown";
       else if (currency === "EUR") price.textContent = formats.EUR.format(eur);

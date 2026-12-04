@@ -33,6 +33,8 @@
       currency.setHumbleGames(data.humble.games);
     }
 
+    tiles.fillEpic(data.epic?.games);
+
     tiles.fillStores(data.stores);
     if (data.updated) byId("steam-updated").textContent = `Updated ${formatDate(data.updated)}.`;
     if (data.storesAsOf) byId("stores-as-of").textContent = `Counts as of ${formatDate(data.storesAsOf)}.`;
@@ -41,7 +43,10 @@
 
     // Remember every game shown now, so the next visit can mark the new ones.
     const allGroups = [...(data.dealTiers ?? []), ...(data.priceGroups ?? []), ...(data.historicalDeals ?? []), data.humble].filter(Boolean);
-    seen.remember(allGroups.flatMap((group) => (group.games ?? []).map((game) => game.appid)));
+    seen.remember([
+      ...allGroups.flatMap((group) => (group.games ?? []).map((game) => game.appid)),
+      ...(data.epic?.games ?? []).map(tiles.epicKey),
+    ]);
   }
 
   loadData().then((data) => {

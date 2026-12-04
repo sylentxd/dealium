@@ -7,6 +7,7 @@
 //   node scripts/update-data.mjs --ends     only refresh when each discount ends ("ends in" tags)
 //   node scripts/update-data.mjs --humble-value  only refresh the Humble Choice games' full Steam prices
 //   node scripts/update-data.mjs --extras   only refresh achievement counts and Steam Deck Verified
+//   node scripts/update-data.mjs --epic     only refresh the free games on the Epic Games Store
 //   (the flags above can be combined)
 //
 // What it refreshes:
@@ -14,6 +15,7 @@
 //     with Steam's own USD and EUR prices (never converted)
 //   - "Biggest discount ever" and "First discounts" (needs ITAD_API_KEY, see README)
 //   - this month's Humble Choice games
+//   - the free games on the Epic Games Store (free now, and the next ones)
 //   - cover images: Steam's own, or a fallback when Steam has none (see lib/images.mjs)
 //
 // Anything that fails is skipped and the previous data is kept, so a broken
@@ -28,6 +30,7 @@ import {
 } from "./lib/steam.mjs";
 import { findBiggestDiscountsEver, findFirstDiscounts } from "./lib/itad.mjs";
 import { refreshHumble } from "./lib/humble.mjs";
+import { refreshEpic } from "./lib/epic.mjs";
 
 const data = await readData();
 
@@ -47,6 +50,13 @@ for (const group of steamDealGroups(data)) {
   }
 }
 
+/** Free games on Epic. An empty answer keeps the previous list (the page hides games whose time is over). */
+async function refreshEpicGames() {
+  const games = await refreshEpic();
+  if (games.length) data.epic = { games };
+  else warn("no free Epic games found, keeping the previous list");
+}
+
 /** Rebuild "Under €5" and "Under €10", skipping games already in a percent section. */
 async function refreshPriceGroups(scannedGames) {
   const inTiers = (data.dealTiers ?? []).flatMap((tier) => tier.games.map((game) => game.appid));
@@ -62,6 +72,7 @@ const partialSteps = {
   "--ends": () => addDiscountEnds(data),
   "--humble-value": () => addHumbleValue(data),
   "--extras": () => addSteamExtras(data),
+  "--epic": () => refreshEpicGames(),
 };
 const requested = Object.keys(partialSteps).filter((flag) => process.argv.includes(flag));
 if (requested.length) {
@@ -133,6 +144,13 @@ try {
   else warn("no usable Humble data, keeping the previous list");
 } catch (error) {
   warn(`Humble update failed: ${error.message}`);
+}
+
+// 3b. Free games on the Epic Games Store ------------------------------------------
+try {
+  await refreshEpicGames();
+} catch (error) {
+  warn(`Epic free games update failed: ${error.message}`);
 }
 
 // 4. Steam review scores (stars on every tile) -----------------------------------

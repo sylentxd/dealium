@@ -1,5 +1,5 @@
 /* dealium: tiles.js
-   Builds the game tiles (Steam and Humble), the extra deal sections and the store tiles. */
+   Builds the game tiles (Steam, Humble and Epic), the extra deal sections and the store tiles. */
 
 (() => {
   "use strict";
@@ -125,18 +125,26 @@
     return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
   }
 
-  /** Small "ends in 2d" tag next to the discount. Its text is kept current by updateEndsTags(). */
-  function makeEndsTag(endsAt) {
+  /** "Thu, 10 Dec, 17:00" in the visitor's own format. */
+  const formatMoment = (value) => new Date(value).toLocaleString(undefined, {
+    weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+  });
+
+  /**
+   * Small "ends in 2d" tag next to the discount. Its text is kept current by updateEndsTags().
+   * Epic tiles also use it as "free in 2d" (label), without the red last-day warning (warnSoon).
+   */
+  function makeEndsTag(endsAt, { label = "ends in", tooltip = "Discount ends", warnSoon = true } = {}) {
     const tag = make("span", "game-ends");
     tag.dataset.ends = endsAt;
-    tag.title = `Discount ends ${new Date(endsAt).toLocaleString(undefined, {
-      weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-    })}`;
+    tag.dataset.label = label;
+    if (warnSoon) tag.dataset.warnSoon = "";
+    tag.title = `${tooltip} ${formatMoment(endsAt)}`;
     updateEndsTag(tag);
     return tag;
   }
 
-  /** "ends in 3d", "ends in 5h", "ends in 40m"; hidden once the discount is over. Last day is highlighted. */
+  /** "ends in 3d", "ends in 5h", "ends in 40m"; hidden once the time is up. Last day is highlighted. */
   function updateEndsTag(tag) {
     const left = Date.parse(tag.dataset.ends) - Date.now();
     tag.hidden = !(left > 0);
@@ -144,8 +152,9 @@
     const minutes = Math.floor(left / 60000);
     const hours = Math.floor(minutes / 60);
     const days = Math.floor(hours / 24);
-    tag.textContent = `ends in ${days >= 1 ? `${days}d` : hours >= 1 ? `${hours}h` : `${Math.max(minutes, 1)}m`}`;
-    tag.classList.toggle("game-ends--soon", hours < 24);
+    const label = tag.dataset.label ?? "ends in";
+    tag.textContent = `${label} ${days >= 1 ? `${days}d` : hours >= 1 ? `${hours}h` : `${Math.max(minutes, 1)}m`}`;
+    tag.classList.toggle("game-ends--soon", "warnSoon" in tag.dataset && hours < 24);
   }
 
   function updateEndsTags() {
@@ -192,14 +201,17 @@
     if (facts) info.appendChild(facts);
 
     tile.append(top, info);
-
-    if (seen.isNew(game.appid)) {
-      const dot = make("span", "game-new");
-      dot.title = "New since your last visit";
-      dot.appendChild(make("span", "sr-only", "New since your last visit"));
-      tile.appendChild(dot);
-    }
+    addNewDot(tile, game.appid);
     return tile;
+  }
+
+  /** The green "new since your last visit" dot, when the game was not on the page last time. */
+  function addNewDot(tile, key) {
+    if (!seen.isNew(key)) return;
+    const dot = make("span", "game-new");
+    dot.title = "New since your last visit";
+    dot.appendChild(make("span", "sr-only", "New since your last visit"));
+    tile.appendChild(dot);
   }
 
   function fillGameGrid(container, games, kind) {
@@ -249,6 +261,90 @@
     }
     byId("deal-groups").replaceChildren(...sections);
   }
+
+  // --- Free games on the Epic Games Store --------------------------------------------------
+  const EPIC_FREE_PAGE = "https://store.epicgames.com/en-US/free-games";
+
+  /** The key an Epic game has in the "new since your last visit" list (Steam games use their app id). */
+  const epicKey = (game) => `epic:${game.id}`;
+
+  /** "free" (claim it now), "next" (announced, not free yet) or "over". Worked out from the dates, live. */
+  function epicState(game, now = Date.now()) {
+    if (!(Date.parse(game.freeUntil) > now)) return "over";
+    return Date.parse(game.freeFrom) > now ? "next" : "free";
+  }
+
+  /** "Thu, 10 Dec" in the visitor's own format. */
+  const formatDay = (value) =>
+    new Date(value).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+
+  /**
+   * One Epic tile.
+   *   Free now:  "Free", "ends in 5d" and the normal price crossed out on top; title and dates underneath.
+   *   Next:      "Next" and "free in 6d" on top; title and dates underneath.
+   */
+  function createEpicTile(game, state) {
+    const tile = makeLink("game game--epic", game.url || EPIC_FREE_PAGE);
+    addCoverImage(tile, game);
+
+    const top = make("span", "game-top");
+    const left = make("span", "game-top-left");
+    if (state === "free") {
+      left.append(make("span", "game-tag", "Free"), makeEndsTag(game.freeUntil, { tooltip: "Free until" }));
+    } else {
+      left.append(make("span", "game-tag", "Next"),
+                  makeEndsTag(game.freeFrom, { label: "free in", tooltip: "Free from", warnSoon: false }));
+    }
+    top.appendChild(left);
+
+    // Epic's normal price, crossed out. Only when Epic gave both prices, so the € / $ switch always has one.
+    if (game.usd != null && game.eur != null) {
+      const price = makeSteamPrice(game);
+      price.classList.add("epic-normal-price");
+      price.dataset.tooltip = "Normal price on Epic";
+      top.appendChild(price);
+    }
+
+    const info = make("span", "game-info");
+    info.appendChild(make("span", "game-title", game.title));
+    info.appendChild(make("span", "epic-when", state === "free"
+      ? `Free to keep until ${formatDay(game.freeUntil)}`
+      : `Free from ${formatDay(game.freeFrom)} to ${formatDay(game.freeUntil)}`));
+
+    tile.append(top, info);
+    addNewDot(tile, epicKey(game));
+    return tile;
+  }
+
+  let epicGames = [];
+  let epicShown = "";   // which games and states are on the page, so it redraws only when that changes
+
+  /** Draw the Epic section: free games first, then the next ones. Hidden when there is nothing to show. */
+  function renderEpic() {
+    const now = Date.now();
+    const visible = epicGames
+      .map((game) => ({ game, state: epicState(game, now) }))
+      .filter(({ state }) => state !== "over")
+      .sort((a, b) => (a.state === "free" ? 0 : 1) - (b.state === "free" ? 0 : 1) ||
+                      Date.parse(a.game.freeFrom) - Date.parse(b.game.freeFrom));
+
+    const shown = visible.map(({ game, state }) => `${game.id}:${state}`).join();
+    if (shown === epicShown) return;
+    epicShown = shown;
+
+    byId("epic-free").hidden = visible.length === 0;
+    const grid = byId("epic-games");
+    grid.replaceChildren(...visible.map(({ game, state }) => createEpicTile(game, state)));
+    for (const title of grid.querySelectorAll(".game-title")) titleWatcher?.observe(title);
+    window.dealium.currency?.apply();
+  }
+
+  /** The Epic games from data.json. The page moves them from "Next" to "Free", and off, by itself. */
+  function fillEpic(games) {
+    epicGames = games ?? [];
+    renderEpic();
+  }
+  setInterval(renderEpic, 60000);
 
   /**
    * Logo addresses for a store, tried in order until one loads:
@@ -306,5 +402,5 @@
     byId("store-grid").replaceChildren(...(stores ?? []).map(createStoreTile));
   }
 
-  window.dealium.tiles = { fillGameGrid, fillDealGroups, fillStores };
+  window.dealium.tiles = { fillGameGrid, fillDealGroups, fillStores, fillEpic, epicKey };
 })();

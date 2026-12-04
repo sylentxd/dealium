@@ -404,7 +404,22 @@ main {
   font-weight: 500;
 }
 
-/* --- "ends in 2d" tag next to the discount (Steam tiles) --- */
+/* --- Epic tiles (free games) --- */
+.epic-free[hidden] { display: none; }
+.epic-normal-price {            /* Epic's normal price, crossed out: the game is free right now */
+  color: var(--text-soft);
+  font-weight: 500;
+  text-decoration: line-through;
+}
+.epic-when {                    /* "Free to keep until Thu, 10 Dec" */
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--tile-genre);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* --- "ends in 2d" tag next to the discount (Steam tiles), "free in 2d" on Epic tiles --- */
 .game-top-left {
   display: inline-flex;
   align-items: center;

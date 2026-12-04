@@ -6,6 +6,7 @@ import { isFirstDiscount } from "./lib/itad.mjs";
 import { currentChoiceLabel } from "./lib/humble.mjs";
 import { decodeHtml, normalizeTitle } from "./lib/util.mjs";
 import { matchShop } from "./lib/stores.mjs";
+import { parseFreeGames, EPIC_FREE_PAGE } from "./lib/epic.mjs";
 
 // A trimmed-down Steam search row.
 const sampleRow = `
@@ -57,5 +58,46 @@ assert.equal(matchShop("Green Man Gaming", shops)?.deals, 5);
 assert.equal(matchShop("Epic Games Store", shops)?.deals, 7);
 assert.equal(matchShop("GamesPlanet", shops)?.deals, 9);
 assert.equal(matchShop("GOG", shops), null);
+
+// Epic's free-games feed: free now (you pay 0%), free next, and an ordinary discount (left out).
+const epicFeed = { data: { Catalog: { searchStore: { elements: [
+  {
+    id: "a1", title: "Strange Antiquities", offerType: "BASE_GAME", productSlug: null,
+    offerMappings: [{ pageSlug: "strange-antiquities-e37660", pageType: "productHome" }],
+    keyImages: [{ type: "OfferImageTall", url: "tall.jpg" }, { type: "OfferImageWide", url: "wide.jpg" }],
+    price: { totalPrice: { originalPrice: 1799, discountPrice: 0, currencyCode: "USD", currencyInfo: { decimals: 2 } } },
+    promotions: { promotionalOffers: [{ promotionalOffers: [{
+      startDate: "2026-12-03T16:00:00.000Z", endDate: "2026-12-10T16:00:00.000Z",
+      discountSetting: { discountType: "PERCENTAGE", discountPercentage: 0 } }] }], upcomingPromotionalOffers: [] },
+  },
+  {
+    id: "m1", title: "Mystery Game 1 - Holiday Sale 2026", offerType: "OTHERS", productSlug: "[]",
+    keyImages: [{ type: "VaultClosed", url: "vault.jpg" }],
+    price: { totalPrice: { originalPrice: 0, discountPrice: 0, currencyCode: "USD", currencyInfo: { decimals: 2 } } },
+    promotions: { promotionalOffers: [], upcomingPromotionalOffers: [{ promotionalOffers: [{
+      startDate: "2026-12-10T16:00:00.000Z", endDate: "2026-12-17T16:00:00.000Z",
+      discountSetting: { discountType: "PERCENTAGE", discountPercentage: 0 } }] }] },
+  },
+  {
+    id: "d1", title: "TerraScape", offerType: "BASE_GAME",
+    price: { totalPrice: { originalPrice: 1699, discountPrice: 1189, currencyCode: "USD", currencyInfo: { decimals: 2 } } },
+    promotions: { promotionalOffers: [{ promotionalOffers: [{
+      startDate: "2026-11-21T16:00:00.000Z", endDate: "2026-12-21T16:00:00.000Z",
+      discountSetting: { discountType: "PERCENTAGE", discountPercentage: 70 } }] }] },
+  },
+] } } } };
+const epicGames = parseFreeGames(epicFeed, "USD");
+assert.equal(epicGames.length, 2, "a game that is only discounted is not a free game");
+assert.deepEqual(epicGames[0], {
+  id: "a1", title: "Strange Antiquities", url: "https://store.epicgames.com/en-US/p/strange-antiquities-e37660",
+  image: "wide.jpg", freeFrom: "2026-12-03T16:00:00.000Z", freeUntil: "2026-12-10T16:00:00.000Z",
+  upcoming: false, price: 17.99,
+});
+assert.equal(epicGames[1].title, "Mystery game");
+assert.equal(epicGames[1].url, EPIC_FREE_PAGE);
+assert.equal(epicGames[1].upcoming, true);
+assert.equal(epicGames[1].price, null);
+assert.equal(parseFreeGames(epicFeed, "EUR")[0].price, null, "a price in the wrong currency is not used");
+assert.throws(() => parseFreeGames({}, "USD"));
 
 console.log("selftest: all checks passed");
