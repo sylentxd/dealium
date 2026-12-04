@@ -167,12 +167,21 @@ main {
 .countdown:hover .countdown-state,
 .countdown:focus-visible .countdown-state { color: var(--text-soft); }
 
-/* Days, hours, minutes, seconds. */
+/* Days : hours : minutes : seconds. The colons sit in their own narrow columns. */
 .countdown-units {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(7, auto);   /* 4 numbers + 3 colons, each as wide as its content */
+  justify-content: space-between;           /* equal space on both sides of every colon */
+  align-items: start;
   gap: 0.75rem;
   margin-top: clamp(1.75rem, 4vh, 2.75rem);
+}
+.unit-colon {
+  color: var(--text-muted);
+  font-size: clamp(2.75rem, 6.5vw, 5.25rem);   /* same size as .unit-number */
+  font-weight: 300;
+  line-height: 1;
+  transform: translateY(-0.06em);               /* optically centred on the digits */
 }
 .unit { display: block; }
 
@@ -335,9 +344,10 @@ main {
   font-weight: 700;
   text-align: right;
 }
-/* Euro mode, but Steam's euro price has not been fetched yet: the dollar price is shown, dimmed. */
+/* Euro mode, but Steam's euro price has not been fetched yet: shows "price unknown". */
 .steam-price--no-euro {
-  opacity: 0.55;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
   font-weight: 500;
 }
 .steam-genre {
@@ -412,6 +422,9 @@ main {
   gap: 0.75rem;
 }
 .store {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -430,6 +443,36 @@ main {
   border-color: var(--line-hover);
   background: var(--tile-bg-hover);
 }
+.store-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.store-logo {                    /* small logo before the store's name */
+  width: 1.35rem;
+  height: 1.35rem;
+  object-fit: contain;
+  border-radius: 0.25rem;
+  flex: none;
+}
+.store-watermark {               /* big faded logo in the corner, brighter on hover */
+  position: absolute;
+  right: -0.9rem;
+  bottom: -0.9rem;
+  width: 5.5rem;
+  height: 5.5rem;
+  object-fit: contain;
+  z-index: -1;
+  opacity: 0.1;
+  filter: grayscale(1);
+  transition: opacity 0.4s, filter 0.4s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.store:hover .store-watermark,
+.store:focus-visible .store-watermark {
+  opacity: 0.35;
+  filter: grayscale(0);
+  transform: scale(1.06);
+}
 .store-name {
   color: var(--text-soft);
   font-size: 1rem;
@@ -446,11 +489,12 @@ main {
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.store-count small {
-  margin-left: 0.4rem;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  letter-spacing: 0;
+.store-count small {            /* the word "deals" after the number */
+  margin-left: 0.45rem;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
 .stores .section-note a {
@@ -554,7 +598,9 @@ main {
 
 @media (max-width: 760px) {
   .countdowns { grid-template-columns: 1fr; gap: 3rem; }
-  .unit-number { font-size: clamp(2.75rem, 15vw, 4.25rem); }
+  .countdown-units { gap: 0.4rem; }
+  .unit-number,
+  .unit-colon { font-size: clamp(2.25rem, 12vw, 4.25rem); }
 
   .site-footer { column-gap: 0.9rem; }
   .footer-links { gap: 0.8rem; }

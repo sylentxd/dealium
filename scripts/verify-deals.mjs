@@ -8,11 +8,14 @@
 //   - keeps the game only if Steam confirms it is on sale (a discount AND a lower final price)
 //   - drops it if it is no longer on sale, or now below its section's minimum (e.g. 70%)
 //   - writes Steam's own current USD and EUR prices and discount (nothing is converted)
+//   - checks the game's picture still loads, and if not, gets Steam's exact picture address
+//     (or a fallback picture, see lib/images.mjs)
 // If Steam cannot be reached for a game, that game is left exactly as it was.
 
 import { config, tiers } from "./lib/config.mjs";
 import { readData, writeData, fingerprint } from "./lib/data-files.mjs";
-import { steamPrice, isOnSale } from "./lib/steam.mjs";
+import { steamPrice, isOnSale, steamInfo } from "./lib/steam.mjs";
+import { firstWorkingImage, pickCoverImage } from "./lib/images.mjs";
 import { sleep, log, warn } from "./lib/util.mjs";
 
 const dryRun = process.argv.includes("--dry-run");
@@ -20,7 +23,26 @@ const data = await readData();
 const before = fingerprint(data);
 
 const minimumFor = (group) => tiers.find((tier) => tier.id === group.id)?.min ?? 1;
-const report = { confirmed: 0, updated: 0, dropped: 0, unchecked: 0, noEuroPrice: 0 };
+const report = { confirmed: 0, updated: 0, dropped: 0, unchecked: 0, noEuroPrice: 0, imagesFixed: 0 };
+
+/** Keep a working picture; otherwise ask Steam for its exact address, then try the fallbacks. */
+async function checkImage(game) {
+  const working = await firstWorkingImage(game.image);
+  if (working) return working === game.image ? game.image : working;
+  try {
+    const info = await steamInfo(game.appid);
+    await sleep(600);
+    const found = await pickCoverImage(game, info.image);
+    if (found) {
+      report.imagesFixed += 1;
+      log(`IMAGE ${game.title}: ${found}`);
+      return found;
+    }
+  } catch (error) {
+    warn(`could not look up a picture for ${game.title}: ${error.message}`);
+  }
+  return game.image;
+}
 
 async function checkGame(game, minimum) {
   let usd, eur;
@@ -47,6 +69,8 @@ async function checkGame(game, minimum) {
   }
 
   const checked = { ...game, discount: usd.discount, usd: usd.final, eur: eur ? eur.final : null };
+  const image = await checkImage(game);
+  if (image) checked.image = image;
   if (!eur) {
     report.noEuroPrice += 1;
     warn(`${game.title}: Steam has no euro price for it, showing dollars in euro mode`);
@@ -78,7 +102,7 @@ for (const group of [...(data.dealTiers ?? []), ...(data.historicalDeals ?? [])]
 
 log(
   `done: ${report.confirmed} confirmed, ${report.updated} corrected, ${report.dropped} dropped, ` +
-    `${report.unchecked} not reachable, ${report.noEuroPrice} without a euro price`
+    `${report.unchecked} not reachable, ${report.noEuroPrice} without a euro price, ${report.imagesFixed} pictures fixed`
 );
 
 if (dryRun) {

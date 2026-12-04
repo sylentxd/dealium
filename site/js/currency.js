@@ -1,6 +1,6 @@
 /* dealium: currency.js
    The € | $ switch. Every price shown is Steam's own price in that currency; nothing is converted.
-   A game that has no euro price from Steam yet keeps showing its dollar price in euro mode. */
+   A game with no euro price from Steam yet shows "price unknown" in euro mode. */
 
 (() => {
   "use strict";
@@ -24,9 +24,9 @@
       price.classList.toggle("steam-price--no-euro", missingEuro);
       price.title = missingEuro ? "No euro price from Steam yet: run scripts/verify-deals.mjs" : "";
 
-      if (currency === "EUR" && !missingEuro) price.textContent = formats.EUR.format(eur);
-      else if (!Number.isNaN(usd)) price.textContent = formats.USD.format(usd);
-      else price.textContent = "";
+      if (missingEuro) price.textContent = "price unknown";
+      else if (currency === "EUR") price.textContent = formats.EUR.format(eur);
+      else price.textContent = Number.isNaN(usd) ? "price unknown" : formats.USD.format(usd);
     }
 
     for (const button of buttons) {
@@ -34,7 +34,7 @@
     }
     for (const note of document.querySelectorAll("[data-currency-note]")) {
       note.textContent = currency === "EUR"
-        ? "Prices are Steam\u2019s own. A dimmed $ price means Steam\u2019s euro price has not been fetched yet."
+        ? "Prices are Steam\u2019s own. \u201cprice unknown\u201d means Steam\u2019s euro price has not been fetched yet."
         : "Prices in USD.";
     }
   }

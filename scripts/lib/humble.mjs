@@ -8,7 +8,7 @@ import { paths } from "./config.mjs";
 import { http } from "./http.mjs";
 import { sleep, log, warn, decodeHtml, normalizeTitle } from "./util.mjs";
 import { steamInfo, findSteamAppId } from "./steam.mjs";
-import { pickCoverImage } from "./images.mjs";
+import { pickCoverImage, firstWorkingImage } from "./images.mjs";
 
 // --- Reading the Humble page -------------------------------------------------
 
@@ -106,7 +106,8 @@ export async function refreshHumble(previous) {
     const before = previousByTitle.get(normalizeTitle(wanted.title));
     let appid = before?.appid ?? wanted.appid ?? null;
     let genre = before?.genre ?? wanted.genre;
-    let image = before?.image;
+    const image = await firstWorkingImage(before?.image);   // a stored picture that still loads
+    let steamImage = null;
 
     try {
       if (!appid) {
@@ -117,14 +118,14 @@ export async function refreshHumble(previous) {
         const info = await steamInfo(appid);
         await sleep(700);
         genre = genre || info.genre;
-        image = image || info.image;
+        steamImage = info.image;
       }
     } catch (error) {
       warn(`could not look up ${wanted.title}: ${error.message}`);
     }
 
     const game = { appid, title: wanted.title, genre: genre ?? "" };
-    const cover = await pickCoverImage(game, image);
+    const cover = image ?? (await pickCoverImage(game, steamImage));
     if (cover) game.image = cover;
     if (before?.battlenetKey || wanted.battlenetKey) game.battlenetKey = true;
     games.push(game);

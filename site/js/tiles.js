@@ -10,11 +10,12 @@
 
   /**
    * Cover image addresses, tried in order until one loads.
-   * game.image is the address the updater checked (Steam's own, or a fallback it found).
-   * The rest are Steam's usual image locations, for games the updater has not seen yet.
+   * game.image (one address or a list) comes first: what the updater checked, or what you set by hand.
+   * The rest are Steam's usual image locations. Brand-new Steam games often have no picture there,
+   * only at an address with a code in it, which is why the updater stores the exact address.
    */
   function coverImageUrls(game) {
-    const urls = [game.image];
+    const urls = [].concat(game.image ?? []);
     if (game.appid) {
       const modern = `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${game.appid}/`;
       urls.push(
@@ -115,15 +116,60 @@
     byId("deal-groups").replaceChildren(...sections);
   }
 
+  /**
+   * Logo addresses for a store, tried in order until one loads:
+   * your own file (store.logo, e.g. "assets/steam.png"), then the store's own website icon.
+   */
+  function storeLogoUrls(store) {
+    let domain = "";
+    try { domain = new URL(store.url).hostname.replace(/^www\./, ""); } catch { /* bad url: no icon */ }
+    return [
+      store.logo,
+      domain && `https://www.google.com/s2/favicons?domain=${domain}&sz=128`,
+      domain && `https://icons.duckduckgo.com/ip3/${domain}.ico`,
+      domain && `https://${domain}/favicon.ico`,
+    ].filter(Boolean);
+  }
+
+  /** An <img> that tries each address in turn and removes itself if none load. */
+  function makeFallbackImage(className, urls) {
+    const image = make("img", className);
+    image.alt = "";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    let attempt = 0;
+    image.onerror = () => {
+      attempt += 1;
+      if (attempt < urls.length) image.src = urls[attempt];
+      else image.remove();
+    };
+    image.src = urls[0];
+    return image;
+  }
+
+  /**
+   * One store tile: small logo + name on top, deal count underneath,
+   * and a large faded copy of the logo in the corner that lights up on hover (like the game covers).
+   */
+  function createStoreTile(store) {
+    const tile = makeLink("store", store.url);
+    const urls = storeLogoUrls(store);
+
+    if (urls.length) tile.appendChild(makeFallbackImage("store-watermark", urls));
+
+    const head = make("span", "store-head");
+    if (urls.length) head.appendChild(makeFallbackImage("store-logo", urls));
+    head.appendChild(make("span", "store-name", store.name));
+
+    const count = make("span", "store-count", Number(store.count).toLocaleString("en-US"));
+    count.appendChild(make("small", "", "deals"));
+
+    tile.append(head, count);
+    return tile;
+  }
+
   function fillStores(stores) {
-    const tiles = (stores ?? []).map((store) => {
-      const tile = makeLink("store", store.url);
-      const count = make("span", "store-count", Number(store.count).toLocaleString("en-US"));
-      count.appendChild(make("small", "", "deals"));
-      tile.append(make("span", "store-name", store.name), count);
-      return tile;
-    });
-    byId("store-grid").replaceChildren(...tiles);
+    byId("store-grid").replaceChildren(...(stores ?? []).map(createStoreTile));
   }
 
   window.dealium.tiles = { fillGameGrid, fillDealGroups, fillStores };

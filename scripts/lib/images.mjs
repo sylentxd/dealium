@@ -34,6 +34,14 @@ export async function imageLoads(url) {
   return false;
 }
 
+/** The first address that loads, from one address or a list (as stored in data.json). Else null. */
+export async function firstWorkingImage(imageOrList) {
+  for (const url of [].concat(imageOrList ?? [])) {
+    if (await imageLoads(url)) return url;
+  }
+  return null;
+}
+
 /** Wide artwork from SteamGridDB, found by Steam app id or by title. */
 async function fromSteamGridDb(game) {
   if (!config.steamGridDbKey) return null;

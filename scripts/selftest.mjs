@@ -5,6 +5,7 @@ import { parseSearchRows, isOnSale } from "./lib/steam.mjs";
 import { isFirstDiscount } from "./lib/itad.mjs";
 import { currentChoiceLabel } from "./lib/humble.mjs";
 import { decodeHtml, normalizeTitle } from "./lib/util.mjs";
+import { matchShop } from "./lib/stores.mjs";
 
 // A trimmed-down Steam search row.
 const sampleRow = `
@@ -41,5 +42,11 @@ assert.equal(normalizeTitle("DOOM: The Dark Ages"), "doom the dark ages");
 assert.equal(isOnSale({ final: 5.99, initial: 59.99, discount: 90 }), true);
 assert.equal(isOnSale({ final: 59.99, initial: 59.99, discount: 0 }), false);
 assert.equal(isOnSale(null), false);
+
+const shops = [{ title: "GreenManGaming", deals: 5 }, { title: "Epic Game Store", deals: 7 }, { title: "GamesPlanet US", deals: 9 }];
+assert.equal(matchShop("Green Man Gaming", shops)?.deals, 5);
+assert.equal(matchShop("Epic Games Store", shops)?.deals, 7);
+assert.equal(matchShop("GamesPlanet", shops)?.deals, 9);
+assert.equal(matchShop("GOG", shops), null);
 
 console.log("selftest: all checks passed");

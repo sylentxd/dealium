@@ -44,7 +44,8 @@ Every 6 hours GitHub runs three small programs, in this order:
 | --- | --- |
 | **Self-test** | Quick check that the code still works. |
 | **Refresh** | Asks Steam which games are on sale, best reviewed first, and picks 16 games for each section (90%, 70%, 50% off). Also reads this month's Humble Choice games. |
-| **Double-check** | Asks Steam again about **every** game on the page. A game stays only if Steam confirms it is really on sale. Games whose sale ended are removed. |
+| **Double-check games** | Asks Steam again about **every** game on the page. A game stays only if Steam confirms it is really on sale. Games whose sale ended are removed. |
+| **Double-check stores** | Opens every store's link and reports broken ones. With the IsThereAnyDeal key, it also updates each store's deal count. |
 
 Then it publishes the new page.
 
@@ -75,10 +76,16 @@ If none are listed, it says "no sale scheduled".
 Open `site/index.html`, find the part marked `Footer bar`, and replace the links
 (github, kick, youtube, steam) with the addresses of your own profiles.
 
-### Store deal counts (optional)
+### Store logos
 
-The numbers in the store list ("31,344 deals") don't update by themselves. If you want to refresh them,
-edit `"stores"` and `"storesAsOf"` in `site/data.json`.
+Each store tile shows the store's logo. Steam and Humble use the files in `site/assets/`. The other
+stores use the small icon of their own website, loaded automatically. To use a better picture, put the
+file in `site/assets/` and add `"logo": "assets/your-file.png"` to that store in `site/data.json`.
+
+### Store deal counts
+
+The numbers in the store list ("31,344 deals") update by themselves once you add the free IsThereAnyDeal
+key (section 5). Without it, you can edit `"stores"` and `"storesAsOf"` in `site/data.json` yourself.
 
 ---
 
@@ -90,7 +97,7 @@ and paste the key as the value.
 
 | Secret name | What it unlocks | Where to get it |
 | --- | --- | --- |
-| `ITAD_API_KEY` | Keeps **Biggest discount ever** and **First discounts** up to date. These need price history, which Steam doesn't share. Without the key, those two sections keep the games they have now. | Free account on isthereanydeal.com, then register an app on its API page. |
+| `ITAD_API_KEY` | Keeps **Biggest discount ever** and **First discounts** up to date (they need price history, which Steam doesn't share), and keeps the **store deal counts** current. Without the key, these keep what they have now. | Free account on isthereanydeal.com, then register an app on its API page. |
 | `STEAMGRIDDB_API_KEY` | Cover art for games that have **no image on Steam**. | Free account on steamgriddb.com, then the API section of your profile settings. |
 | `BRAVE_API_KEY` | Last resort for missing covers: the **best result of an image search** for the game. | Brave Search API website. Check its current plans and limits first. |
 
@@ -101,9 +108,9 @@ Why not Google Images? Google closed its image search API to new users and is sh
 
 ## 6. When something looks wrong
 
-**The € / $ switch doesn't change some prices.**
-Those games don't have their euro price from Steam yet. They show the dollar price, **dimmed**, until the
-next update fetches it. To fix it right away, run the double-check yourself (see section 8).
+**Some games say "price unknown" in euro mode.**
+Those games don't have their euro price from Steam yet. The next update fetches it. To fix it right away,
+run the double-check yourself (see section 8). Switch to $ to see their dollar price meanwhile.
 
 **A game is shown that isn't on sale anymore.**
 The page is at most 6 hours old. The next update removes it. To do it now, run the double-check.
@@ -119,7 +126,10 @@ The next update uses this list and finds the Steam links, genres and covers by i
 (`"battlenetKey": true` adds the Battle.net logo to that game.)
 
 **A game has no cover, or the wrong one.**
-Open `site/data.json`, find the game and set `"image"` to the address of the picture you want.
+Brand-new Steam games keep their pictures at addresses Steam adds a code to, so the page can't guess them.
+Run the double-check (section 8): it asks Steam for each game's exact picture address and saves it.
+You can also set it yourself: in `site/data.json`, set the game's `"image"` to a picture address, or to a
+list of addresses (the page uses the first one that loads).
 
 **Something else broke.**
 Open the **Actions** tab, click the latest run, and read the log. Every step writes in plain words what it
@@ -144,6 +154,7 @@ The names describe what they style:
 | `.humble-genre` | the genre line under a Humble game's name (a little smaller) |
 | `.humble-badge` | the Battle.net logo on a Humble tile |
 | `.store` | one store tile |
+| `.store-logo`, `.store-watermark` | the small logo next to a store's name, and the big faded one in the corner |
 | `.site-footer` | the bar at the bottom |
 
 The time zones in the countdown dropdowns are listed at the top of `site/js/time.js`.
@@ -158,8 +169,10 @@ Install **Node.js** (version 18 or newer) from nodejs.org, open a terminal in th
 | Command | What it does |
 | --- | --- |
 | `node scripts/update-data.mjs` | Full refresh: finds new deals and Humble games. |
-| `node scripts/verify-deals.mjs` | Double-checks every game with Steam and fetches the real euro and dollar prices. |
+| `node scripts/verify-deals.mjs` | Double-checks every game with Steam, fetches the real euro and dollar prices, and fixes missing pictures. |
 | `node scripts/verify-deals.mjs --dry-run` | Same check, but only shows what it would change. Saves nothing. |
+| `node scripts/verify-stores.mjs` | Checks every store link, and updates deal counts (needs the IsThereAnyDeal key). |
+| `node scripts/verify-stores.mjs --dry-run` | Same check, but only shows what it would change. |
 | `node scripts/selftest.mjs` | Quick check that the code works. Needs no internet. |
 | `node scripts/update-data.mjs --sync` | Run this after you edit `data.json` by hand (see below). |
 
@@ -189,7 +202,8 @@ site/                       the website itself
 
 scripts/                    the programs that update data.json
   update-data.mjs           full refresh
-  verify-deals.mjs          double-check
+  verify-deals.mjs          double-check the games
+  verify-stores.mjs         double-check the store tiles
   selftest.mjs              code check
   lib/                      the parts they share:
     config.mjs                settings
@@ -197,6 +211,7 @@ scripts/                    the programs that update data.json
     humble.mjs                Humble Choice
     itad.mjs                  price history (IsThereAnyDeal)
     images.mjs                cover images and fallbacks
+    stores.mjs                store links and deal counts
     http.mjs, util.mjs,       small helpers
     data-files.mjs
 
@@ -211,9 +226,9 @@ humble.manual.json          your backup list for Humble Choice
 | `steamSales` | each Steam sale: `name`, `start`, `end` (in UTC) |
 | `dealTiers` | the 90%, 70% and 50% sections. Each has a `title` and a list of `games`. |
 | `historicalDeals` | the "biggest discount ever" and "first discounts" sections, same layout |
-| a game in those sections | `appid` (Steam's number for it), `title`, `discount`, `usd`, `eur` (empty until Steam's euro price is fetched), `genre`, `image`, and sometimes a `note` |
+| a game in those sections | `appid` (Steam's number for it), `title`, `discount`, `usd`, `eur` (empty until Steam's euro price is fetched), `genre`, `image` (one address or a list), and sometimes a `note` |
 | `humble` | the month (`label`) and its `games`, each with `title`, `genre`, `appid`, `image`, and `battlenetKey` if it's a Battle.net key |
-| `stores`, `storesAsOf` | the store tiles and the date their counts are from |
+| `stores`, `storesAsOf` | the store tiles (`name`, `count`, `url`, optional `logo`) and the date their counts are from |
 
 ### Settings
 

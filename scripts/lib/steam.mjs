@@ -4,7 +4,7 @@
 import { config, tiers } from "./config.mjs";
 import { http } from "./http.mjs";
 import { sleep, log, warn, decodeHtml } from "./util.mjs";
-import { pickCoverImage } from "./images.mjs";
+import { pickCoverImage, firstWorkingImage } from "./images.mjs";
 
 const POLITE_PAUSE_MS = 600;   // pause between Steam requests
 
@@ -66,12 +66,13 @@ export async function buildGame(candidate, knownGames) {
 
   const known = knownGames.get(candidate.appid);
   let genre = known?.genre;
-  let image = known?.image;
+  let image = await firstWorkingImage(known?.image);   // a stored picture that still loads
+  let steamImage = null;
   if (!genre || !image) {
     const info = await steamInfo(candidate.appid);
     await sleep(POLITE_PAUSE_MS);
     genre = genre || info.genre;
-    image = image || info.image;
+    steamImage = info.image;
   }
 
   const game = {
@@ -82,7 +83,7 @@ export async function buildGame(candidate, knownGames) {
     eur: eur.final,
     genre,
   };
-  const cover = await pickCoverImage(game, image);
+  const cover = image ?? (await pickCoverImage(game, steamImage));
   if (cover) game.image = cover;
   return game;
 }

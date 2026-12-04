@@ -44,6 +44,12 @@ jobs:
         run: node scripts/verify-deals.mjs
         continue-on-error: true
 
+      - name: Double-check the store tiles (links and deal counts)
+        run: node scripts/verify-stores.mjs
+        env:
+          ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }}
+        continue-on-error: true
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
