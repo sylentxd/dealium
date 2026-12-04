@@ -8,6 +8,7 @@
 //   node scripts/update-data.mjs --humble-value  only refresh the Humble Choice games' full Steam prices
 //   node scripts/update-data.mjs --extras   only refresh achievement counts and Steam Deck Verified
 //   node scripts/update-data.mjs --epic     only refresh the free games on the Epic Games Store
+//   node scripts/update-data.mjs --version  only refresh the version shown in the footer (from GitHub)
 //   (the flags above can be combined)
 //
 // What it refreshes:
@@ -16,6 +17,7 @@
 //   - "Biggest discount ever" and "First discounts" (needs ITAD_API_KEY, see README)
 //   - this month's Humble Choice games
 //   - the free games on the Epic Games Store (free now, and the next ones)
+//   - the site's latest version on GitHub (footer)
 //   - cover images: Steam's own, or a fallback when Steam has none (see lib/images.mjs)
 //
 // Anything that fails is skipped and the previous data is kept, so a broken
@@ -31,6 +33,7 @@ import {
 import { findBiggestDiscountsEver, findFirstDiscounts } from "./lib/itad.mjs";
 import { refreshHumble } from "./lib/humble.mjs";
 import { refreshEpic } from "./lib/epic.mjs";
+import { latestVersion } from "./lib/version.mjs";
 
 const data = await readData();
 
@@ -57,6 +60,12 @@ async function refreshEpicGames() {
   else warn("no free Epic games found, keeping the previous list");
 }
 
+/** The site's version for the footer: 0.0.N, where N is the number of commits on GitHub. */
+async function refreshVersion() {
+  data.version = await latestVersion();
+  log(`version: ${data.version.name}`);
+}
+
 /** Rebuild "Under €5" and "Under €10", skipping games already in a percent section. */
 async function refreshPriceGroups(scannedGames) {
   const inTiers = (data.dealTiers ?? []).flatMap((tier) => tier.games.map((game) => game.appid));
@@ -73,6 +82,7 @@ const partialSteps = {
   "--humble-value": () => addHumbleValue(data),
   "--extras": () => addSteamExtras(data),
   "--epic": () => refreshEpicGames(),
+  "--version": () => refreshVersion(),
 };
 const requested = Object.keys(partialSteps).filter((flag) => process.argv.includes(flag));
 if (requested.length) {
@@ -151,6 +161,13 @@ try {
   await refreshEpicGames();
 } catch (error) {
   warn(`Epic free games update failed: ${error.message}`);
+}
+
+// 3c. The site's latest version on GitHub (footer) ---------------------------------
+try {
+  await refreshVersion();
+} catch (error) {
+  warn(`Version lookup failed: ${error.message}`);
 }
 
 // 4. Steam review scores (stars on every tile) -----------------------------------

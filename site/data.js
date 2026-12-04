@@ -1540,5 +1540,10 @@ window.DEALIUM_DATA = {
         "mystery": true
       }
     ]
+  },
+  "version": {
+    "name": "0.0.12",
+    "url": "https://github.com/sylentxd/dealium/commit/26f99bc96e7ceec9a9ca3eac3f32eb58f0eca172",
+    "date": "2026-12-04T15:59:33Z"
   }
 };

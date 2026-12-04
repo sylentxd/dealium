@@ -643,6 +643,27 @@ main {
   white-space: nowrap;
 }
 .footer-links { display: flex; align-items: center; gap: 0.95rem; }
+
+/* Second footer line: when the data was last updated, and the site's version on GitHub. */
+.footer-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  color: var(--footer-link);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+.footer-meta:empty { display: none; }
+.footer-meta a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.footer-meta a:hover,
+.footer-meta a:focus-visible { color: var(--text); }
 .footer-links--left  { justify-content: flex-end; }
 .footer-links--right { justify-content: flex-start; }
 

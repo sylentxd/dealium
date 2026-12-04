@@ -17,6 +17,10 @@ export const config = {
   itadApiKey: process.env.ITAD_API_KEY ?? "",                     // optional, enables the historical sections
   steamGridDbKey: process.env.STEAMGRIDDB_API_KEY ?? "",          // optional, cover images Steam does not have
   braveApiKey: process.env.BRAVE_API_KEY ?? "",                   // optional, image search as the last resort
+  // The GitHub repository whose version (its number of commits, as 0.0.N) the footer shows. In GitHub Actions it is the repository
+  // the workflow runs in; DEALIUM_REPO overrides it.
+  repository: process.env.DEALIUM_REPO ?? process.env.GITHUB_REPOSITORY ?? "sylentxd/dealium",
+  githubToken: process.env.GITHUB_TOKEN ?? "",                    // optional, set by the workflow
   userAgent:
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
 };

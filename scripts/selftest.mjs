@@ -7,6 +7,7 @@ import { currentChoiceLabel } from "./lib/humble.mjs";
 import { decodeHtml, normalizeTitle } from "./lib/util.mjs";
 import { matchShop } from "./lib/stores.mjs";
 import { parseFreeGames, EPIC_FREE_PAGE } from "./lib/epic.mjs";
+import { countFromLinkHeader, versionName } from "./lib/version.mjs";
 
 // A trimmed-down Steam search row.
 const sampleRow = `
@@ -99,5 +100,12 @@ assert.equal(epicGames[1].upcoming, true);
 assert.equal(epicGames[1].price, null);
 assert.equal(parseFreeGames(epicFeed, "EUR")[0].price, null, "a price in the wrong currency is not used");
 assert.throws(() => parseFreeGames({}, "USD"));
+
+// Version from the commit count in GitHub's page links.
+assert.equal(countFromLinkHeader(
+  '<https://api.github.com/repositories/1/commits?per_page=1&page=2>; rel="next", ' +
+  '<https://api.github.com/repositories/1/commits?per_page=1&page=26>; rel="last"'), 26);
+assert.equal(countFromLinkHeader(null), 1, "no page links: only one commit");
+assert.equal(versionName(1), "0.0.1");
 
 console.log("selftest: all checks passed");

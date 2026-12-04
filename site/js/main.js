@@ -3,7 +3,43 @@
 
 (() => {
   "use strict";
-  const { byId, formatDate, countdowns, tiles, currency, seen } = window.dealium;
+  const { byId, make, makeLink, formatDate, countdowns, tiles, currency, seen } = window.dealium;
+
+  const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
+  /** "2 hours ago", "yesterday", "3 days ago". */
+  function timeAgo(value) {
+    const seconds = (Date.parse(value) - Date.now()) / 1000;
+    const steps = [["day", 86400], ["hour", 3600], ["minute", 60]];
+    for (const [unit, size] of steps) {
+      if (Math.abs(seconds) >= size) return relative.format(Math.round(seconds / size), unit);
+    }
+    return "just now";
+  }
+
+  /** Footer line: "updated 2 hours ago · version 26f99bc". The "ago" part keeps itself current. */
+  function fillFooterMeta(data) {
+    const parts = [];
+    if (data.updated) {
+      const updated = make("span", "footer-updated");
+      updated.title = `Data last updated ${new Date(data.updated).toLocaleString()}`;
+      const tick = () => { updated.textContent = `updated ${timeAgo(data.updated)}`; };
+      tick();
+      setInterval(tick, 60000);
+      parts.push(updated);
+    }
+    if (data.version?.name) {
+      const version = makeLink("footer-version", data.version.url);
+      version.textContent = `version ${data.version.name}`;
+      if (data.version.date) version.title = `Latest commit on GitHub, from ${formatDate(data.version.date)}`;
+      parts.push(version);
+    }
+    const line = byId("footer-meta");
+    parts.forEach((part, index) => {
+      if (index > 0) line.appendChild(make("span", "", "\u00b7"));
+      line.appendChild(part);
+    });
+  }
 
   /** Fresh data.json if it loads; otherwise the copy in data.js (e.g. the page opened by double-click). */
   async function loadData() {
@@ -37,6 +73,7 @@
 
     tiles.fillStores(data.stores);
     if (data.updated) byId("steam-updated").textContent = `Updated ${formatDate(data.updated)}.`;
+    fillFooterMeta(data);
     if (data.storesAsOf) byId("stores-as-of").textContent = `Counts as of ${formatDate(data.storesAsOf)}.`;
 
     currency.apply();

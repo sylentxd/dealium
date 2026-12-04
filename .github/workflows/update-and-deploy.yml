@@ -2,7 +2,7 @@ name: Update data and deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, master] # every commit pushed to GitHub rebuilds the site (and its version)
   schedule:
     - cron: "17 */6 * * *" # every 6 hours
   workflow_dispatch: # lets you press "Run workflow" by hand
@@ -38,6 +38,7 @@ jobs:
           ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }} # optional, see README
           STEAMGRIDDB_API_KEY: ${{ secrets.STEAMGRIDDB_API_KEY }} # optional, see README
           BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }} # optional, see README
+          GITHUB_TOKEN: ${{ github.token }} # reads the latest version for the footer
         continue-on-error: true # if an endpoint breaks, the site still deploys with the last data
 
       - name: Double-check every deal against Steam
