@@ -782,45 +782,71 @@ main {
 
 .filters-panel {
   position: absolute;
-  top: calc(100% + 0.5rem);
+  top: calc(100% + 0.4rem);
   right: 0;
   display: grid;
-  gap: 0.7rem;
-  width: 15.5rem;
-  padding: 0.9rem 1rem 1rem;
+  grid-template-columns: minmax(0, 1fr);   /* never wider than the panel, whatever is inside */
+  gap: 0.6rem;
+  width: 16.5rem;
+  max-height: calc(100vh - 5rem);
+  overflow-x: hidden;                      /* scroll up and down only, when the screen is short */
+  overflow-y: auto;
+  padding: 0.75rem;                        /* the same on every side, so the contents sit centered */
   border: 1px solid var(--line-hover);
   border-radius: 0.6rem;
   background: #050505;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
-.filters-heading { margin: 0; color: var(--text-muted); font-size: 0.75rem; }
+.filters-head {                     /* "Steam deals" on the left, "Reset" on the right */
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.filters-heading { margin: 0; color: var(--text-muted); font-size: 0.6875rem; }
+.filters-checks { display: grid; gap: 0.4rem; }
+.filters-selects {                  /* the dropdowns, two per row, under a thin line */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
 .filters-check {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.45rem;
   color: var(--text-soft);
   cursor: pointer;
 }
-.filters-check input { margin: 0; accent-color: var(--text); }
-.filters-select { display: grid; gap: 0.3rem; color: var(--text-muted); font-size: 0.75rem; }
+.filters-check input { width: 0.8rem; height: 0.8rem; margin: 0; accent-color: var(--text); }
+.filters-select {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* the dropdown shrinks to its column, long options are cut */
+  gap: 0.2rem;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+}
+.filters-select > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .filters-select select {
-  padding: 0.35rem 0.5rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.2rem 0.35rem;
   border: 1px solid var(--line);
-  border-radius: 0.4rem;
+  border-radius: 0.35rem;
   background: #000;
   color: var(--text);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 .filters-reset {
-  justify-self: start;
   padding: 0;
   border: 0;
   background: none;
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -840,6 +866,17 @@ main {
 
 
 /* 9. Small screens and reduced motion ----------------------------------- */
+
+/* Phones: the filter panel spans the screen instead of hanging off the button. */
+@media (max-width: 520px) {
+  .filters-panel {
+    position: fixed;
+    top: calc(3.5rem + env(safe-area-inset-top, 0px));
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+  }
+}
 
 @media (max-width: 760px) {
   .countdowns { grid-template-columns: 1fr; gap: 3rem; }
