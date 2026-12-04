@@ -56,7 +56,7 @@
       "(GitHub can start a few minutes late). Countdowns and “ends in” tags run live.";
     const tickSchedule = () => {
       const next = nextUpdate();
-      schedule.textContent = `updates every ${UPDATE_EVERY_HOURS}h, next in ~${timeUntil(next)}`;
+      schedule.textContent = `Games update every ${UPDATE_EVERY_HOURS}h, next update in ~${timeUntil(next)}`;
       schedule.dataset.next = next.toISOString();
     };
     tickSchedule();
