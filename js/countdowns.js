@@ -103,6 +103,67 @@
     return null;
   }
 
+  /* The banner over the countdowns: in the 24 hours before a sale ("starts in 5h 12m") and its first
+     24 hours ("is on"), pointing to the visitor's wishlist. Closing it hides it for that sale and
+     that phase, so it comes back once when the sale actually starts. */
+  const BANNER_HOURS = 24;
+  const BANNER_CLOSED = "saleBannerClosed";      // localStorage: the key of the last banner closed
+  const banner = {
+    box: byId("sale-banner"),
+    text: byId("sale-banner-text"),
+    link: byId("sale-banner-link"),
+    key: "",
+  };
+
+  /** "5h 12m", "12m", "less than a minute". */
+  function shortTime(ms) {
+    const minutes = Math.floor(ms / 60000);
+    if (minutes < 1) return "less than a minute";
+    const hours = Math.floor(minutes / 60);
+    return hours ? `${hours}h ${pad2(minutes % 60)}m` : `${minutes}m`;
+  }
+
+  function updateBanner(pick, now) {
+    if (!banner.box) return;
+    let text = "";
+    let key = "";
+    if (pick) {
+      const name = pick.sale.name || "The Steam sale";
+      const start = Date.parse(pick.sale.start);
+      const window_ = BANNER_HOURS * 3600000;
+      if (!pick.isLive && start - now <= window_) {
+        text = `${name} starts in ${shortTime(start - now)}`;
+        key = `soon-${pick.sale.start}`;
+      } else if (pick.isLive && now - start < window_) {
+        text = `${name} is on`;
+        key = `live-${pick.sale.start}`;
+      }
+    }
+    if (!key || memory.get(BANNER_CLOSED) === key) {
+      banner.box.hidden = true;
+      return;
+    }
+    banner.key = key;
+    if (banner.text.textContent !== text) banner.text.textContent = text;
+
+    // With a wishlist: straight to it. Without one: the wishlist page asks for it.
+    const wishlist = window.dealium.wishlist;
+    const hasList = wishlist?.isSet?.();
+    const live = key.startsWith("live-");
+    const label = !wishlist?.enabled ? "See the deals on Steam →"
+      : hasList ? (live ? "See what’s on sale from your wishlist →" : "Check your wishlist →")
+      : "Add your Steam wishlist →";
+    const href = wishlist?.enabled ? "wishlist.html" : "https://store.steampowered.com/";
+    if (banner.link.textContent !== label) banner.link.textContent = label;
+    if (banner.link.getAttribute("href") !== href) banner.link.setAttribute("href", href);
+    banner.box.hidden = false;
+  }
+
+  byId("sale-banner-close")?.addEventListener("click", () => {
+    memory.set(BANNER_CLOSED, banner.key);
+    banner.box.hidden = true;
+  });
+
   function update() {
     const now = Date.now();
 
@@ -110,6 +171,7 @@
       steam.show(null, 0, "");
     } else {
       const pick = pickSteamSale(now);
+      updateBanner(pick, now);
       if (!pick) {
         steam.show(null, 0, "no sale scheduled");
       } else {

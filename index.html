@@ -50,6 +50,15 @@
 
   <main>
 
+    <!-- "Steam Winter Sale starts in 5h 12m", in the 24 hours before a big Steam sale and the first
+         24 hours of it (js/countdowns.js). Hidden the rest of the time, and once closed. -->
+    <aside class="sale-banner" id="sale-banner" aria-label="Steam sale" hidden>
+      <span class="sale-banner-dot" aria-hidden="true"></span>
+      <span class="sale-banner-text" id="sale-banner-text"></span>
+      <a class="sale-banner-link" id="sale-banner-link" href="wishlist.html"></a>
+      <button class="sale-banner-close" id="sale-banner-close" type="button" aria-label="Hide this">&times;</button>
+    </aside>
+
     <!-- Two big countdowns, each with its own game list underneath. -->
     <section class="countdowns" aria-label="Countdowns">
 
