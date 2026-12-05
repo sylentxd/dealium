@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { parseSearchRows, parseReviewSummary, isOnSale } from "./lib/steam.mjs";
-import { isFirstDiscount } from "./lib/itad.mjs";
+import { isFirstDiscount, lowsById } from "./lib/itad.mjs";
 import { currentChoiceLabel } from "./lib/humble.mjs";
 import { decodeHtml, normalizeTitle } from "./lib/util.mjs";
 import { matchShop } from "./lib/stores.mjs";
@@ -42,6 +42,16 @@ assert.equal(
   ]),
   false
 );
+
+// Lowest prices from IsThereAnyDeal's history-low answer.
+const lows = lowsById([
+  { id: "a", low: { price: { amount: 4.99, currency: "USD" }, cut: 75 } },
+  { id: "b", low: null },
+  { id: "c" },
+]);
+assert.equal(lows.get("a"), 4.99);
+assert.equal(lows.size, 1, "entries without a price are skipped");
+assert.equal(lowsById(null).size, 0);
 
 // First Tuesday of December 2026 is the 1st, 10:00 Pacific = 18:00 UTC.
 assert.equal(currentChoiceLabel(Date.UTC(2026, 11, 3, 12)), "December 2026");

@@ -42,6 +42,7 @@
   --ends-soon: #ff4d4d;          /* "ends in" tag in the last 24 hours (red) */
   --new-dot: #3ddc84;            /* "new since your last visit" dot (green) */
   --deck-verified: #59bf40;      /* Steam Deck Verified icon (green check) */
+  --lowest-ever: #f5c542;        /* "lowest ever" under a Steam price (gold) */
 
   --content-width: 76rem;
   --tile-gap: 0.7rem;       /* space between game tiles */
@@ -245,6 +246,69 @@ main {
   color: var(--text-soft);
   font-size: 0.875rem;
 }
+/* "Add to calendar" and the time zone picker, side by side on the right. */
+.timezone-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+.calendar { position: relative; }
+.calendar-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--tile-bg);
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  list-style: none;
+  cursor: pointer;
+  transition: border-color 0.3s, color 0.3s;
+}
+.calendar-button::-webkit-details-marker { display: none; }
+.calendar-button svg { display: block; flex: none; }
+.calendar-button:hover,
+.calendar[open] .calendar-button,
+.calendar-button:focus-visible {
+  border-color: var(--line-hover);
+  color: var(--text);
+  outline: none;
+}
+.calendar-menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  right: 0;
+  z-index: 4;
+  display: grid;
+  min-width: 11rem;
+  padding: 0.3rem;
+  border: 1px solid var(--line-hover);
+  border-radius: 0.5rem;
+  background: #050505;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+}
+.calendar-item {
+  display: block;
+  padding: 0.4rem 0.55rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: none;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.calendar-item:hover,
+.calendar-item:focus-visible { background: var(--switch-active); color: var(--text); outline: none; }
+.calendar-empty { padding: 0.4rem 0.55rem; color: var(--text-muted); font-size: 0.8125rem; }
+
 .timezone-select {
   max-width: 100%;
   padding: 0.3rem 0.5rem;
@@ -296,7 +360,8 @@ main {
   transition: border-color 0.3s, background 0.3s;
 }
 .game:hover,
-.game:focus-visible {
+.game:focus-visible,
+.game-wrap:hover > .game {
   border-color: var(--line-hover);
   background: var(--tile-bg-hover);
 }
@@ -311,7 +376,8 @@ main {
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .game:hover .game-art,
-.game:focus-visible .game-art { transform: scale(1.04); }
+.game:focus-visible .game-art,
+.game-wrap:hover > .game .game-art { transform: scale(1.04); }
 
 /* Dark layer over the cover. Fully removed on hover so the image "lights up". */
 .game::before {
@@ -323,7 +389,8 @@ main {
   transition: background 0.4s;
 }
 .game:hover::before,
-.game:focus-visible::before { background: rgba(0, 0, 0, 0); }
+.game:focus-visible::before,
+.game-wrap:hover > .game::before { background: rgba(0, 0, 0, 0); }
 
 .game::after {
   content: "";
@@ -334,7 +401,71 @@ main {
   transition: opacity 0.4s;
 }
 .game:hover::after,
-.game:focus-visible::after { opacity: 0.6; }
+.game:focus-visible::after,
+.game-wrap:hover > .game::after { opacity: 0.6; }
+
+/* A Steam tile with its "⋯" menu (quick links) over the bottom right corner. */
+.game-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.game-wrap > .game { flex: 1; min-width: 0; }
+.game-wrap > .game .game-review { padding-right: 1.6rem; }   /* room for the button */
+.game-more {
+  position: absolute;
+  right: calc(0.6rem + 2px);
+  bottom: calc(0.6rem + 2px);
+  z-index: 2;
+}
+.game-more[open] { z-index: 6; }
+.game-more-button {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  color: var(--text-soft);
+  list-style: none;
+  cursor: pointer;
+  filter: drop-shadow(0 0 3px #000);
+  transition: background 0.3s, color 0.3s;
+}
+.game-more-button::-webkit-details-marker { display: none; }
+.game-more-button:hover,
+.game-more[open] .game-more-button,
+.game-more-button:focus-visible {
+  background: rgba(0, 0, 0, 0.75);
+  color: var(--text);
+  outline: none;
+}
+.game-more-menu {                 /* opens upwards, so it never hides behind the next row */
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.3rem);
+  display: grid;
+  min-width: 13rem;
+  padding: 0.3rem;
+  border: 1px solid var(--line-hover);
+  border-radius: 0.5rem;
+  background: #050505;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+}
+.game-more-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.35rem;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.game-more-item:hover,
+.game-more-item:focus-visible { background: var(--switch-active); color: var(--text); outline: none; }
+.game-more-site { color: var(--text-muted); font-size: 0.6875rem; }
 
 /* Top row: big number on the left, price or badge on the right. */
 .game-top {
@@ -376,6 +507,28 @@ main {
   font-size: 1rem;
   font-weight: 700;
   text-align: right;
+}
+/* The price with the lowest price on record under it, both right-aligned. */
+.steam-price-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+}
+.steam-low {                    /* "lowest was €3.99": Steam's lowest price on record */
+  color: var(--text-soft);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.steam-low[hidden] { display: none; }
+.steam-low--best {              /* today's price is the lowest ever */
+  color: var(--lowest-ever);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.625rem;
 }
 /* Euro mode, but Steam's euro price has not been fetched yet: shows "price unknown". */
 .steam-price--no-euro {
@@ -515,6 +668,7 @@ main {
 .game-tag,
 .game-title,
 .steam-price,
+.steam-low,
 .steam-genre,
 .humble-genre,
 .game-review {
@@ -814,6 +968,7 @@ main {
   justify-content: space-between;
   align-items: baseline;
 }
+.filters-actions { display: inline-flex; gap: 0.75rem; }   /* "Copy link" and "Reset" */
 .filters-heading { margin: 0; color: var(--text-muted); font-size: 0.6875rem; }
 .filters-checks { display: grid; gap: 0.4rem; }
 .filters-selects {                  /* the dropdowns, two per row, under a thin line */

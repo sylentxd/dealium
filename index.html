@@ -66,7 +66,11 @@
         </a>
         <div class="timezone-row">
           <span class="target-time" data-target-for="steam">&nbsp;</span>
-          <select class="timezone-select" data-timezone-for="steam" aria-label="Time zone for the Steam countdown"></select>
+          <span class="timezone-tools">
+            <!-- "Add to calendar" menu, filled by js/calendar.js. -->
+            <details class="calendar" data-calendar-for="steam"></details>
+            <select class="timezone-select" data-timezone-for="steam" aria-label="Time zone for the Steam countdown"></select>
+          </span>
         </div>
 
         <p class="section-title" id="steam-title">Discounted 90% or more on Steam, best rated first</p>
@@ -95,7 +99,11 @@
         </a>
         <div class="timezone-row">
           <span class="target-time" data-target-for="humble">&nbsp;</span>
-          <select class="timezone-select" data-timezone-for="humble" aria-label="Time zone for the Humble Choice countdown"></select>
+          <span class="timezone-tools">
+            <!-- "Add to calendar" menu, filled by js/calendar.js. -->
+            <details class="calendar" data-calendar-for="humble"></details>
+            <select class="timezone-select" data-timezone-for="humble" aria-label="Time zone for the Humble Choice countdown"></select>
+          </span>
         </div>
 
         <p class="section-title" id="humble-title">In this month’s Humble Choice</p>
@@ -155,6 +163,7 @@
   <script src="js/helpers.js"></script>
   <script src="js/time.js"></script>
   <script src="js/countdowns.js"></script>
+  <script src="js/calendar.js"></script>
   <script src="js/seen.js"></script>
   <script src="js/tiles.js"></script>
   <script src="js/currency.js"></script>

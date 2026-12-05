@@ -40,6 +40,27 @@
     );
   }
 
+  /**
+   * The line under a Steam price: "lowest ever" when today's price is at or below Steam's lowest on
+   * record, otherwise "lowest was €3.99". Hidden when that currency has no record (or no price today).
+   */
+  function applyLowestPrices() {
+    const key = currency === "EUR" ? "Eur" : "Usd";
+    for (const line of document.querySelectorAll(".steam-low")) {
+      const now = parseFloat(line.dataset[key.toLowerCase()]);
+      const low = parseFloat(line.dataset[`low${key}`]);
+      line.hidden = Number.isNaN(now) || Number.isNaN(low);
+      if (line.hidden) continue;
+
+      const lowest = now <= low + 0.005;
+      line.classList.toggle("steam-low--best", lowest);
+      line.textContent = lowest ? "lowest ever" : `lowest was ${formats[currency].format(low)}`;
+      line.title = lowest
+        ? "The lowest price this game has ever had on Steam (price history from isthereanydeal.com)"
+        : `It has been cheaper before: the lowest price on Steam so far was ${formats[currency].format(low)} (price history from isthereanydeal.com)`;
+    }
+  }
+
   /** Write the right price into every .steam-price on the page. */
   function apply() {
     for (const price of document.querySelectorAll(".steam-price")) {
@@ -55,6 +76,7 @@
       else price.textContent = Number.isNaN(usd) ? "price unknown" : formats.USD.format(usd);
     }
 
+    applyLowestPrices();
     applyHumbleValue();
 
     for (const button of buttons) {

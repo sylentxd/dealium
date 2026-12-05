@@ -1,11 +1,12 @@
-// "Biggest discount ever" and "First discounts" need price history, which Steam does not
-// give out. IsThereAnyDeal (isthereanydeal.com) does, with a free API key.
+// "Biggest discount ever", "First discounts" and the lowest price on each tile need price history,
+// which Steam does not give out. IsThereAnyDeal (isthereanydeal.com) does, with a free API key.
 // Not verified against the live API: if a call fails the updater keeps the old lists.
 
 import { config } from "./config.mjs";
 import { http } from "./http.mjs";
-import { sleep, warn } from "./util.mjs";
+import { sleep, log, warn } from "./util.mjs";
 import { buildGame } from "./steam.mjs";
+import { steamDealGroups } from "./data-files.mjs";
 
 const STEAM_SHOP_ID = "61";
 
@@ -20,6 +21,10 @@ async function itad(path, { method = "GET", body, params = {} } = {}) {
     },
   });
 }
+
+/** [1..450] -> [[1..200], [201..400], [401..450]]: IsThereAnyDeal takes lists of up to 200. */
+const chunks = (list, size = 200) =>
+  Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 
 /** Steam app ids -> IsThereAnyDeal game ids. */
 async function lookUpIds(appids) {
@@ -104,4 +109,65 @@ export async function findFirstDiscounts(recentReleases, knownGames) {
     }
   }
   return games;
+}
+
+/**
+ * IsThereAnyDeal's history-low answer -> Map of game id to the lowest price (a number).
+ * `entries` look like { id, low: { price: { amount } } }; entries without a price are skipped.
+ */
+export function lowsById(entries) {
+  const lows = new Map();
+  for (const entry of entries ?? []) {
+    const amount = entry?.low?.price?.amount;
+    if (entry?.id && Number.isFinite(amount)) lows.set(entry.id, amount);
+  }
+  return lows;
+}
+
+/**
+ * Steam's lowest price on record for every Steam game on the page, in USD and EUR:
+ * game.low = { usd, eur }. The page shows "lowest ever" when today's price is at or below it,
+ * otherwise "lowest was €3.99". Steam only, so it compares with the Steam price on the tile.
+ * A game with no answer keeps what it had before (`knownGames`: the games before this run).
+ */
+export async function addLowestPrices(data, knownGames = new Map()) {
+  const games = steamDealGroups(data).flatMap((group) => group.games ?? []).filter((game) => game.appid);
+  for (const game of games) {
+    const known = knownGames.get(game.appid)?.low;
+    if (!game.low && known) game.low = known;
+  }
+
+  const appids = [...new Set(games.map((game) => game.appid))];
+  const ids = new Map();
+  for (const part of chunks(appids)) {
+    for (const [appid, id] of await lookUpIds(part)) ids.set(appid, id);
+  }
+  const gameIds = [...new Set(ids.values())];
+
+  async function lowsIn(country) {
+    const lows = new Map();
+    for (const part of chunks(gameIds)) {
+      const answer = await itad("/games/historylow/v1", {
+        method: "POST",
+        params: { country, shops: STEAM_SHOP_ID },
+        body: part,
+      });
+      for (const [id, amount] of lowsById(answer)) lows.set(id, amount);
+    }
+    return lows;
+  }
+  const usd = await lowsIn("US");
+  const eur = await lowsIn(config.euroCountry.toUpperCase());
+
+  let found = 0;
+  for (const game of games) {
+    const id = ids.get(game.appid);
+    const low = { usd: usd.get(id), eur: eur.get(id) };
+    if (low.usd == null && low.eur == null) continue;
+    if (low.usd == null) delete low.usd;
+    if (low.eur == null) delete low.eur;
+    game.low = low;
+    found += 1;
+  }
+  log(`lowest Steam price on record: ${found} of ${games.length} games`);
 }

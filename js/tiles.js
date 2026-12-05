@@ -48,12 +48,26 @@
     tile.appendChild(image);
   }
 
-  /** Price on a Steam tile. The text is filled in by currency.js. */
+  /**
+   * Price on a Steam tile, with the lowest price on record under it when known
+   * ("lowest ever", or "lowest was €3.99"). The text of both is filled in by currency.js.
+   */
   function makeSteamPrice(game) {
+    const box = make("span", "steam-price-box");
     const price = make("span", "steam-price");
     price.dataset.usd = game.usd ?? "";
     price.dataset.eur = game.eur ?? "";
-    return price;
+    box.appendChild(price);
+
+    if (game.low && (game.low.usd != null || game.low.eur != null)) {
+      const low = make("span", "steam-low");
+      low.dataset.usd = game.usd ?? "";
+      low.dataset.eur = game.eur ?? "";
+      low.dataset.lowUsd = game.low.usd ?? "";
+      low.dataset.lowEur = game.low.eur ?? "";
+      box.appendChild(low);
+    }
+    return box;
   }
 
   /**
@@ -202,8 +216,61 @@
 
     tile.append(top, info);
     addNewDot(tile, game.appid);
-    return tile;
+    return kind === "steam" && game.appid ? withQuickLinks(tile, game) : tile;
   }
+
+  // --- Quick links: the "⋯" menu in the corner of a Steam tile -----------------------------
+  // The tile is a link itself and a link cannot hold other links, so the menu sits next to it in a
+  // wrapper, laid over the tile's bottom right corner.
+  const QUICK_LINKS = [
+    { label: "Price history", site: "isthereanydeal.com", url: (appid) => `https://isthereanydeal.com/steam/app/${appid}/` },
+    { label: "Player stats", site: "SteamDB", url: (appid) => `https://steamdb.info/app/${appid}/` },
+    { label: "Linux and Deck reports", site: "ProtonDB", url: (appid) => `https://www.protondb.com/app/${appid}` },
+  ];
+  const MORE_ICON =
+    '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor">' +
+    '<circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/></svg>';
+
+  function withQuickLinks(tile, game) {
+    const wrap = make("div", "game-wrap");
+    const menu = make("details", "game-more");
+    const button = make("summary", "game-more-button");
+    button.innerHTML = MORE_ICON;
+    button.title = "More about this game";
+    button.appendChild(make("span", "sr-only", `More about ${game.title}`));
+
+    const list = make("span", "game-more-menu");
+    for (const link of QUICK_LINKS) {
+      const item = makeLink("game-more-item", link.url(game.appid));
+      item.append(make("span", "game-more-label", link.label), make("span", "game-more-site", link.site));
+      item.addEventListener("click", () => { menu.open = false; });
+      list.appendChild(item);
+    }
+    menu.append(button, list);
+
+    // One menu open at a time.
+    menu.addEventListener("toggle", () => {
+      if (!menu.open) return;
+      for (const other of document.querySelectorAll(".game-more[open]")) if (other !== menu) other.open = false;
+    });
+
+    wrap.append(tile, menu);
+    return wrap;
+  }
+
+  // Close the open menu on a click outside it, or with Escape.
+  document.addEventListener("click", (event) => {
+    for (const menu of document.querySelectorAll(".game-more[open]")) {
+      if (!menu.contains(event.target)) menu.open = false;
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    for (const menu of document.querySelectorAll(".game-more[open]")) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+  });
 
   /** The green "new since your last visit" dot, when the game was not on the page last time. */
   function addNewDot(tile, key) {

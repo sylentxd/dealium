@@ -127,7 +127,40 @@
   update();
   setInterval(update, 1000);
 
+  /**
+   * What "Add to calendar" saves for a countdown ("steam" or "humble"), or null when there is nothing.
+   * Steam: the whole sale, with a reminder when it starts (or on its last day, when it is already on).
+   * Humble: the moment the next bundle comes out.
+   */
+  function calendarEvent(id, now = Date.now()) {
+    if (id === "steam") {
+      const pick = steamSales && pickSteamSale(now);
+      if (!pick) return null;
+      return {
+        key: `steam-${pick.sale.start}`,
+        title: pick.sale.name,
+        start: Date.parse(pick.sale.start),
+        end: Date.parse(pick.sale.end),
+        details: "Steam's big sale. Deals on dealium: https://sylentxd.github.io/dealium/",
+        url: "https://store.steampowered.com/",
+        reminder: pick.isLive ? "last day" : "start",
+      };
+    }
+    const drop = nextHumbleDrop(now);
+    if (!drop) return null;
+    return {
+      key: `humble-${drop}`,
+      title: "New Humble Choice bundle",
+      start: drop,
+      end: drop + 3600000,
+      details: "This month's Humble Choice games are out.",
+      url: "https://www.humblebundle.com/membership",
+      reminder: "start",
+    };
+  }
+
   window.dealium.countdowns = {
+    calendarEvent,
     /** Called once data.json has loaded. */
     setSteamSales(sales) {
       steamSales = sales ?? [];

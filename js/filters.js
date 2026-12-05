@@ -2,7 +2,9 @@
    The "Filter" menu next to the currency switch. It applies to every Steam section (not Humble or Epic):
    Steam Deck Verified, new since the last visit, ending soon, rating, number of reviews, achievements,
    price and genre, plus the order, and a title search. The choices are remembered in the browser;
-   the search is not (it starts empty on every visit). */
+   the search is not (it starts empty on every visit).
+   The address bar always holds the current choices (#genre=rpg&maxPrice=5&q=cats), so the page can be
+   shared as it is: opening such a link applies them. "Copy link" in the menu copies it. */
 
 (() => {
   "use strict";
@@ -70,6 +72,45 @@
   };
   let state = readStored();
   let search = "";        // the title search, as typed
+
+  // --- Shareable links: the choices in the address bar --------------------------------------
+  // "New since your last visit" is left out: it depends on the visitor's own last visit.
+  const LINK_FLAGS = ["deck", "endingSoon"];
+  const LINK_NUMBERS = ["rating", "reviews", "achievements", "maxPrice"];
+  const LINK_TEXTS = ["genre", "sort"];
+
+  /** The choices in a link, or null when the link has none. Unknown values are dropped by the menu. */
+  function readLink() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const known = [...LINK_FLAGS, ...LINK_NUMBERS, ...LINK_TEXTS, "q"];
+    if (!known.some((key) => params.has(key))) return null;
+    const choices = { ...DEFAULTS, fresh: state.fresh };
+    for (const key of LINK_FLAGS) choices[key] = params.get(key) === "1";
+    for (const key of LINK_NUMBERS) choices[key] = Number(params.get(key)) || 0;
+    for (const key of LINK_TEXTS) if (params.get(key)) choices[key] = params.get(key);
+    return { choices, search: (params.get("q") ?? "").slice(0, 100) };
+  }
+
+  /** Put the current choices in the address bar (nothing after the # when everything is default). */
+  function writeLink() {
+    const params = new URLSearchParams();
+    for (const key of LINK_FLAGS) if (state[key]) params.set(key, "1");
+    for (const key of LINK_NUMBERS) if (state[key]) params.set(key, String(state[key]));
+    for (const key of LINK_TEXTS) if (state[key] && state[key] !== DEFAULTS[key]) params.set(key, state[key]);
+    if (search.trim()) params.set("q", search.trim());
+    const hash = params.toString().replace(/\+/g, "%20");
+    const url = location.pathname + location.search + (hash ? `#${hash}` : "");
+    if (url !== location.pathname + location.search + location.hash) {
+      try { history.replaceState(null, "", url); } catch { /* some file:// pages refuse: fine */ }
+    }
+  }
+
+  const fromLink = readLink();
+  if (fromLink) {
+    state = fromLink.choices;
+    search = fromLink.search;
+    memory.set(STORED, JSON.stringify(state));
+  }
   let listener = () => {};
   let allGames = [];
 
@@ -95,7 +136,7 @@
   }
 
   /** Lower case, no accents, punctuation as spaces: "Pokémon: Let's Go" -> "pokemon let s go". */
-  const normalize = (text) => (text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "")
+  const normalize = (text) => (text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
   /** The search words. A title matches when it contains every one of them ("witcher 3" finds "The Witcher 3: Wild Hunt"). */
@@ -235,7 +276,7 @@
       search = input.value;
       siteSearch.refresh();
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { showCount(); listener(); }, 150);
+      searchTimer = setTimeout(() => { showCount(); writeLink(); listener(); }, 150);
     });
     // Enter closes the menu so the results are in view (useful on phones, where the panel covers them).
     input.addEventListener("keydown", (event) => {
@@ -265,6 +306,20 @@
       listener();
     });
 
+    const copy = make("button", "filters-reset", "Copy link");
+    copy.type = "button";
+    copy.title = "Copy a link to the deals with these filters";
+    copy.addEventListener("click", async () => {
+      writeLink();
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(location.href);
+        copied = true;
+      } catch { /* no clipboard access (old browser, or the page opened from a file) */ }
+      copy.textContent = copied ? "Copied!" : "Copy the address bar";
+      setTimeout(() => { copy.textContent = "Copy link"; }, 2000);
+    });
+
     const checks = make("div", "filters-checks");
     checks.append(
       makeCheckbox("deck", "Steam Deck Verified"),
@@ -283,11 +338,14 @@
     );
 
     const head = make("div", "filters-head");
-    head.append(make("p", "filters-heading", "Steam deals"), reset);
+    const actions = make("span", "filters-actions");
+    actions.append(copy, reset);
+    head.append(make("p", "filters-heading", "Steam deals"), actions);
 
     const siteSearch = makeSiteSearch();
     menu.querySelector(".filters-panel").replaceChildren(head, makeSearch(siteSearch), siteSearch, checks, selects);
     showCount();
+    writeLink();
   }
 
   function showCount() {
@@ -306,8 +364,20 @@
     state = { ...state, ...change };
     save();
     showCount();
+    writeLink();
     listener();
   }
+
+  // A filter link pasted into the address bar of an open page: apply it.
+  window.addEventListener("hashchange", () => {
+    const link = readLink();
+    if (!link) return;
+    state = link.choices;
+    search = link.search;
+    save();
+    build();
+    listener();
+  });
 
   // Opening the menu with a mouse puts the cursor in the search (not on touch screens: no surprise keyboard).
   menu?.addEventListener("toggle", () => {

@@ -8,6 +8,7 @@
 //   node scripts/update-data.mjs --humble-value  only refresh the Humble Choice games' full Steam prices
 //   node scripts/update-data.mjs --extras   only refresh achievement counts and Steam Deck Verified
 //   node scripts/update-data.mjs --epic     only refresh the free games on the Epic Games Store
+//   node scripts/update-data.mjs --lows     only refresh the lowest price on record (needs ITAD_API_KEY)
 //   node scripts/update-data.mjs --version  only refresh the version shown in the footer (from GitHub)
 //   (the flags above can be combined)
 //
@@ -15,6 +16,7 @@
 //   - Steam deals in three percent sections and two price sections (under €5, under €10),
 //     with Steam's own USD and EUR prices (never converted)
 //   - "Biggest discount ever" and "First discounts" (needs ITAD_API_KEY, see README)
+//   - each Steam game's lowest price on record, for "lowest ever" on the tiles (needs ITAD_API_KEY)
 //   - this month's Humble Choice games
 //   - the free games on the Epic Games Store (free now, and the next ones)
 //   - the site's latest version on GitHub (footer)
@@ -30,7 +32,7 @@ import {
   scanBestReviewed, scanRecentReleases, buildTiers, buildPriceGroups,
   addReviews, addDiscountEnds, addHumbleValue, addSteamExtras,
 } from "./lib/steam.mjs";
-import { findBiggestDiscountsEver, findFirstDiscounts } from "./lib/itad.mjs";
+import { findBiggestDiscountsEver, findFirstDiscounts, addLowestPrices } from "./lib/itad.mjs";
 import { refreshHumble } from "./lib/humble.mjs";
 import { refreshEpic } from "./lib/epic.mjs";
 import { latestVersion } from "./lib/version.mjs";
@@ -80,6 +82,21 @@ async function refreshVersion() {
   }
 }
 
+/** Lowest price on record. Without a key, every game keeps the value it had before. */
+async function refreshLowestPrices() {
+  if (!config.itadApiKey) {
+    warn("ITAD_API_KEY not set: the lowest prices on the tiles are not refreshed");
+    for (const group of steamDealGroups(data)) {
+      for (const game of group.games ?? []) {
+        const known = knownGames.get(game.appid)?.low;
+        if (!game.low && known) game.low = known;
+      }
+    }
+    return;
+  }
+  await addLowestPrices(data, knownGames);
+}
+
 /** Rebuild "Under €5" and "Under €10", skipping games already in a percent section. */
 async function refreshPriceGroups(scannedGames) {
   const inTiers = (data.dealTiers ?? []).flatMap((tier) => tier.games.map((game) => game.appid));
@@ -96,6 +113,7 @@ const partialSteps = {
   "--humble-value": () => addHumbleValue(data),
   "--extras": () => addSteamExtras(data),
   "--epic": () => refreshEpicGames(),
+  "--lows": () => refreshLowestPrices(),
   "--version": () => refreshVersion(),
 };
 const requested = Object.keys(partialSteps).filter((flag) => process.argv.includes(flag));
@@ -210,6 +228,13 @@ try {
   await addSteamExtras(data);
 } catch (error) {
   warn(`Achievement / Steam Deck update failed: ${error.message}`);
+}
+
+// 7b. Lowest Steam price on record ("lowest ever" on the tiles) ----------------------
+try {
+  await refreshLowestPrices();
+} catch (error) {
+  warn(`Lowest price lookup failed: ${error.message}`);
 }
 
 // 8. Save only if something changed ---------------------------------------------
