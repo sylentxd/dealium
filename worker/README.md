@@ -52,7 +52,7 @@ Then, in a terminal, in this `worker` folder:
 
 ### Which sites may use it
 
-`ALLOWED_ORIGINS` in `wrangler.toml` lists them. It already has `https://sylentxd.github.io`
+`ALLOWED_ORIGINS` in `wrangler.toml` lists them. It already has `https://sylentxd.github.io`, `https://dealium.sylent.eu`
 and `https://sylent.eu`. If dealium moves to another address, add it there and run
 `npx wrangler deploy` again.
 

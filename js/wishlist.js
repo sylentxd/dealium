@@ -13,7 +13,7 @@
   const { memory } = window.dealium;
 
   // The wishlist helper's address, e.g. "https://dealium-wishlist.<you>.workers.dev". Empty: feature off.
-  const WISHLIST_API = "";
+  const WISHLIST_API = "https://dealium-wishlist.marttinjx.workers.dev";
 
   const STORED = "steamWishlist";            // localStorage: { profile, steamid, appids, fetchedAt }
   const REFRESH_AFTER_MS = 6 * 3600000;
