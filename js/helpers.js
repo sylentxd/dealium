@@ -100,15 +100,39 @@ window.dealium = {};
 
   const isData = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
-  /** Fresh data.json if it loads; otherwise the copy in data.js (e.g. the page opened by double-click). */
+  /** Load a script file now; resolves when it has run (or failed to load). */
+  const loadScript = (src) => new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = script.onerror = () => resolve();
+    document.head.appendChild(script);
+  });
+
+  /**
+   * Fresh data.json if it loads; otherwise the copy in data.js, fetched only then (e.g. the page
+   * opened by double-click), so a normal visit downloads the deals once.
+   * Sets window.dealium.dataSource: "network", "offline" (the copy sw.js kept from an earlier visit)
+   * or "bundled" (data.js).
+   */
   async function loadData() {
     try {
       const response = await fetch("data.json", { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
-      if (isData(data)) return data;
+      if (isData(data)) {
+        window.dealium.dataSource = response.headers.get("X-Dealium-Offline") ? "offline" : "network";
+        return data;
+      }
     } catch { /* fall back to data.js */ }
+    if (!isData(window.DEALIUM_DATA)) await loadScript("data.js");
+    window.dealium.dataSource = "bundled";
     return isData(window.DEALIUM_DATA) ? window.DEALIUM_DATA : null;
+  }
+
+  // Offline copy: sw.js keeps the last pages and deals, so Dealium opens without a connection.
+  // Only on the real site (and a local test server); a page opened from disk can't use it.
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { /* fine without */ }));
   }
 
   /** The items of a list in the data that are objects; [] when it is missing or not a list. */

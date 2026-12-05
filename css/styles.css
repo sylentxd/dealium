@@ -117,14 +117,21 @@ main {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 3.5rem var(--column-split);
+  gap: 0 var(--column-split);
 }
 
-.column { min-width: 0; }
+/* Each column's head (countdown, time) and body (title, games) sit on the section's grid, so the
+   jump links can run across both columns between them: heads in row 1, links in row 2, bodies in row 3. */
+.column { display: contents; }
+.column-head, .column-body { min-width: 0; }
+.column-head { grid-row: 1; }
+.column-body { grid-row: 3; }
+.column:first-child > * { grid-column: 1; }
+.column:nth-child(2) > * { grid-column: 2; }
 
 /* The countdowns themselves keep the wider space between them. */
-.column:first-child > .countdown,
-.column:first-child > .timezone-row {
+.column:first-child .countdown,
+.column:first-child .timezone-row {
   margin-right: max(0px, calc(clamp(2.5rem, 7vw, 6rem) - var(--column-split)));
 }
 
@@ -906,7 +913,12 @@ main {
   padding-bottom: 0.35rem;
   color: var(--footer-credit);
   font-size: 0.8125rem;
+  text-decoration: none;
+  transition: color 0.3s;
 }
+/* A link to sylent.eu. */
+.footer-credit:hover,
+.footer-credit:focus-visible { color: var(--text); outline: none; text-decoration: underline; text-underline-offset: 0.2em; }
 
 
 /* 8. Currency switch (top right) --------------------------------------- */
@@ -1132,9 +1144,13 @@ main {
 }
 
 @media (max-width: 760px) {
-  .countdowns { grid-template-columns: 1fr; gap: 3rem; }
-  .column:first-child > .countdown,
-  .column:first-child > .timezone-row { margin-right: 0; }
+  /* One column: Steam's countdown, the jump links, Steam's games, then Humble's countdown and games. */
+  .countdowns { grid-template-columns: minmax(0, 1fr); }
+  .column:first-child > *, .column:nth-child(2) > * { grid-column: 1; }
+  .column:nth-child(2) > .column-head { grid-row: 4; margin-top: 3rem; }
+  .column:nth-child(2) > .column-body { grid-row: 5; }
+  .column:first-child .countdown,
+  .column:first-child .timezone-row { margin-right: 0; }
   .countdown-units { font-size: clamp(2.25rem, 12vw, 4.25rem); }
 
   .site-footer { column-gap: 0.9rem; }
@@ -1607,3 +1623,391 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .sale-banner-dot { animation: none; }
 }
+
+/* 15. Loading placeholders, "Copy deal", offline notice ------------------------------ */
+
+/* Grey tiles with a slow shimmer while the deals load (index.html, replaced by js/tiles.js). */
+.game--skeleton {
+  background: linear-gradient(100deg, #060606 30%, #101010 50%, #060606 70%) 0 0 / 300% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.game--skeleton::before,
+.game--skeleton::after { content: none; }
+@keyframes skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to   { background-position: 0 0; }
+}
+
+/* "Copy deal": a button dressed like the links in the ⋯ menu. */
+.game-more-action {
+  box-sizing: border-box;        /* the padding stays inside the menu's width */
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* "You're offline · deals as of …" (js/main.js): the bottom notice, with a grey dot. */
+.site-updating--offline .site-updating-dot { background: var(--text-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .game--skeleton { animation: none; }
+}
+
+/* 16. Jump links, section counts, back to top, hidden games, wishlist sort ---------------- */
+
+/* A slim row of section names at the top of the main page (js/main.js). */
+.jump-links {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1.75rem;
+}
+.jump-links[hidden] { display: none; }
+.jump-link {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--section-color, var(--line-hover)) 45%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: color 0.3s, border-color 0.3s;
+}
+.jump-link:hover,
+.jump-link:focus-visible { border-color: var(--section-color, var(--line-hover)); color: var(--text); outline: none; }
+
+/* Each section's colour (main.js, SECTION_COLORS): a small glowing dot before its title. */
+.section-title--dot::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.6rem 0.12em 0;
+  border-radius: 50%;
+  background: var(--section-color);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--section-color) 60%, transparent);
+  vertical-align: middle;
+}
+
+
+/* The number of games after a section title. */
+.section-count { margin-left: 0.5rem; color: var(--text-muted); font-size: 0.85em; font-variant-numeric: tabular-nums; }
+
+/* Back to top (js/to-top.js). A big, easy target (56px; 48px on phones), bright arrow, clear focus ring. */
+.to-top {
+  position: fixed;
+  right: calc(1.25rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  z-index: 19;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border: 1px solid var(--text-muted);
+  border-radius: 50%;
+  background: #141414;
+  box-shadow: 0 10px 30px -8px #000, 0 0 0 1px #000;
+  color: var(--text);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+.to-top svg { width: 1.5rem; height: 1.5rem; }
+.to-top[hidden] { display: none; }
+.to-top:hover { border-color: var(--text); background: #1f1f1f; transform: translateY(-2px); }
+.to-top:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-color: var(--text); }
+@media (max-width: 600px) { .to-top { width: 3rem; height: 3rem; } }
+@media (prefers-reduced-motion: reduce) { .to-top, .to-top:hover { transition: none; transform: none; } }
+
+/* "Not interested" sits apart at the bottom of the ⋯ menu; "3 hidden games · Show again" in the Filter menu. */
+.game-more-hide { margin-top: 0.2rem; border-top: 1px solid var(--line); border-radius: 0 0 0.35rem 0.35rem; }
+.filters-hidden { display: flex; align-items: center; gap: 0.4rem; margin: 0.8rem 0 0; color: var(--text-muted); font-size: 0.75rem; }
+.site-updating--note .site-updating-dot { background: var(--text-muted); }
+
+/* Wishlist page: Sort and "Hide unreleased and unavailable". */
+.wishlist-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem; margin: 1.1rem 0 0; }
+.wishlist-control { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-soft); font-size: 0.8125rem; }
+.wishlist-select {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line-hover);
+  border-radius: 0.4rem;
+  background: #000;
+  color: var(--text);
+  font: inherit;
+}
+.wishlist-check input { accent-color: var(--lowest-ever); }
+
+
+/* 17. Jump bar, lit jump link, folding sections, game preview ------------- */
+
+/* The jump link of the section on screen: lit in its colour. */
+.jump-link--active {
+  border-color: var(--section-color, var(--line-hover));
+  background: color-mix(in srgb, var(--section-color, #fff) 14%, transparent);
+  color: var(--text);
+}
+
+/* The same links as a slim bar at the top, once the row has scrolled away (main.js). It sits
+   between "♥ Wishlist" on the left and Filter / € $ on the right, and scrolls sideways if needed. */
+.jump-bar {
+  position: fixed;
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  gap: 0.35rem;
+  max-width: calc(100% - 23rem);
+  padding: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, #000 82%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px -12px #000;
+  transform: translateX(-50%);
+  animation: jump-bar-in 0.25s ease-out;
+}
+.jump-bar::-webkit-scrollbar { display: none; }
+.jump-bar[hidden] { display: none; }
+.jump-bar .jump-link { flex: none; white-space: nowrap; }
+@keyframes jump-bar-in { from { opacity: 0; transform: translate(-50%, -0.5rem); } }
+@media (max-width: 760px) {
+  .jump-bar {
+    top: calc(3.6rem + env(safe-area-inset-top, 0px));
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: none;
+    transform: none;
+    animation-name: jump-bar-in-narrow;
+  }
+  @keyframes jump-bar-in-narrow { from { opacity: 0; transform: translateY(-0.5rem); } }
+}
+@media (prefers-reduced-motion: reduce) { .jump-bar { animation: none; } }
+
+/* Where a jump lands: below the bar. */
+#steam-title, #humble-title, .deal-group, #epic-free, #stores { scroll-margin-top: 4.5rem; }
+@media (max-width: 760px) {
+  #steam-title, #humble-title, .deal-group, #epic-free, #stores { scroll-margin-top: 7rem; }
+}
+
+/* Folding: the title is a button with a small chevron; a folded section shows only its title. */
+.section-title--toggle { cursor: pointer; user-select: none; border-radius: 0.3rem; }
+.section-title--toggle::after {
+  content: "";
+  display: inline-block;
+  width: 0.38rem;
+  height: 0.38rem;
+  margin: 0 0 0.18em 0.7rem;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: rotate(45deg);
+  vertical-align: middle;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.section-title--toggle:hover::after,
+.section-title--toggle:focus-visible::after { border-color: var(--text); }
+.section-title--toggle:focus-visible { outline: 1px solid var(--text-soft); outline-offset: 4px; }
+.section-folded > .section-title--toggle::after { transform: rotate(-45deg); }
+.section-folded > .section-title--toggle { color: var(--text-muted); }
+.section-folded > .section-title ~ * { display: none !important; }
+
+/* The card beside a hovered tile (js/preview.js). */
+.game-preview {
+  position: absolute;
+  z-index: 7;
+  width: 20rem;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--line-hover);
+  border-radius: 0.6rem;
+  background: #0b0b0b;
+  box-shadow: 0 18px 40px -12px #000;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s, transform 0.18s;
+}
+.game-preview[hidden] { display: none; }
+.game-preview--open { opacity: 1; transform: none; }
+.game-preview-title { margin: 0; color: var(--text); font-size: 0.95rem; }
+.game-preview-meta { margin: 0.15rem 0 0; color: var(--text-muted); font-size: 0.75rem; }
+.game-preview-text {
+  margin: 0.6rem 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.game-preview-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.65rem 0 0; }
+.game-preview-tag {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+}
+.game-preview-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 0.75rem; }
+.game-preview-shot { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.3rem; background: #161616; }
+@media (prefers-reduced-motion: reduce) { .game-preview { transition: none; transform: none; } }
+/* Folded sections in a row sit closer together. */
+.deal-group.section-folded + .deal-group { margin-top: -1.5rem; }
+
+
+/* 18. Tiles pop on hover: lift, and a glow in their section's colour ---------- */
+/* --section-color comes from the section (main.js, SECTION_COLORS); elsewhere (wishlist page) a soft white. */
+.game-grid > .game:not(.game--skeleton),
+.game-grid > .game-wrap {
+  --tile-glow: var(--section-color, #d9d9d9);
+  position: relative;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.game-grid .game:not(.game--skeleton) {
+  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+.game-grid .game:not(.game--skeleton):hover,
+.game-grid .game:not(.game--skeleton):focus-visible,
+.game-grid > .game-wrap:hover > .game {
+  border-color: color-mix(in srgb, var(--tile-glow) 75%, transparent);
+  box-shadow:
+    0 18px 34px -16px #000,
+    0 0 22px -6px color-mix(in srgb, var(--tile-glow) 55%, transparent);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .game-grid > .game:not(.game--skeleton):hover,
+  .game-grid > .game:not(.game--skeleton):focus-visible,
+  .game-grid > .game-wrap:hover,
+  .game-grid > .game-wrap:focus-within {
+    z-index: 3;
+    transform: translateY(-4px) scale(1.03);
+  }
+}
+/* An open ⋯ menu stays above the tiles around it. */
+.game-grid > .game-wrap:has(.game-more[open]) { z-index: 6; }
+
+
+/* 19. "▶" gameplay on YouTube (js/tiles.js): above "ⓘ" on Steam tiles, bottom right on Humble tiles. */
+.game-play-button {
+  position: absolute;
+  right: calc(0.6rem + 2px);
+  bottom: calc(0.6rem + 2px + 3.4rem);   /* above "ⓘ", which is above "⋯" */
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  color: var(--text-soft);
+  filter: drop-shadow(0 0 3px #000);
+  transition: background 0.3s, color 0.3s;
+}
+.game-play-button:hover,
+.game-play-button:focus-visible {
+  background: rgba(0, 0, 0, 0.75);
+  color: #ff5a52;
+  outline: none;
+}
+.game-wrap--humble > .game-play-button { right: calc(0.6rem + 2px); bottom: calc(0.6rem + 2px); }
+/* "▶ ⓘ ⋯" stand in a column on the right: the title, genre and review lines stop short of it, and a
+   long title wraps onto a second line instead of running under the buttons. */
+.game-wrap:not(.game-wrap--humble) > .game .game-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  padding-right: 1.6rem;
+  white-space: normal;
+}
+
+
+/* 20. Game page: "Gameplay" (js/game.js): up to 3 YouTube videos, then a YouTube search. */
+.game-page-gameplay { width: 100%; }
+.game-page-videos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+@media (max-width: 760px) { .game-page-videos { grid-template-columns: minmax(0, 1fr); } }
+.game-page-videos:empty { display: none; }
+.game-page-video { margin: 0; min-width: 0; }
+.game-page-video-start,
+.game-page-video-player {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #111;
+}
+.game-page-video-start { cursor: pointer; transition: border-color 0.3s; }
+.game-page-video-start img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s, filter 0.3s; filter: brightness(0.8); }
+.game-page-video-start:hover,
+.game-page-video-start:focus-visible { border-color: var(--line-hover); outline: none; }
+.game-page-video-start:hover img,
+.game-page-video-start:focus-visible img { transform: scale(1.04); filter: none; }
+/* A round play mark in the middle; red on hover. */
+.game-page-video-play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  transform: translate(-50%, -50%);
+  transition: background 0.3s;
+}
+.game-page-video-play::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 54%;
+  border-style: solid;
+  border-width: 0.6rem 0 0.6rem 1rem;
+  border-color: transparent transparent transparent #fff;
+  transform: translate(-50%, -50%);
+}
+.game-page-video-start:hover .game-page-video-play,
+.game-page-video-start:focus-visible .game-page-video-play { background: #e8322b; }
+.game-page-video-length {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.45rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.25rem;
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.game-page-video-caption { display: grid; gap: 0.1rem; margin-top: 0.5rem; }
+.game-page-video-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.game-page-video-channel { color: var(--text-muted); font-size: 0.75rem; }
+.game-page-video-more { margin: 0.9rem 0 0; }
+.game-page-videos:empty + .game-page-video-more { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .game-page-video-start img { transition: none; } }
+
+/* Screenshots right above the videos (js/game.js, groupMedia): same width, closer together. */
+.game-page-screenshots { width: 100%; }
+.game-page-screenshots + .game-page-gameplay .section-title { margin-top: 1.25rem; }
+.game-page-screenshots .game-page-shots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .game-page-screenshots .game-page-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

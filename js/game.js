@@ -3,7 +3,8 @@
    (price, lowest price ever, when the discount ends, reviews, achievements, Steam Deck), with links
    to Steam, its price history, and a search for it on the other stores. Under that, more from Steam
    itself through the wishlist helper (worker/wishlist.js): all its tags, the description, developer
-   and publisher, release date, platforms, age rating, features, languages and screenshots.
+   and publisher, release date, platforms, age rating, features, languages and screenshots. And a
+   "Gameplay" section: up to 3 YouTube videos (played right on the page), and a YouTube search.
    Opened from the "Details" button (and "All details" in the "⋯" menu) on every Steam tile. */
 
 (() => {
@@ -115,6 +116,55 @@
     return part;
   }
 
+  // --- Gameplay: YouTube videos ------------------------------------------------------------------
+  // The helper finds up to 3 videos (worker/wishlist.js, /videos). Each shows as its thumbnail
+  // first; YouTube's player (youtube-nocookie.com) loads only when it is clicked. Without the
+  // helper, or when it finds nothing, only the "More gameplay on YouTube" link is there.
+
+  const youtubeSearchUrl = (title) =>
+    `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} gameplay`)}`;
+
+  /** A video as a thumbnail with a play mark; clicking it swaps in YouTube's player, playing. */
+  function makeVideo(video) {
+    const box = make("figure", "game-page-video");
+    const start = make("button", "game-page-video-start");
+    start.type = "button";
+    start.title = `Play: ${video.title}`;
+    const thumb = make("img");
+    thumb.src = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+    thumb.alt = "";
+    thumb.loading = "lazy";
+    start.append(thumb, make("span", "game-page-video-play"));
+    if (video.length) start.appendChild(make("span", "game-page-video-length", video.length));
+    start.appendChild(make("span", "sr-only", `Play ${video.title}`));
+    start.addEventListener("click", () => {
+      const player = make("iframe", "game-page-video-player");
+      player.src = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`;
+      player.title = video.title;
+      player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      player.allowFullscreen = true;
+      start.replaceWith(player);
+    });
+
+    const caption = make("figcaption", "game-page-video-caption");
+    caption.append(make("span", "game-page-video-title", video.title));
+    if (video.channel) caption.appendChild(make("span", "game-page-video-channel", video.channel));
+    box.append(start, caption);
+    return box;
+  }
+
+  /** The "Gameplay" section; the videos arrive a moment later. */
+  function makeGameplay(appid, title) {
+    const more = makeLink("game-page-button", youtubeSearchUrl(title));
+    more.textContent = "More gameplay on YouTube ↗";
+    const list = make("div", "game-page-videos");
+    const part = block("Gameplay", list, make("p", "game-page-video-more", ""));
+    part.lastChild.appendChild(more);
+    part.classList.add("game-page-gameplay");
+    wishlist?.videos?.(appid, title).then((videos) => list.replaceChildren(...videos.map(makeVideo)));
+    return part;
+  }
+
   /** The sections built from Steam's answer. */
   function makeSteamDetails(info) {
     const parts = [];
@@ -160,17 +210,28 @@
         link.appendChild(image);
         shots.appendChild(link);
       }
-      parts.push(block("Screenshots", shots));
+      const screenshots = block("Screenshots", shots);
+      screenshots.classList.add("game-page-screenshots");
+      parts.push(screenshots);
     }
     return parts;
   }
 
-  /** Ask Steam (through the helper) and fill `container`; it stays empty when that fails. */
+  /** Ask Steam (through the helper) and fill `container`; it stays empty when that fails. Resolves to Steam's answer. */
   async function fillSteamDetails(container, appid) {
-    if (!wishlist?.enabled) return;
+    if (!wishlist?.enabled) return null;
     container.appendChild(make("p", "game-page-loading", "Loading more from Steam…"));
     const info = await wishlist.game(appid, currency.current());
     container.replaceChildren(...(info ? makeSteamDetails(info) : []));
+    groupMedia();
+    return info;
+  }
+
+  /** The screenshots go right above the gameplay videos: pictures and videos together. */
+  function groupMedia() {
+    const gameplay = page.querySelector(".game-page-gameplay");
+    const screenshots = page.querySelector(".game-page-screenshots");
+    if (gameplay && screenshots && screenshots.nextElementSibling !== gameplay) gameplay.before(screenshots);
   }
 
   /** "Search other stores": the title on each store's own search page. */
@@ -252,7 +313,7 @@
     const hero = make("article", "game-page-hero");
     hero.append(makeCover(game), info);
     const steam = make("div", "game-page-steam");
-    page.replaceChildren(hero, steam, makeStoreSearch(title));
+    page.replaceChildren(hero, makeGameplay(appid, title), steam, makeStoreSearch(title));
     fillSteamDetails(steam, appid);
     currency.apply();
   }
@@ -270,7 +331,11 @@
     hero.append(makeCover({ appid }), info);
     const steam = make("div", "game-page-steam");
     page.replaceChildren(hero, steam);
-    fillSteamDetails(steam, appid);
+    // Its name comes from Steam: the gameplay videos follow once it is known.
+    fillSteamDetails(steam, appid).then((details) => {
+      if (details?.name) hero.after(makeGameplay(appid, details.name));
+      groupMedia();
+    });
   }
 
   /** A broken link, or no data at all. */

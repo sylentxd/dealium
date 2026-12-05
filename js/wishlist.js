@@ -89,6 +89,22 @@
     }
   }
 
+  /**
+   * Up to 3 YouTube gameplay videos for a game ([{ id, title, channel, length }]), through the same
+   * helper, for the game page. Resolves to [] when there are none or the helper can't be reached.
+   */
+  async function videos(appid, title) {
+    if (!WISHLIST_API || !title) return [];
+    try {
+      const params = new URLSearchParams({ appid: String(appid), title: String(title).slice(0, 120) });
+      const response = await fetch(`${WISHLIST_API}/videos?${params}`);
+      const data = response.ok ? await response.json() : null;
+      return Array.isArray(data?.videos) ? data.videos.filter((video) => /^[\w-]{11}$/.test(video?.id ?? "")) : [];
+    } catch {
+      return [];
+    }
+  }
+
   /** Remove the profile and the list from this browser. */
   function forget() {
     saved = null;
@@ -117,5 +133,6 @@
     details,
     forget,
     game,
+    videos,
   };
 })();

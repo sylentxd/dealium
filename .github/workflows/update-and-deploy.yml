@@ -55,7 +55,7 @@ jobs:
       - name: Collect the website files
         run: |
           mkdir _site
-          cp -r index.html game.html wishlist.html data.json data.js css js assets _site/
+          cp -r index.html game.html wishlist.html sw.js data.json data.js css js assets _site/
 
       # GitHub Pages lets browsers keep every file for 10 minutes. Stamping the pages with this run's
       # id, and their CSS and JS links with ?v=<id>, means a new page never runs old CSS or JS, and

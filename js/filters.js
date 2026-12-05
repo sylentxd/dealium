@@ -4,7 +4,10 @@
    price and genre, plus the order, and a title search. The choices are remembered in the browser;
    the search is not (it starts empty on every visit).
    The address bar always holds the current choices (#genre=rpg&maxPrice=5&q=cats), so the page can be
-   shared as it is: opening such a link applies them. "Copy link" in the menu copies it. */
+   shared as it is: opening such a link applies them. "Copy link" in the menu copies it.
+
+   Hidden games: "Not interested" in a tile's ⋯ menu hides that game from every Steam section, in this
+   browser, until "Show again" in this menu. */
 
 (() => {
   "use strict";
@@ -12,6 +15,7 @@
 
   const STORED = "steamFilters";
   const STORED_SITE = "searchSite";
+  const STORED_HIDDEN = "hiddenGames";   // Steam app ids the visitor marked "Not interested"
 
   // Broad genres for the menu. A game's genre text ("action RPG", "adventure, casual") matches every
   // genre whose words it contains. Only genres that at least one game on the page matches are offered.
@@ -95,6 +99,17 @@
   }
   let listener = () => {};
   let allGames = [];
+  let hidden = readHidden();
+
+  function readHidden() {
+    try {
+      const ids = JSON.parse(memory.get(STORED_HIDDEN) ?? "[]");
+      return new Set(Array.isArray(ids) ? ids.map(Number).filter(Number.isInteger) : []);
+    } catch {
+      return new Set();
+    }
+  }
+  const saveHidden = () => memory.set(STORED_HIDDEN, JSON.stringify([...hidden]));
 
   function readStored() {
     let stored = {};
@@ -145,6 +160,7 @@
     const genre = GENRES.find((item) => item.id === state.genre);
     const words = searchWords();
     const shown = (games ?? []).filter((game) =>
+      !hidden.has(Number(game.appid)) &&
       (!words.length || matchesSearch(game, words)) &&
       (!state.deck || game.deckVerified) &&
       (!state.fresh || seen.isNew(game.appid)) &&
@@ -334,10 +350,59 @@
     head.append(make("p", "filters-heading", "Steam deals"), actions);
 
     const siteSearch = makeSiteSearch();
-    menu.querySelector(".filters-panel").replaceChildren(head, makeSearch(siteSearch), siteSearch, checks, selects);
+    const parts = [head, makeSearch(siteSearch), siteSearch, checks, selects];
+    if (hidden.size) parts.push(makeHiddenLine());
+    menu.querySelector(".filters-panel").replaceChildren(...parts);
     save();
     showCount();
     writeLink();
+  }
+
+  /** "3 hidden games · Show again", at the bottom of the menu while some games are hidden. */
+  function makeHiddenLine() {
+    const line = make("p", "filters-hidden");
+    const again = make("button", "filters-link", "Show again");
+    again.type = "button";
+    again.addEventListener("click", () => {
+      hidden = new Set();
+      saveHidden();
+      build();
+      listener();
+    });
+    line.append(make("span", "", `${hidden.size} hidden ${hidden.size === 1 ? "game" : "games"}`),
+      make("span", "wishlist-dot", "·"), again);
+    return line;
+  }
+
+  // --- "Not interested": hide a game, with a few seconds to undo ----------------------------
+  let undoNote = null;
+  let undoTimer = 0;
+
+  function hide(appid, title = "Game") {
+    const id = Number(appid);
+    if (!Number.isInteger(id)) return;
+    hidden.add(id);
+    saveHidden();
+    build();
+    listener();
+
+    // "Hidden: Game · Undo" at the bottom for 6 seconds.
+    undoNote?.remove();
+    clearTimeout(undoTimer);
+    undoNote = make("div", "site-updating site-updating--note");
+    undoNote.setAttribute("role", "status");
+    const undo = make("button", "site-updating-action", "Undo");
+    undo.type = "button";
+    undo.addEventListener("click", () => {
+      hidden.delete(id);
+      saveHidden();
+      build();
+      listener();
+      undoNote?.remove();
+    });
+    undoNote.append(make("span", "site-updating-dot"), make("span", "site-updating-text", `Hidden: ${title}`), undo);
+    document.body.appendChild(undoNote);
+    undoTimer = setTimeout(() => undoNote?.remove(), 6000);
   }
 
   function showCount() {
@@ -407,5 +472,5 @@
   /** Called whenever the choices change, to redraw the Steam sections. */
   const onChange = (callback) => { listener = callback; };
 
-  window.dealium.filters = { apply, describe, build, onChange };
+  window.dealium.filters = { apply, describe, build, onChange, hide };
 })();

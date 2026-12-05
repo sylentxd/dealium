@@ -26,6 +26,8 @@
   <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Game covers come from Steam: connect early so the first ones appear sooner. -->
+  <link rel="preconnect" href="https://shared.fastly.steamstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Geom:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/christmas.css">
@@ -61,10 +63,12 @@
       <button class="sale-banner-close" id="sale-banner-close" type="button" aria-label="Hide this">&times;</button>
     </aside>
 
-    <!-- Two big countdowns, each with its own game list underneath. -->
+    <!-- Two big countdowns, each with its own game list underneath. Between them, across both:
+         the jump links (each column's head and body are laid out on one grid, css section 3). -->
     <section class="countdowns" aria-label="Countdowns">
 
       <div class="column">
+        <div class="column-head">
         <a class="countdown" id="steam" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
           <span class="countdown-head">
             <span class="countdown-name">
@@ -91,13 +95,23 @@
             <select class="timezone-select" data-timezone-for="steam" aria-label="Time zone for the Steam countdown"></select>
           </span>
         </div>
+        </div>
 
+        <div class="column-body">
         <p class="section-title" id="steam-title">Discounted 90% or more on Steam, best rated first</p>
-        <div class="game-grid" id="steam-games"></div>
+        <!-- Grey placeholder tiles until the deals have loaded (replaced by js/tiles.js). -->
+        <div class="game-grid" id="steam-games">
+          <div class="game game--skeleton" aria-hidden="true"></div>
+          <div class="game game--skeleton" aria-hidden="true"></div>
+          <div class="game game--skeleton" aria-hidden="true"></div>
+          <div class="game game--skeleton" aria-hidden="true"></div>
+        </div>
         <p class="section-note"><span id="steam-updated"></span> Prices change during sales. <span data-currency-note></span></p>
+        </div>
       </div>
 
       <div class="column">
+        <div class="column-head">
         <a class="countdown" id="humble" href="https://www.humblebundle.com/membership" target="_blank" rel="noopener noreferrer">
           <span class="countdown-head">
             <span class="countdown-name">
@@ -124,14 +138,28 @@
             <select class="timezone-select" data-timezone-for="humble" aria-label="Time zone for the Humble Choice countdown"></select>
           </span>
         </div>
+        </div>
 
+        <div class="column-body">
         <p class="section-title" id="humble-title">In this month’s Humble Choice</p>
-        <div class="game-grid" id="humble-games"></div>
+        <div class="game-grid" id="humble-games">
+          <div class="game game--skeleton" aria-hidden="true"></div>
+          <div class="game game--skeleton" aria-hidden="true"></div>
+          <div class="game game--skeleton" aria-hidden="true"></div>
+          <div class="game game--skeleton" aria-hidden="true"></div>
+        </div>
         <!-- "Worth €213.24 on Steam": the games' full Steam prices added up. Text filled by currency.js. -->
         <p class="section-note humble-value" id="humble-value" hidden></p>
+        </div>
       </div>
 
+      <!-- Jump links: the sections' names, each scrolling to its section (filled by js/main.js). -->
+      <nav class="jump-links" id="jump-links" aria-label="Jump to a section" hidden></nav>
+
     </section>
+
+    <!-- Filled by js/tiles.js: 70%, 50%, "biggest discount ever", "first discounts". -->
+    <section class="deal-groups" id="deal-groups" aria-label="More deals"></section>
 
     <!-- Free games on the Epic Games Store, filled by js/tiles.js. Stays hidden while there are none. -->
     <section class="deal-groups epic-free" id="epic-free" aria-label="Free on Epic Games Store" hidden>
@@ -142,11 +170,8 @@
       </div>
     </section>
 
-    <!-- Filled by js/tiles.js: 70%, 50%, "biggest discount ever", "first discounts". -->
-    <section class="deal-groups" id="deal-groups" aria-label="More deals"></section>
-
     <!-- One tile per store, filled by js/tiles.js. -->
-    <section class="stores" aria-label="Stores">
+    <section class="stores" id="stores" aria-label="Stores">
       <p class="section-title">Stores, with deal counts from isthereanydeal.com</p>
       <div class="store-grid" id="store-grid"></div>
       <p class="section-note">
@@ -164,7 +189,7 @@
       <span class="footer-separator" aria-hidden="true">|</span>
       <a href="https://kick.com/sylentxd" target="_blank" rel="noopener noreferrer">Kick</a>
     </span>
-    <span class="footer-credit">Made by Sylent with ♥</span>
+    <a class="footer-credit" href="https://www.sylent.eu/" title="sylent.eu">Made by Sylent with ♥</a>
     <span class="footer-links footer-links--right">
       <a href="https://www.youtube.com/@sylentxd" target="_blank" rel="noopener noreferrer">YouTube</a>
       <span class="footer-separator" aria-hidden="true">|</span>
@@ -174,9 +199,8 @@
     <span class="footer-meta" id="footer-meta"></span>
   </nav>
 
-  <!-- data.js is a generated copy of data.json so the page also works when opened
-       by double-click. The page prefers the fresh data.json whenever it can load it. -->
-  <script src="data.js"></script>
+  <!-- The deals come from data.json. data.js, a generated copy of it, is loaded only when data.json
+       can't be (e.g. the page opened by double-click): see loadData in js/helpers.js. -->
 
   <!-- Page logic, one job per file. The order matters: helpers first, main last. -->
   <script src="js/helpers.js"></script>
@@ -189,6 +213,8 @@
   <script src="js/tiles.js"></script>
   <script src="js/currency.js"></script>
   <script src="js/filters.js"></script>
+  <script src="js/to-top.js"></script>
+  <script src="js/preview.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

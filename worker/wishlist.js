@@ -20,6 +20,11 @@
              "languages": [{ "name", "audio", "subtitles" }], "screenshots": [urls], "reviews" }
            More about one game, for dealium's game page (game.html).
 
+     GET /videos?appid=990080&title=Hogwarts%20Legacy
+       200 { "videos": [{ "id", "title", "channel", "length" }, …] }   up to 3, from a YouTube search
+           for "<title> gameplay" (videos with "gameplay" in their title first). Kept for a day.
+           For the "Gameplay" section of the game page.
+
      400 { "error": "…" }  the profile could not be read
      404 { "error": "…" }  no such profile
      502 { "error": "…" }  Steam did not answer
@@ -43,6 +48,7 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === "/game") return gameDetails(url, ctx, cors);
+    if (url.pathname === "/videos") return gameplayVideos(url, ctx, cors);
     if (url.pathname !== "/wishlist") return reply({ error: "Not found." }, 404, cors);
 
     const profile = (url.searchParams.get("profile") ?? "").trim().slice(0, 200);
@@ -260,6 +266,59 @@ async function fetchGame(appid, cc, ctx) {
       .map((shot) => IMAGE_BASE + String(shot.filename).replace(/\.jpg(\?|$)/, ".600x338.jpg$1")),
     reviews: reviews ? { label: reviews.review_score_label, percent: reviews.percent_positive, count: reviews.review_count } : null,
   };
+}
+
+// --- Gameplay videos (YouTube search) ------------------------------------------------------------
+
+const VIDEOS_SHOWN = 3;
+
+async function gameplayVideos(url, ctx, cors) {
+  const appid = Number(url.searchParams.get("appid"));
+  const title = (url.searchParams.get("title") ?? "").trim().slice(0, 120);
+  if (!Number.isInteger(appid) || appid <= 0 || !title) return reply({ error: "No game in the request." }, 400, cors);
+  try {
+    const videos = await cached(ctx, `videos/${appid}`, () => searchYouTube(`${title} gameplay`), DAY);
+    return reply({ videos }, 200, { ...cors, "Cache-Control": "public, max-age=3600" });
+  } catch (error) {
+    console.error(error);
+    return reply({ error: "YouTube did not answer." }, 502, cors);
+  }
+}
+
+/** The first videos YouTube finds for `query` (videos only), through the API its own search page uses. */
+async function searchYouTube(query) {
+  const response = await fetch("https://www.youtube.com/youtubei/v1/search?prettyPrint=false", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
+    body: JSON.stringify({
+      context: { client: { clientName: "WEB", clientVersion: "2.20250101.00.00", hl: "en", gl: "US" } },
+      query,
+      params: "EgIQAQ==",   // "Type: Video"
+    }),
+  });
+  if (!response.ok) throw new Error(`YouTube answered ${response.status}`);
+
+  const found = [];
+  const walk = (value) => {
+    if (found.length >= 20 || !value || typeof value !== "object") return;
+    if (Array.isArray(value)) { for (const item of value) walk(item); return; }
+    const video = value.videoRenderer;
+    if (video?.videoId && /^[\w-]{11}$/.test(video.videoId)) {
+      found.push({
+        id: video.videoId,
+        title: String(video.title?.runs?.[0]?.text ?? ""),
+        channel: String(video.ownerText?.runs?.[0]?.text ?? ""),
+        length: String(video.lengthText?.simpleText ?? ""),
+      });
+    }
+    for (const item of Object.values(value)) walk(item);
+  };
+  walk(await response.json());
+
+  // Live streams (no length) are skipped; titles that say "gameplay" come first, in YouTube's order.
+  const videos = found.filter((video) => video.length);
+  const gameplay = videos.filter((video) => /gameplay/i.test(video.title));
+  return [...gameplay, ...videos.filter((video) => !gameplay.includes(video))].slice(0, VIDEOS_SHOWN);
 }
 
 /** Only dealium's own pages (ALLOWED_ORIGINS) may read the answers. */

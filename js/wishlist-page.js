@@ -2,15 +2,16 @@
    wishlist.html: the visitor's whole Steam wishlist with today's Steam prices.
 
      - No profile yet: a box for the Steam profile link.
-     - Then: "On sale now" as tiles (biggest discount first), and everything else as a list
-       (in the wishlist's own order), with its price, "free" or "coming soon".
+     - Then: "On sale now" as tiles, and everything else as a list with its price, "free" or
+       "coming soon". A Sort dropdown (your order, biggest discount, lowest price, name) and
+       "Hide unreleased and unavailable" change both; the choices are remembered in this browser.
 
    Games that dealium lists too link to their dealium page; the rest link to Steam.
    The € / $ switch asks for the prices again in the other currency. */
 
 (() => {
   "use strict";
-  const { byId, make, makeLink, loadData, steamGroupsIn, objectsIn, gamePageUrl, steamAppUrl,
+  const { byId, make, makeLink, memory, loadData, steamGroupsIn, objectsIn, gamePageUrl, steamAppUrl,
           wishlist, tiles, currency } = window.dealium;
 
   const page = byId("wishlist-page");
@@ -21,6 +22,80 @@
 
   let onDealium = new Set();   // Steam app ids that are in dealium's own deals
   let requestId = 0;           // only the latest request may draw the page
+  let shown = null;            // the wishlist on the page now: { data, profile }, to redraw without asking again
+
+  // --- Sort and hide: remembered in this browser ------------------------------------------------
+  const STORED_VIEW = "wishlistView";
+  const SORTS = [
+    { id: "discount", label: "Biggest discount", sale: "Biggest discount first", rest: "In your wishlist's order" },
+    { id: "order", label: "Your order", sale: "In your wishlist's order", rest: "In your wishlist's order" },
+    { id: "price", label: "Lowest price", sale: "Cheapest first", rest: "Cheapest first" },
+    { id: "name", label: "Name", sale: "A to Z", rest: "A to Z" },
+  ];
+  let view = readView();
+
+  function readView() {
+    try {
+      const stored = JSON.parse(memory.get(STORED_VIEW) ?? "{}");
+      return {
+        sort: SORTS.some((sort) => sort.id === stored?.sort) ? stored.sort : "discount",
+        hideUnavailable: stored?.hideUnavailable === true,
+      };
+    } catch {
+      return { sort: "discount", hideUnavailable: false };
+    }
+  }
+
+  function setView(change) {
+    view = { ...view, ...change };
+    memory.set(STORED_VIEW, JSON.stringify(view));
+    if (shown) showWishlist(shown.data, shown.profile);
+  }
+
+  /** The items in the chosen order. `sale`: the on-sale tiles (where "biggest discount" applies). */
+  function sorted(items, sale) {
+    const last = (value) => (value == null ? Infinity : value);
+    const key = {
+      discount: sale ? (item) => -item.discount : null,
+      price: (item) => last(item.free ? 0 : item.price),
+      name: null,
+      order: null,
+    }[view.sort];
+    const indexed = items.map((item, index) => ({ item, index }));
+    if (view.sort === "name") {
+      indexed.sort((a, b) => a.item.name.localeCompare(b.item.name, undefined, { sensitivity: "base" }));
+    } else if (key) {
+      indexed.sort((a, b) => key(a.item) - key(b.item) || a.index - b.index);
+    }
+    return indexed.map(({ item }) => item);
+  }
+
+  /** "Sort [Biggest discount ▾]  ☐ Hide unreleased and unavailable". */
+  function makeControls() {
+    const row = make("div", "wishlist-controls");
+
+    const sortLabel = make("label", "wishlist-control");
+    sortLabel.appendChild(make("span", "", "Sort"));
+    const select = make("select", "wishlist-select");
+    for (const sort of SORTS) {
+      const option = make("option", "", sort.label);
+      option.value = sort.id;
+      select.appendChild(option);
+    }
+    select.value = view.sort;
+    select.addEventListener("change", () => setView({ sort: select.value }));
+    sortLabel.appendChild(select);
+
+    const hideLabel = make("label", "wishlist-control wishlist-check");
+    const box = make("input");
+    box.type = "checkbox";
+    box.checked = view.hideUnavailable;
+    box.addEventListener("change", () => setView({ hideUnavailable: box.checked }));
+    hideLabel.append(box, make("span", "", "Hide unreleased and unavailable"));
+
+    row.append(sortLabel, hideLabel);
+    return row;
+  }
 
   // --- The parts of the page ------------------------------------------------------------------
 
@@ -135,15 +210,16 @@
   }
 
   function showWishlist(data, profile) {
+    shown = { data, profile };
     const currencyCode = data.currency === "USD" ? "USD" : "EUR";
     const items = objectsIn(data.items);
-    const onSale = items.filter((item) => item.discount > 0 && item.price != null)
-      .map((item, index) => ({ item, index }))
-      .sort((a, b) => b.item.discount - a.item.discount || a.index - b.index)
-      .map(({ item }) => item);
-    const rest = items.filter((item) => !onSale.includes(item));
+    const onSale = sorted(items.filter((item) => item.discount > 0 && item.price != null), true);
+    const unavailable = (item) => item.comingSoon || (item.price == null && !item.free);
+    const rest = sorted(items.filter((item) => !onSale.includes(item) && !(view.hideUnavailable && unavailable(item))), false);
+    const sort = SORTS.find((item) => item.id === view.sort) ?? SORTS[0];
 
     const parts = [heading("Your Steam wishlist"), makeSummary(items, onSale, profile)];
+    if (items.length) parts.push(makeControls());
     if (!items.length) {
       parts.push(make("p", "wishlist-note",
         "Steam returned an empty wishlist. If yours isn't empty, it's private: on Steam, Edit Profile → " +
@@ -152,12 +228,12 @@
     if (onSale.length) {
       const grid = make("div", "game-grid");
       grid.append(...onSale.map((item) => makeSaleTile(item, currencyCode)));
-      parts.push(section("On sale now", "Biggest discount first. Today's Steam prices.", grid));
+      parts.push(section("On sale now", `${sort.sale}. Today's Steam prices.`, grid));
     }
     if (rest.length) {
       const list = make("div", "wishlist-list");
       list.append(...rest.map((item) => makeRow(item, currencyCode)));
-      parts.push(section("Not on sale", "In your wishlist's order.", list));
+      parts.push(section("Not on sale", `${sort.rest}.`, list));
     }
     page.replaceChildren(...parts);
     currency.apply();

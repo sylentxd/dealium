@@ -210,7 +210,14 @@
     tile.append(top, info);
     addNewDot(tile, game.appid);
     markWishlisted(tile, game);
-    return kind === "steam" && game.appid ? withQuickLinks(tile, game) : tile;
+    if (kind === "steam" && game.appid) return withQuickLinks(tile, game);
+    if (game.title) {
+      // A Humble tile: only the "▶" (gameplay on YouTube), in the bottom right corner.
+      const wrap = make("div", "game-wrap game-wrap--humble");
+      wrap.append(tile, makePlayButton(game));
+      return wrap;
+    }
+    return tile;
   }
 
   // --- Details button and quick links: the "ⓘ" and "⋯" in the corner of a Steam tile ---------
@@ -225,6 +232,21 @@
     '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">' +
     '<circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4" stroke-linecap="round"/>' +
     '<circle cx="8" cy="4.9" r="0.85" fill="currentColor" stroke="none"/></svg>';
+
+  const PLAY_ICON =
+    '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">' +
+    '<rect x="1.6" y="3.2" width="12.8" height="9.6" rx="2.6"/>' +
+    '<path d="M6.6 5.9v4.2l3.6-2.1z" fill="currentColor" stroke="none"/></svg>';
+
+  /** "▶": a YouTube search for the game's gameplay, in a new tab. */
+  function makePlayButton(game) {
+    const query = `${game.title} gameplay`;
+    const play = makeLink("game-play-button", `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`);
+    play.innerHTML = PLAY_ICON;
+    play.title = "Gameplay on YouTube";
+    play.appendChild(make("span", "sr-only", `${game.title} gameplay on YouTube`));
+    return play;
+  }
 
   function withQuickLinks(tile, game) {
     const wrap = make("div", "game-wrap");
@@ -242,12 +264,14 @@
     button.appendChild(make("span", "sr-only", `More about ${game.title}`));
 
     const list = make("span", "game-more-menu");
+    list.appendChild(makeCopyItem(tile, game, menu));
     for (const link of QUICK_LINKS) {
       const item = makeLink("game-more-item", link.url(game.appid));
       item.append(make("span", "game-more-label", link.label), make("span", "game-more-site", link.site));
       item.addEventListener("click", () => { menu.open = false; });
       list.appendChild(item);
     }
+    list.appendChild(makeHideItem(game, menu));
     menu.append(button, list);
 
     // One menu open at a time.
@@ -256,8 +280,67 @@
       for (const other of document.querySelectorAll(".game-more[open]")) if (other !== menu) other.open = false;
     });
 
-    wrap.append(tile, info, menu);
+    wrap.append(tile, makePlayButton(game), info, menu);
     return wrap;
+  }
+
+  /** Put text on the clipboard; true when it worked. */
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Older browsers, or no permission: the old way, through a hidden text box.
+      const box = make("textarea");
+      box.value = text;
+      box.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+      document.body.appendChild(box);
+      box.select();
+      const done = document.execCommand?.("copy") ?? false;
+      box.remove();
+      return done;
+    }
+  }
+
+  /**
+   * "Copy deal" in the ⋯ menu: puts "Hollow Knight: €1.49 (-90%) on Steam https://store…" on the
+   * clipboard. The price is read from the tile when clicked, so it follows the € / $ switch.
+   */
+  function makeCopyItem(tile, game, menu) {
+    const item = make("button", "game-more-item game-more-action");
+    item.type = "button";
+    const label = make("span", "game-more-label", "Copy deal");
+    item.append(label, make("span", "game-more-site", "to clipboard"));
+    item.addEventListener("click", async (event) => {
+      event.preventDefault();
+      const price = tile.querySelector(".steam-price")?.textContent.trim();
+      const text = `${game.title}: ${price ? `${price} ` : ""}(-${game.discount}%) on Steam ${steamAppUrl(game.appid)}`;
+      label.textContent = (await copyText(text)) ? "Copied!" : "Couldn't copy";
+      setTimeout(() => {
+        label.textContent = "Copy deal";
+        menu.open = false;
+      }, 1200);
+    });
+    return item;
+  }
+
+  /** "Not interested" in the ⋯ menu: hides the game from every Steam section (filters.js). */
+  function makeHideItem(game, menu) {
+    const item = make("button", "game-more-item game-more-action game-more-hide");
+    item.type = "button";
+    item.append(make("span", "game-more-label", "Not interested"), make("span", "game-more-site", "hide it"));
+    item.addEventListener("click", (event) => {
+      event.preventDefault();
+      menu.open = false;
+      window.dealium.filters?.hide(game.appid, game.title);
+    });
+    return item;
+  }
+
+  /** A section title with its number of games after it, muted: "Under €5  16". */
+  function setSectionTitle(element, text, count) {
+    element.replaceChildren(text ?? "");
+    if (Number.isInteger(count)) element.appendChild(make("span", "section-count", String(count)));
   }
 
   // Close the open menu on a click outside it, or with Escape.
@@ -344,7 +427,10 @@
       if (!group.games?.length && !group.emptyNote) continue;
 
       const section = make("div", "deal-group");
-      section.appendChild(make("p", "section-title", group.title));
+      if (group.id) section.id = `section-${group.id}`;   // for the jump links at the top (main.js)
+      const title = make("p", "section-title");
+      setSectionTitle(title, group.title, group.count);
+      section.appendChild(title);
       if (group.about) section.appendChild(make("p", "section-about", group.about));
 
       const grid = make("div", "game-grid");
@@ -505,6 +591,7 @@
   }
 
   window.dealium.tiles = {
+    setSectionTitle,
     fillGameGrid, fillDealGroups, fillStores, fillEpic, epicKey,
     // Also used by the game page:
     coverImageUrls, makeFallbackImage, makeSteamPrice, makeFactsLine, makeEndsTag,
