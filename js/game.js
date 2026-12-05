@@ -225,9 +225,9 @@
 
   function showGame(appid, { game, sections, humble }) {
     const title = String(game.title ?? `Steam app ${appid}`);
-    document.title = `${pageTitle(title, game, humble)} | dealium`;
+    document.title = `${pageTitle(title, game, humble)} | Dealium`;
     document.querySelector('meta[name="description"]')
-      ?.setAttribute("content", `${title} on dealium: price, lowest price ever, reviews, and where else to buy it.`);
+      ?.setAttribute("content", `${title} on Dealium: price, lowest price ever, reviews, and where else to buy it.`);
 
     const info = make("div", "game-page-info");
     info.appendChild(make("h1", "game-page-title", title));
@@ -241,7 +241,7 @@
       info.appendChild(facts);
     }
     if (sections.length) {
-      info.appendChild(make("p", "game-page-sections", `On dealium in: ${sections.join(" · ")}`));
+      info.appendChild(make("p", "game-page-sections", `On Dealium in: ${sections.join(" · ")}`));
     }
 
     const primary = humble
@@ -259,9 +259,9 @@
 
   /** A Steam game that is not on dealium right now (its sale ended, or it dropped out of a section). */
   function showMissing(appid) {
-    document.title = "Not on sale | dealium";
+    document.title = "Not on sale | Dealium";
     const info = make("div", "game-page-info");
-    info.appendChild(make("h1", "game-page-title", "Not in dealium's deals right now"));
+    info.appendChild(make("h1", "game-page-title", "Not in Dealium's deals right now"));
     info.appendChild(make("p", "game-page-genre",
       "Its discount may have ended, or other deals took its place. Steam and its price history still have it."));
     info.appendChild(makeActions(appid, makeButton("View on Steam", steamAppUrl(appid), true)));
@@ -275,7 +275,7 @@
 
   /** A broken link, or no data at all. */
   function showProblem(heading, text) {
-    document.title = "something isn't quite right | dealium";
+    document.title = "something isn't quite right | Dealium";
     const box = make("div", "game-page-info game-page-info--alone");
     box.append(make("h1", "game-page-title", heading), make("p", "game-page-genre", text));
     const back = make("a", "game-page-button game-page-button--primary", "See all deals");

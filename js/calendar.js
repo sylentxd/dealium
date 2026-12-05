@@ -50,7 +50,7 @@
     const link = make("a");
     link.href = URL.createObjectURL(blob);
     const name = event.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    link.download = `${name || "dealium"}.ics`;
+    link.download = `${name || "Dealium"}.ics`;
     document.body.appendChild(link);
     link.click();
     link.remove();

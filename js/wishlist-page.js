@@ -108,7 +108,7 @@
 
     const info = make("span", "game-info");
     info.appendChild(make("span", "game-title", item.name));
-    if (onDealium.has(item.appid)) info.appendChild(make("span", "steam-genre", "on dealium"));
+    if (onDealium.has(item.appid)) info.appendChild(make("span", "steam-genre", "on Dealium"));
     tile.append(top, info);
     return tile;
   }
@@ -184,7 +184,7 @@
   async function start() {
     if (!wishlist.enabled) {
       page.replaceChildren(heading("Your Steam wishlist"),
-        make("p", "wishlist-note", "The wishlist isn't set up on this copy of dealium (see worker/README.md)."));
+        make("p", "wishlist-note", "The wishlist isn't set up on this copy of Dealium (see worker/README.md)."));
       return;
     }
     const data = await loadData();

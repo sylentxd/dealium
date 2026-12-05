@@ -206,7 +206,7 @@
         title: pick.sale.name || "Steam sale",
         start: Date.parse(pick.sale.start),
         end: Date.parse(pick.sale.end),
-        details: "Steam's big sale. Deals on dealium: https://sylentxd.github.io/dealium/",
+        details: "Steam's big sale. Deals on Dealium: https://dealium.sylent.eu/",
         url: "https://store.steampowered.com/",
         reminder: pick.isLive ? "last day" : "start",
       };

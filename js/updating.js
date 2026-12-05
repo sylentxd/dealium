@@ -115,7 +115,7 @@
 
     if (RUNNING.has(run.status)) {
       wasRunning = true;
-      const what = run.event === "push" ? "New version of dealium on its way" : "Fetching new deals";
+      const what = run.event === "push" ? "New version of Dealium on its way" : "Fetching new deals";
       show("site-updating--running", `${what} · ${timeLeft(run)}`);
       timer = setTimeout(check, POLL_MS);
       return;
@@ -125,7 +125,7 @@
     if ((wasRunning && run.conclusion === "success") || isNewer(run)) {
       const button = reloadButton();
       button.dataset.run = String(run.id);
-      show("site-updating--done", "dealium is updated", button);
+      show("site-updating--done", "Dealium is updated", button);
     } else {
       hide();
     }
