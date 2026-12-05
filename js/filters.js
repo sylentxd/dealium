@@ -109,7 +109,7 @@
   if (fromLink) {
     state = fromLink.choices;
     search = fromLink.search;
-    memory.set(STORED, JSON.stringify(state));
+    save();
   }
   let listener = () => {};
   let allGames = [];
@@ -117,11 +117,17 @@
   function readStored() {
     let stored = {};
     try {
-      stored = JSON.parse(memory.get(STORED) ?? "{}") ?? {};
+      stored = JSON.parse(memory.get(STORED) ?? "{}");
     } catch { /* broken: start over */ }
+    if (!stored || typeof stored !== "object") stored = {};
     if (stored.stars === true && !stored.rating) stored.rating = 80;   // the old "4+ stars" checkbox
-    delete stored.stars;
-    return { ...DEFAULTS, ...stored };
+
+    // Only known choices of the right type (the menu then drops values it does not offer).
+    const choices = { ...DEFAULTS };
+    for (const [key, fallback] of Object.entries(DEFAULTS)) {
+      if (typeof stored[key] === typeof fallback) choices[key] = stored[key];
+    }
+    return choices;
   }
 
   const currencyNow = () => (window.dealium.currency?.current() === "USD" ? "USD" : "EUR");
@@ -299,6 +305,7 @@
     const reset = make("button", "filters-reset", "Reset");
     reset.type = "button";
     reset.addEventListener("click", () => {
+      clearTimeout(searchTimer);
       state = { ...DEFAULTS };
       search = "";
       save();
@@ -309,6 +316,7 @@
     const copy = make("button", "filters-reset", "Copy link");
     copy.type = "button";
     copy.title = "Copy a link to the deals with these filters";
+    let copyTimer = 0;
     copy.addEventListener("click", async () => {
       writeLink();
       let copied = false;
@@ -317,7 +325,8 @@
         copied = true;
       } catch { /* no clipboard access (old browser, or the page opened from a file) */ }
       copy.textContent = copied ? "Copied!" : "Copy the address bar";
-      setTimeout(() => { copy.textContent = "Copy link"; }, 2000);
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { copy.textContent = "Copy link"; }, 2000);
     });
 
     const checks = make("div", "filters-checks");
@@ -344,6 +353,7 @@
 
     const siteSearch = makeSiteSearch();
     menu.querySelector(".filters-panel").replaceChildren(head, makeSearch(siteSearch), siteSearch, checks, selects);
+    save();
     showCount();
     writeLink();
   }
@@ -372,9 +382,9 @@
   window.addEventListener("hashchange", () => {
     const link = readLink();
     if (!link) return;
+    clearTimeout(searchTimer);
     state = link.choices;
     search = link.search;
-    save();
     build();
     listener();
   });

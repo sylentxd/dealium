@@ -46,8 +46,9 @@ export async function steamInfo(appid) {
   const data = json?.[appid]?.data;
   return {
     genre: (data?.genres ?? [])
+      .map((genre) => String(genre?.description ?? "").toLowerCase())
+      .filter(Boolean)
       .slice(0, 2)
-      .map((genre) => genre.description.toLowerCase())
       .join(", "),
     image: data?.header_image,
   };
@@ -208,7 +209,8 @@ export async function steamAchievementCount(appid) {
     `https://store.steampowered.com/api/appdetails?appids=${appid}&filters=achievements`,
     { json: true }
   );
-  return Number(json?.[appid]?.data?.achievements?.total ?? 0);
+  const total = Number(json?.[appid]?.data?.achievements?.total ?? 0);
+  return Number.isFinite(total) ? total : 0;
 }
 
 /**

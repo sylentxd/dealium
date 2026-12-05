@@ -61,7 +61,8 @@ for (const store of data.stores ?? []) {
   }
 }
 
-if (report.countsUpdated > 0) data.storesAsOf = new Date().toISOString().slice(0, 10);
+// "Counts as of" is the day the counts were last checked, whether or not any of them changed.
+if (shops && data.stores?.length > report.notFound) data.storesAsOf = new Date().toISOString().slice(0, 10);
 
 log(
   `done: ${report.linksOk} links work, ${report.linksBroken} broken, ` +

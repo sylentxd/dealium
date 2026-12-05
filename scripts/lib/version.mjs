@@ -25,12 +25,13 @@ export async function latestVersion() {
   const from = config.commitSha ? `&sha=${encodeURIComponent(config.commitSha)}` : "";
   const response = await fetch(`https://api.github.com/repos/${config.repository}/commits?per_page=1${from}`, { headers });
   if (!response.ok) throw new Error(`GitHub commits -> ${response.status} ${response.statusText}`);
-  const [head] = await response.json();
+  const commits = await response.json();
+  const head = Array.isArray(commits) ? commits[0] : null;
   if (!head?.sha) throw new Error("no commits found");
 
   return {
     name: versionName(countFromLinkHeader(response.headers.get("link"))),
     url: head.html_url,
-    date: head.commit.committer.date,
+    date: head.commit?.committer?.date,
   };
 }

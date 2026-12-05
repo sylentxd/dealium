@@ -26,15 +26,17 @@ async function itad(path, { method = "GET", body, params = {} } = {}) {
 const chunks = (list, size = 200) =>
   Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 
-/** Steam app ids -> IsThereAnyDeal game ids. */
+/** Steam app ids -> IsThereAnyDeal game ids (asked in lists of 200). */
 async function lookUpIds(appids) {
-  const response = await itad(`/lookup/id/shop/${STEAM_SHOP_ID}/v1`, {
-    method: "POST",
-    body: appids.map((id) => `app/${id}`),
-  });
   const ids = new Map();
-  for (const appid of appids) {
-    if (response?.[`app/${appid}`]) ids.set(appid, response[`app/${appid}`]);
+  for (const part of chunks([...new Set(appids)])) {
+    const response = await itad(`/lookup/id/shop/${STEAM_SHOP_ID}/v1`, {
+      method: "POST",
+      body: part.map((id) => `app/${id}`),
+    });
+    for (const appid of part) {
+      if (response?.[`app/${appid}`]) ids.set(appid, response[`app/${appid}`]);
+    }
   }
   return ids;
 }
@@ -125,24 +127,29 @@ export function lowsById(entries) {
 }
 
 /**
+ * Give games rebuilt this run the lowest price they had before (`knownGames`: the games before
+ * this run), so a failed or skipped lookup never takes "lowest ever" off the page.
+ */
+export function keepPreviousLows(data, knownGames) {
+  for (const group of steamDealGroups(data)) {
+    for (const game of group.games ?? []) {
+      const known = knownGames.get(game.appid)?.low;
+      if (!game.low && known) game.low = known;
+    }
+  }
+}
+
+/**
  * Steam's lowest price on record for every Steam game on the page, in USD and EUR:
  * game.low = { usd, eur }. The page shows "lowest ever" when today's price is at or below it,
  * otherwise "lowest was €3.99". Steam only, so it compares with the Steam price on the tile.
- * A game with no answer keeps what it had before (`knownGames`: the games before this run).
+ * A game with no answer keeps what it had (see keepPreviousLows).
  */
-export async function addLowestPrices(data, knownGames = new Map()) {
+export async function addLowestPrices(data) {
   const games = steamDealGroups(data).flatMap((group) => group.games ?? []).filter((game) => game.appid);
-  for (const game of games) {
-    const known = knownGames.get(game.appid)?.low;
-    if (!game.low && known) game.low = known;
-  }
-
-  const appids = [...new Set(games.map((game) => game.appid))];
-  const ids = new Map();
-  for (const part of chunks(appids)) {
-    for (const [appid, id] of await lookUpIds(part)) ids.set(appid, id);
-  }
+  const ids = await lookUpIds(games.map((game) => game.appid));
   const gameIds = [...new Set(ids.values())];
+  if (gameIds.length === 0) return;
 
   async function lowsIn(country) {
     const lows = new Map();
@@ -162,10 +169,10 @@ export async function addLowestPrices(data, knownGames = new Map()) {
   let found = 0;
   for (const game of games) {
     const id = ids.get(game.appid);
-    const low = { usd: usd.get(id), eur: eur.get(id) };
-    if (low.usd == null && low.eur == null) continue;
-    if (low.usd == null) delete low.usd;
-    if (low.eur == null) delete low.eur;
+    const low = {};
+    if (usd.has(id)) low.usd = usd.get(id);
+    if (eur.has(id)) low.eur = eur.get(id);
+    if (Object.keys(low).length === 0) continue;
     game.low = low;
     found += 1;
   }

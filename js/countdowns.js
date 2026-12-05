@@ -84,13 +84,14 @@
 
   let steamSales = null;   // null until data.json has loaded
 
-  /** The sale running now, otherwise the next one listed. */
+  /** The sale running now, otherwise the next one listed. Sales without proper dates are skipped. */
   function pickSteamSale(now) {
     let live = null;
     let next = null;
     for (const sale of steamSales) {
-      const start = Date.parse(sale.start);
-      const end = Date.parse(sale.end);
+      const start = Date.parse(sale?.start);
+      const end = Date.parse(sale?.end);
+      if (Number.isNaN(start) || Number.isNaN(end) || end <= start) continue;
       if (now >= start && now < end) {
         if (!live) live = sale;
       } else if (start > now && (!next || start < Date.parse(next.start))) {
@@ -112,7 +113,9 @@
       if (!pick) {
         steam.show(null, 0, "no sale scheduled");
       } else {
-        byId("steam-name").textContent = pick.sale.name;
+        const name = pick.sale.name || "Steam sale";
+        const label = byId("steam-name");
+        if (label.textContent !== name) label.textContent = name;
         const start = Date.parse(pick.sale.start);
         const end = Date.parse(pick.sale.end);
         if (pick.isLive) steam.show(end - now, end, "ends in");
@@ -138,7 +141,7 @@
       if (!pick) return null;
       return {
         key: `steam-${pick.sale.start}`,
-        title: pick.sale.name,
+        title: pick.sale.name || "Steam sale",
         start: Date.parse(pick.sale.start),
         end: Date.parse(pick.sale.end),
         details: "Steam's big sale. Deals on dealium: https://sylentxd.github.io/dealium/",
@@ -163,7 +166,7 @@
     calendarEvent,
     /** Called once data.json has loaded. */
     setSteamSales(sales) {
-      steamSales = sales ?? [];
+      steamSales = Array.isArray(sales) ? sales : [];
       update();
     },
   };

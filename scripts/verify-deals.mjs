@@ -28,7 +28,7 @@ const report = { confirmed: 0, updated: 0, dropped: 0, unchecked: 0, noEuroPrice
 /** Keep a working picture; otherwise ask Steam for its exact address, then try the fallbacks. */
 async function checkImage(game) {
   const working = await firstWorkingImage(game.image);
-  if (working) return working === game.image ? game.image : working;
+  if (working) return working;
   try {
     const info = await steamInfo(game.appid);
     await sleep(600);

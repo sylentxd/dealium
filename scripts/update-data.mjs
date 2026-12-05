@@ -32,7 +32,7 @@ import {
   scanBestReviewed, scanRecentReleases, buildTiers, buildPriceGroups,
   addReviews, addDiscountEnds, addHumbleValue, addSteamExtras,
 } from "./lib/steam.mjs";
-import { findBiggestDiscountsEver, findFirstDiscounts, addLowestPrices } from "./lib/itad.mjs";
+import { findBiggestDiscountsEver, findFirstDiscounts, addLowestPrices, keepPreviousLows } from "./lib/itad.mjs";
 import { refreshHumble } from "./lib/humble.mjs";
 import { refreshEpic } from "./lib/epic.mjs";
 import { latestVersion } from "./lib/version.mjs";
@@ -82,19 +82,14 @@ async function refreshVersion() {
   }
 }
 
-/** Lowest price on record. Without a key, every game keeps the value it had before. */
+/** Lowest price on record. Every game first keeps the value it had, in case the lookup fails or is skipped. */
 async function refreshLowestPrices() {
+  keepPreviousLows(data, knownGames);
   if (!config.itadApiKey) {
     warn("ITAD_API_KEY not set: the lowest prices on the tiles are not refreshed");
-    for (const group of steamDealGroups(data)) {
-      for (const game of group.games ?? []) {
-        const known = knownGames.get(game.appid)?.low;
-        if (!game.low && known) game.low = known;
-      }
-    }
     return;
   }
-  await addLowestPrices(data, knownGames);
+  await addLowestPrices(data);
 }
 
 /** Rebuild "Under €5" and "Under €10", skipping games already in a percent section. */

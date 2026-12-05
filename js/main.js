@@ -3,7 +3,7 @@
 
 (() => {
   "use strict";
-  const { byId, make, makeLink, formatDate, countdowns, tiles, currency, seen, filters } = window.dealium;
+  const { byId, make, makeLink, formatDate, isDate, countdowns, tiles, currency, seen, filters } = window.dealium;
 
   // The footer's "updated … ago" turns red when the data is older than this: two missed automatic
   // updates (every 6 hours) plus some slack, which usually means the update is failing.
@@ -45,9 +45,8 @@
   /** Footer line: "updated 2 hours ago · updates every 6h, next in ~2h 40m · version 0.0.12". Keeps itself current. */
   function fillFooterMeta(data) {
     const parts = [];
-    if (data.updated) {
+    if (isDate(data.updated)) {
       const updated = make("span", "footer-updated");
-      updated.title = `Data last updated ${new Date(data.updated).toLocaleString()}`;
       const tick = () => {
         updated.textContent = `updated ${timeAgo(data.updated)}`;
         const stale = Date.now() - Date.parse(data.updated) > STALE_AFTER_HOURS * 3600000;
@@ -86,20 +85,32 @@
       parts.push(unknown);
     }
     const line = byId("footer-meta");
+    line.replaceChildren();
     parts.forEach((part, index) => {
       if (index > 0) line.appendChild(make("span", "", "\u00b7"));
       line.appendChild(part);
     });
   }
 
+  const isData = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+
   /** Fresh data.json if it loads; otherwise the copy in data.js (e.g. the page opened by double-click). */
   async function loadData() {
     try {
       const response = await fetch("data.json", { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return await response.json();
-    } catch {
-      return window.DEALIUM_DATA ?? null;
+      const data = await response.json();
+      if (isData(data)) return data;
+    } catch { /* fall back to data.js */ }
+    return isData(window.DEALIUM_DATA) ? window.DEALIUM_DATA : null;
+  }
+
+  /** Run one part of the page. If its data is broken, only that part stays empty; the rest still shows. */
+  function draw(name, job) {
+    try {
+      job();
+    } catch (error) {
+      console.error(`dealium: could not show ${name}`, error);
     }
   }
 
@@ -125,40 +136,53 @@
     tiles.fillDealGroups([...otherTiers, ...(data.priceGroups ?? []), ...(data.historicalDeals ?? [])].map(filtered));
   }
 
+  /** A list from the data, or an empty one when it is missing or not a list. */
+  const list = (value) => (Array.isArray(value) ? value : []);
+  const objectsIn = (value) => list(value).filter((item) => item !== null && typeof item === "object");
+
   function showData(data) {
-    countdowns.setSteamSales(data.steamSales);
+    // Only proper lists of games reach the page, so one malformed section cannot break the others.
+    for (const key of ["dealTiers", "priceGroups", "historicalDeals"]) {
+      data[key] = objectsIn(data[key]).map((group) => ({ ...group, games: objectsIn(group.games) }));
+    }
+    const steamGroups = [...data.dealTiers, ...data.priceGroups, ...data.historicalDeals];
+    const humbleGames = objectsIn(data.humble?.games);
+    const epicGames = objectsIn(data.epic?.games);
+
+    draw("the countdowns", () => countdowns.setSteamSales(objectsIn(data.steamSales)));
 
     // The Steam sections follow the Filter menu: draw them now, and again whenever it changes.
-    const allSteamGames = [...(data.dealTiers ?? []), ...(data.priceGroups ?? []), ...(data.historicalDeals ?? [])]
-      .flatMap((group) => group.games ?? []);
-    filters.build(allSteamGames);
-    filters.onChange(() => {
+    draw("the Steam deals", () => {
+      filters.build(steamGroups.flatMap((group) => group.games));
+      filters.onChange(() => {
+        draw("the Steam deals", () => showSteamSections(data));
+        currency.apply();
+      });
       showSteamSections(data);
-      currency.apply();
     });
-    showSteamSections(data);
 
     if (data.humble) {
-      tiles.fillGameGrid(byId("humble-games"), data.humble.games, "humble");
-      if (data.humble.label) byId("humble-title").textContent = `In ${data.humble.label} Humble Choice`;
-      currency.setHumbleGames(data.humble.games);
+      draw("Humble Choice", () => {
+        tiles.fillGameGrid(byId("humble-games"), humbleGames, "humble");
+        if (data.humble.label) byId("humble-title").textContent = `In ${data.humble.label} Humble Choice`;
+        currency.setHumbleGames(humbleGames);
+      });
     }
 
-    tiles.fillEpic(data.epic?.games);
-
-    tiles.fillStores(data.stores);
-    if (data.updated) byId("steam-updated").textContent = `Updated ${formatDate(data.updated)}.`;
-    fillFooterMeta(data);
-    if (data.storesAsOf) byId("stores-as-of").textContent = `Counts as of ${formatDate(data.storesAsOf)}.`;
-
-    currency.apply();
+    draw("the Epic free games", () => tiles.fillEpic(epicGames));
+    draw("the stores", () => tiles.fillStores(objectsIn(data.stores)));
+    draw("the dates", () => {
+      if (isDate(data.updated)) byId("steam-updated").textContent = `Updated ${formatDate(data.updated)}.`;
+      if (isDate(data.storesAsOf)) byId("stores-as-of").textContent = `Counts as of ${formatDate(data.storesAsOf)}.`;
+    });
+    draw("the footer", () => fillFooterMeta(data));
+    draw("the prices", () => currency.apply());
 
     // Remember every game shown now, so the next visit can mark the new ones.
-    const allGroups = [...(data.dealTiers ?? []), ...(data.priceGroups ?? []), ...(data.historicalDeals ?? []), data.humble].filter(Boolean);
-    seen.remember([
-      ...allGroups.flatMap((group) => (group.games ?? []).map((game) => game.appid)),
-      ...(data.epic?.games ?? []).map(tiles.epicKey),
-    ]);
+    draw("the new-game dots", () => seen.remember([
+      ...[...steamGroups.flatMap((group) => group.games), ...humbleGames].map((game) => game.appid),
+      ...epicGames.map(tiles.epicKey),
+    ]));
   }
 
   loadData().then((data) => {

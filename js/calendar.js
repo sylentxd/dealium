@@ -49,7 +49,8 @@
     const blob = new Blob([icsFile(event)], { type: "text/calendar;charset=utf-8" });
     const link = make("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `${event.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.ics`;
+    const name = event.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    link.download = `${name || "dealium"}.ics`;
     document.body.appendChild(link);
     link.click();
     link.remove();

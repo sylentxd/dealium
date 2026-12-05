@@ -3,10 +3,10 @@
 
 (() => {
   "use strict";
-  const { byId, make, makeLink, seen } = window.dealium;
+  const { byId, make, makeLink, isDate, seen } = window.dealium;
 
   const HUMBLE_URL = "https://www.humblebundle.com/membership";
-  const steamAppUrl = (appid) => `https://store.steampowered.com/app/${appid}/`;
+  const steamAppUrl = (appid) => `https://store.steampowered.com/app/${encodeURIComponent(appid)}/`;
 
   /**
    * Cover image addresses, tried in order until one loads.
@@ -17,35 +17,22 @@
   function coverImageUrls(game) {
     const urls = [].concat(game.image ?? []);
     if (game.appid) {
-      const modern = `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${game.appid}/`;
+      const appid = encodeURIComponent(game.appid);
+      const modern = `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appid}/`;
       urls.push(
         `${modern}header.jpg`,
         `${modern}capsule_616x353.jpg`,
-        `https://cdn.cloudflare.steamstatic.com/steam/apps/${game.appid}/header.jpg`,
-        `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${game.appid}/header.jpg`,
+        `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`,
+        `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`,
       );
     }
-    return urls.filter(Boolean);
+    return urls.filter((url) => typeof url === "string" && url);
   }
 
   /** Cover image behind the tile. Tries each address, then gives up quietly (the tile stays dark). */
   function addCoverImage(tile, game) {
     const urls = coverImageUrls(game);
-    if (urls.length === 0) return;
-
-    const image = make("img", "game-art");
-    image.alt = "";
-    image.loading = "lazy";
-    image.referrerPolicy = "no-referrer";
-
-    let attempt = 0;
-    image.onerror = () => {
-      attempt += 1;
-      if (attempt < urls.length) image.src = urls[attempt];
-      else image.remove();
-    };
-    image.src = urls[0];
-    tile.appendChild(image);
+    if (urls.length) tile.appendChild(makeFallbackImage("game-art", urls));
   }
 
   /**
@@ -76,17 +63,21 @@
    */
   function makeReviewStars(review) {
     const box = make("span", "review");
-    const count = Number(review.count).toLocaleString("en-US");
-    box.title = `${review.label}: ${review.percent}% of ${count} Steam reviews are positive`;
+    const percent = Math.min(100, Math.max(0, Number(review.percent)));
+    const count = Number(review.count);
+    const hasCount = Number.isFinite(count) && count > 0;
+    box.title = hasCount
+      ? `${review.label}: ${percent}% of ${count.toLocaleString("en-US")} Steam reviews are positive`
+      : `${review.label}: ${percent}% of Steam reviews are positive`;
 
     const stars = make("span", "review-stars");
     stars.setAttribute("aria-hidden", "true");
-    stars.style.setProperty("--fill", `${review.percent}%`);
+    stars.style.setProperty("--fill", `${percent}%`);
     stars.append(make("span", "review-stars-empty", "★★★★★"),
                  make("span", "review-stars-full", "★★★★★"));
 
-    box.append(stars, make("span", "review-percent", `${review.percent}%`));
-    box.appendChild(make("span", "review-count", `(${compactCount(review.count)})`));
+    box.append(stars, make("span", "review-percent", `${percent}%`));
+    if (hasCount) box.appendChild(make("span", "review-count", `(${compactCount(count)})`));
     box.appendChild(make("span", "sr-only", box.title));
     return box;
   }
@@ -119,7 +110,7 @@
    */
   function makeFactsLine(game) {
     const parts = [];
-    if (game.review?.percent != null) parts.push(makeReviewStars(game.review));
+    if (game.review?.percent != null && Number.isFinite(Number(game.review.percent))) parts.push(makeReviewStars(game.review));
     if (game.achievements > 0) {
       parts.push(makeIconFact("game-achievements", TROPHY_ICON, String(game.achievements),
         `${game.achievements} Steam achievements`));
@@ -139,7 +130,7 @@
     return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
   }
 
-  /** "Thu, 10 Dec, 17:00" in the visitor's own format. */
+  /** "Thu, 10 Dec, 17:00" in the visitor's own format (only called with dates checked by isDate). */
   const formatMoment = (value) => new Date(value).toLocaleString(undefined, {
     weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
   });
@@ -147,8 +138,10 @@
   /**
    * Small "ends in 2d" tag next to the discount. Its text is kept current by updateEndsTags().
    * Epic tiles also use it as "free in 2d" (label), without the red last-day warning (warnSoon).
+   * Returns null when `endsAt` is not a date.
    */
   function makeEndsTag(endsAt, { label = "ends in", tooltip = "Discount ends", warnSoon = true } = {}) {
+    if (!isDate(endsAt)) return null;
     const tag = make("span", "game-ends");
     tag.dataset.ends = endsAt;
     tag.dataset.label = label;
@@ -202,7 +195,8 @@
     if (kind === "steam") {
       const left = make("span", "game-top-left");
       left.appendChild(make("span", "game-tag", `-${game.discount}%`));
-      if (game.endsAt) left.appendChild(makeEndsTag(game.endsAt));
+      const ends = makeEndsTag(game.endsAt);
+      if (ends) left.appendChild(ends);
       top.append(left, makeSteamPrice(game));
       const genreLine = [game.genre, game.note].filter(Boolean).join(" \u00b7 ");
       if (genreLine) info.appendChild(make("span", "steam-genre", genreLine));
@@ -241,7 +235,7 @@
 
     const list = make("span", "game-more-menu");
     for (const link of QUICK_LINKS) {
-      const item = makeLink("game-more-item", link.url(game.appid));
+      const item = makeLink("game-more-item", link.url(encodeURIComponent(game.appid)));
       item.append(make("span", "game-more-label", link.label), make("span", "game-more-site", link.site));
       item.addEventListener("click", () => { menu.open = false; });
       list.appendChild(item);
@@ -283,9 +277,10 @@
 
   /** Fill a grid with tiles. With no games and an `emptyNote`, the grid shows that note instead. */
   function fillGameGrid(container, games, kind, emptyNote) {
+    stopFitting(container);
     container.replaceChildren(...(games ?? []).map((game, index) => createGameTile(game, kind, index)));
     if (!games?.length && emptyNote) container.appendChild(make("p", "grid-empty", emptyNote));
-    for (const title of container.querySelectorAll(".game-title")) titleWatcher?.observe(title);
+    startFitting(container);
   }
 
   // --- Long titles: shrink the text instead of growing the tile ---------------------------
@@ -310,6 +305,14 @@
     ? new ResizeObserver((entries) => entries.forEach((entry) => fitTitle(entry.target)))
     : null;
 
+  /** Watch the titles in `container`; stop watching them before its tiles are thrown away. */
+  function startFitting(container) {
+    for (const title of container.querySelectorAll(".game-title")) titleWatcher?.observe(title);
+  }
+  function stopFitting(container) {
+    for (const title of container.querySelectorAll(".game-title")) titleWatcher?.unobserve(title);
+  }
+
   // The web font changes text widths once it has loaded: fit everything again then.
   document.fonts?.ready.then(() => document.querySelectorAll(".game-title").forEach(fitTitle));
 
@@ -328,7 +331,9 @@
       section.appendChild(grid);
       sections.push(section);
     }
-    byId("deal-groups").replaceChildren(...sections);
+    const container = byId("deal-groups");
+    stopFitting(container);
+    container.replaceChildren(...sections);
   }
 
   // --- Free games on the Epic Games Store --------------------------------------------------
@@ -337,9 +342,12 @@
   /** The key an Epic game has in the "new since your last visit" list (Steam games use their app id). */
   const epicKey = (game) => `epic:${game.id}`;
 
-  /** "free" (claim it now), "next" (announced, not free yet) or "over". Worked out from the dates, live. */
+  /**
+   * "free" (claim it now), "next" (announced, not free yet) or "over". Worked out from the dates, live.
+   * A game without proper dates counts as "over", so every game on the page has both.
+   */
   function epicState(game, now = Date.now()) {
-    if (!(Date.parse(game.freeUntil) > now)) return "over";
+    if (!isDate(game.freeFrom) || !(Date.parse(game.freeUntil) > now)) return "over";
     return Date.parse(game.freeFrom) > now ? "next" : "free";
   }
 
@@ -403,8 +411,9 @@
 
     byId("epic-free").hidden = visible.length === 0;
     const grid = byId("epic-games");
+    stopFitting(grid);
     grid.replaceChildren(...visible.map(({ game, state }) => createEpicTile(game, state)));
-    for (const title of grid.querySelectorAll(".game-title")) titleWatcher?.observe(title);
+    startFitting(grid);
     window.dealium.currency?.apply();
   }
 
@@ -460,10 +469,13 @@
     if (urls.length) head.appendChild(makeFallbackImage("store-logo", urls));
     head.appendChild(make("span", "store-name", store.name));
 
-    const count = make("span", "store-count", Number(store.count).toLocaleString("en-US"));
-    count.appendChild(make("small", "", "deals"));
-
-    tile.append(head, count);
+    tile.appendChild(head);
+    const deals = Number(store.count);
+    if (store.count != null && Number.isFinite(deals)) {
+      const count = make("span", "store-count", deals.toLocaleString("en-US"));
+      count.appendChild(make("small", "", "deals"));
+      tile.appendChild(count);
+    }
     return tile;
   }
 

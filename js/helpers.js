@@ -17,10 +17,25 @@ window.dealium = {};
     return element;
   }
 
+  /**
+   * Only web addresses (and addresses on this site) are used as links; anything else
+   * (e.g. "javascript:" from broken data) becomes a link that goes nowhere.
+   */
+  function safeUrl(href) {
+    // file: only for the page opened by double-click, whose own files are file: addresses.
+    const allowed = location.protocol === "file:" ? ["https:", "http:", "file:"] : ["https:", "http:"];
+    try {
+      const url = new URL(href, location.href);
+      return allowed.includes(url.protocol) ? url.href : "#";
+    } catch {
+      return "#";
+    }
+  }
+
   /** A link that opens in a new tab. */
   function makeLink(className, href) {
     const link = make("a", className);
-    link.href = href;
+    link.href = safeUrl(href);
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     return link;
@@ -36,14 +51,15 @@ window.dealium = {};
     },
   };
 
-  /** "Dec 4, 2026" in the visitor's own format. */
+  /** "Dec 4, 2026" in the visitor's own format; "" for a missing or broken date. */
   function formatDate(value) {
-    try {
-      return new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-    } catch {
-      return "";
-    }
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   }
 
-  Object.assign(window.dealium, { byId, pad2, make, makeLink, memory, formatDate });
+  /** True when the value is a date the browser can read. */
+  const isDate = (value) => !Number.isNaN(Date.parse(value));
+
+  Object.assign(window.dealium, { byId, pad2, make, makeLink, safeUrl, memory, formatDate, isDate });
 })();

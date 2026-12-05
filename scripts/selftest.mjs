@@ -58,6 +58,10 @@ assert.equal(currentChoiceLabel(Date.UTC(2026, 11, 3, 12)), "December 2026");
 assert.equal(currentChoiceLabel(Date.UTC(2026, 11, 1, 17)), "November 2026");   // an hour before the drop
 
 assert.equal(decodeHtml("A &amp; B&#39;s&trade;"), "A & B's");
+assert.equal(decodeHtml("Baldur&#x27;s Gate 3"), "Baldur's Gate 3", "hex entities");
+assert.equal(decodeHtml("Fish &#128031; Game"), "Fish 🐟 Game", "characters beyond U+FFFF");
+assert.equal(decodeHtml("Tom &amp;#39; Jerry"), "Tom &#39; Jerry", "text encoded twice is decoded once");
+assert.equal(decodeHtml(undefined), "");
 assert.equal(normalizeTitle("DOOM: The Dark Ages"), "doom the dark ages");
 
 assert.equal(isOnSale({ final: 5.99, initial: 59.99, discount: 90 }), true);

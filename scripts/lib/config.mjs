@@ -9,17 +9,23 @@ export const paths = {
   humbleManual: new URL("humble.manual.json", root),
 };
 
+/** A positive whole number from the environment, or the default when it is missing, empty or not a number. */
+function numberFromEnv(name, fallback) {
+  const value = Number.parseInt(process.env[name] ?? "", 10);
+  return Number.isInteger(value) && value > 0 ? value : fallback;
+}
+
 export const config = {
-  maxDealsPerSection: Number(process.env.MAX_DEALS ?? 16),
-  scanLimit: Number(process.env.SCAN_LIMIT ?? 1500),             // how deep to read Steam's on-sale list
-  newReleaseDays: Number(process.env.FIRST_DISCOUNT_DAYS ?? 120), // "recent release" window
-  euroCountry: process.env.STEAM_CC_EUR ?? "de",                  // country whose euro prices Steam returns
+  maxDealsPerSection: numberFromEnv("MAX_DEALS", 16),
+  scanLimit: numberFromEnv("SCAN_LIMIT", 1500),                   // how deep to read Steam's on-sale list
+  newReleaseDays: numberFromEnv("FIRST_DISCOUNT_DAYS", 120),      // "recent release" window
+  euroCountry: (process.env.STEAM_CC_EUR || "de").toLowerCase(),  // country whose euro prices Steam returns
   itadApiKey: process.env.ITAD_API_KEY ?? "",                     // optional, enables the historical sections
   steamGridDbKey: process.env.STEAMGRIDDB_API_KEY ?? "",          // optional, cover images Steam does not have
   braveApiKey: process.env.BRAVE_API_KEY ?? "",                   // optional, image search as the last resort
   // The GitHub repository whose version (its number of commits, as 0.0.N) the footer shows. In GitHub Actions it is the repository
   // the workflow runs in; DEALIUM_REPO overrides it.
-  repository: process.env.DEALIUM_REPO ?? process.env.GITHUB_REPOSITORY ?? "sylentxd/dealium",
+  repository: process.env.DEALIUM_REPO || process.env.GITHUB_REPOSITORY || "sylentxd/dealium",
   githubToken: process.env.GITHUB_TOKEN ?? "",                    // optional, set by the workflow
   inGitHubActions: process.env.GITHUB_ACTIONS === "true",         // the version is only looked up there
   commitSha: process.env.GITHUB_SHA ?? "",                        // the commit being deployed
