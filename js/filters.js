@@ -1,13 +1,33 @@
 /* dealium: filters.js
    The "Filter" menu next to the currency switch. It applies to every Steam section (not Humble or Epic):
    Steam Deck Verified, new since the last visit, ending soon, rating, number of reviews, achievements,
-   price and genre, plus the order. The choices are remembered in the browser. */
+   price and genre, plus the order, and a title search. The choices are remembered in the browser;
+   the search is not (it starts empty on every visit). */
 
 (() => {
   "use strict";
   const { byId, make, memory, seen } = window.dealium;
 
   const STORED = "steamFilters";
+  const STORED_SITE = "searchSite";
+
+  // "Search on": the same search on another site. isthereanydeal.com searches every store at once;
+  // the rest are the stores from the Stores section. {q} is the search text. DLGamer has no search
+  // page, so it is not here (isthereanydeal.com covers it).
+  const SEARCH_SITES = [
+    { id: "itad", label: "isthereanydeal.com (all stores)", url: "https://isthereanydeal.com/search/?q={q}" },
+    { id: "steam", label: "Steam", url: "https://store.steampowered.com/search/?term={q}" },
+    { id: "fanatical", label: "Fanatical", url: "https://www.fanatical.com/en/search?search={q}" },
+    { id: "gamesplanet", label: "GamesPlanet", url: "https://us.gamesplanet.com/search?query={q}" },
+    { id: "gamebillet", label: "GameBillet", url: "https://www.gamebillet.com/search?q={q}" },
+    { id: "gog", label: "GOG", url: "https://www.gog.com/en/games?query={q}" },
+    { id: "gamersgate", label: "GamersGate", url: "https://www.gamersgate.com/games/?query={q}" },
+    { id: "wingamestore", label: "WinGameStore", url: "https://www.wingamestore.com/search/?SearchWord={q}" },
+    { id: "indiegala", label: "IndieGala", url: "https://www.indiegala.com/search/{q}" },
+    { id: "gmg", label: "Green Man Gaming", url: "https://www.greenmangaming.com/search?query={q}" },
+    { id: "humble", label: "Humble Store", url: "https://www.humblebundle.com/store/search?search={q}" },
+    { id: "epic", label: "Epic Games Store", url: "https://store.epicgames.com/en-US/browse?q={q}&sortBy=relevancy&sortDir=DESC" },
+  ];
 
   // Broad genres for the menu. A game's genre text ("action RPG", "adventure, casual") matches every
   // genre whose words it contains. Only genres that at least one game on the page matches are offered.
@@ -49,6 +69,7 @@
     rating: 0, reviews: 0, achievements: 0, maxPrice: 0, genre: "", sort: "rating",
   };
   let state = readStored();
+  let search = "";        // the title search, as typed
   let listener = () => {};
   let allGames = [];
 
@@ -73,16 +94,29 @@
     return left > 0 && left <= 24 * 3600000;
   }
 
-  /** Number of filters switched on (the order does not count). */
+  /** Lower case, no accents, punctuation as spaces: "Pokémon: Let's Go" -> "pokemon let s go". */
+  const normalize = (text) => (text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+  /** The search words. A title matches when it contains every one of them ("witcher 3" finds "The Witcher 3: Wild Hunt"). */
+  const searchWords = () => normalize(search).split(" ").filter(Boolean);
+  const matchesSearch = (game, words) => {
+    const title = normalize(game.title);
+    return words.every((word) => title.includes(word));
+  };
+
+  /** Number of filters switched on, the search included (the order does not count). */
   const activeCount = () =>
     ["deck", "fresh", "endingSoon", "rating", "reviews", "achievements", "maxPrice", "genre"]
-      .filter((key) => state[key]).length;
+      .filter((key) => state[key]).length + (searchWords().length ? 1 : 0);
 
   /** The games that pass the filters, in the chosen order. */
   function apply(games) {
     const now = Date.now();
     const genre = GENRES.find((item) => item.id === state.genre);
+    const words = searchWords();
     const shown = (games ?? []).filter((game) =>
+      (!words.length || matchesSearch(game, words)) &&
       (!state.deck || game.deckVerified) &&
       (!state.fresh || seen.isNew(game.appid)) &&
       (!state.endingSoon || endsWithinADay(game, now)) &&
@@ -150,6 +184,66 @@
     return row;
   }
 
+  /** The chosen "Search on" site (the last one used, or isthereanydeal.com). */
+  const searchSite = () =>
+    SEARCH_SITES.find((site) => site.id === memory.get(STORED_SITE)) ?? SEARCH_SITES[0];
+
+  /** "Search on [site] ↗": a dropdown of sites and a link that runs the search there. */
+  function makeSiteSearch() {
+    const row = make("div", "filters-sites");
+    const select = make("select");
+    select.setAttribute("aria-label", "Site to search");
+    for (const site of SEARCH_SITES) {
+      const option = make("option", "", site.label);
+      option.value = site.id;
+      select.appendChild(option);
+    }
+    select.value = searchSite().id;
+
+    const go = make("a", "filters-sites-go", "Search ↗");
+    go.target = "_blank";
+    go.rel = "noopener noreferrer";
+
+    const refresh = () => {
+      const site = searchSite();
+      const text = search.trim();
+      go.href = site.url.replace("{q}", encodeURIComponent(text));
+      go.title = text ? `Search ${site.label} for "${text}" (new tab)` : "Type a title first";
+      go.toggleAttribute("aria-disabled", !text);
+      go.tabIndex = text ? 0 : -1;
+    };
+    select.addEventListener("change", () => { memory.set(STORED_SITE, select.value); refresh(); });
+    go.addEventListener("click", (event) => { if (!search.trim()) event.preventDefault(); });
+
+    row.append(make("span", "", "Search on"), select, go);
+    row.refresh = refresh;
+    refresh();
+    return row;
+  }
+
+  /** The title search at the top of the menu. Redraws shortly after typing stops. */
+  let searchTimer = 0;
+  function makeSearch(siteSearch) {
+    const input = make("input", "filters-search");
+    input.type = "search";
+    input.placeholder = "Search titles";
+    input.setAttribute("aria-label", "Search Steam deals by title");
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.value = search;
+    input.addEventListener("input", () => {
+      search = input.value;
+      siteSearch.refresh();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { showCount(); listener(); }, 150);
+    });
+    // Enter closes the menu so the results are in view (useful on phones, where the panel covers them).
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") menu.open = false;
+    });
+    return input;
+  }
+
   function priceOptions() {
     const symbol = currencyNow() === "USD" ? "$" : "€";
     return PRICES.map((max) => [max, max ? `Under ${symbol}${max}` : "Any price"]);
@@ -165,6 +259,7 @@
     reset.type = "button";
     reset.addEventListener("click", () => {
       state = { ...DEFAULTS };
+      search = "";
       save();
       build();
       listener();
@@ -190,7 +285,8 @@
     const head = make("div", "filters-head");
     head.append(make("p", "filters-heading", "Steam deals"), reset);
 
-    menu.querySelector(".filters-panel").replaceChildren(head, checks, selects);
+    const siteSearch = makeSiteSearch();
+    menu.querySelector(".filters-panel").replaceChildren(head, makeSearch(siteSearch), siteSearch, checks, selects);
     showCount();
   }
 
@@ -212,6 +308,13 @@
     showCount();
     listener();
   }
+
+  // Opening the menu with a mouse puts the cursor in the search (not on touch screens: no surprise keyboard).
+  menu?.addEventListener("toggle", () => {
+    if (menu.open && window.matchMedia("(pointer: fine)").matches) {
+      menu.querySelector(".filters-search")?.focus();
+    }
+  });
 
   // Close the menu on a click outside it, or with Escape.
   document.addEventListener("click", (event) => {
