@@ -12,6 +12,7 @@
      8. Currency switch
      9. Small screens and reduced motion
     10. Game page (game.html)
+    11. "dealium is updating" notice
 
    Class names follow what they are: "steam-price" is the price on a Steam
    tile, "humble-genre" is the genre line on a Humble tile, and so on.
@@ -1332,4 +1333,63 @@ main {
 @media (max-width: 760px) {
   .game-page-hero { grid-template-columns: 1fr; gap: 1.25rem; }
   .game-page-ends { margin-left: 0; }
+}
+
+
+/* 11. "dealium is updating" notice (js/updating.js) ---------------------------------
+   Bottom centre, while GitHub rebuilds the site; then "dealium is updated · Reload". */
+
+.site-updating {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--line-hover);
+  border-radius: 999px;
+  background: #0b0b0b;
+  box-shadow: 0 10px 30px -10px #000;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  animation: site-updating-in 0.3s ease-out;
+}
+.site-updating-text { overflow: hidden; text-overflow: ellipsis; }
+.site-updating-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--lowest-ever);
+}
+.site-updating--running .site-updating-dot { animation: site-updating-pulse 1.4s ease-in-out infinite; }
+.site-updating--done .site-updating-dot { background: var(--new-dot); }
+.site-updating-action {
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--line-hover);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+.site-updating-action:hover,
+.site-updating-action:focus-visible { border-color: var(--text-soft); outline: none; }
+
+@keyframes site-updating-in {
+  from { opacity: 0; transform: translate(-50%, 0.5rem); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes site-updating-pulse {
+  50% { opacity: 0.3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-updating,
+  .site-updating--running .site-updating-dot { animation: none; }
 }

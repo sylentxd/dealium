@@ -1,0 +1,101 @@
+/* dealium: updating.js
+   "dealium is updating": a small notice at the bottom of the page while GitHub rebuilds the site.
+
+   After a push (or the automatic 6-hourly update), GitHub takes a few minutes to rebuild, and until it
+   is done the page shows the previous version. This asks GitHub's public API whether the
+   "Update data and deploy" workflow is running. While it runs, the notice says so (with a rough time
+   left); when it finishes, the notice offers to reload the page.
+
+   GitHub allows 60 of these questions an hour per visitor, so the page asks once when it opens, then
+   every 90 seconds only while an update is running, and not while the tab is hidden. */
+
+(() => {
+  "use strict";
+  const { make } = window.dealium;
+
+  // Keep in step with the repository and .github/workflows/update-and-deploy.yml.
+  const REPO = "sylentxd/dealium";
+  const WORKFLOW = "update-and-deploy.yml";
+  const TYPICAL_MINUTES = 8;          // how long an update usually takes, for "~N min left"
+  const POLL_MS = 90000;
+
+  const API = `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1`;
+  const RUNNING = new Set(["queued", "in_progress", "waiting", "requested", "pending"]);
+
+  let notice = null;
+  let timer = 0;
+  let wasRunning = false;
+  let skipped = false;   // a check was due while the tab was hidden
+
+  /** The latest run of the workflow, or null when GitHub can't be asked (offline, limit reached…). */
+  async function latestRun() {
+    try {
+      const response = await fetch(API, { cache: "no-store", headers: { Accept: "application/vnd.github+json" } });
+      if (!response.ok) return null;
+      const data = await response.json();
+      return data?.workflow_runs?.[0] ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  function show(className, text, action) {
+    if (!notice) {
+      notice = make("div", "site-updating");
+      notice.setAttribute("role", "status");
+      document.body.appendChild(notice);
+    }
+    notice.className = `site-updating ${className}`;
+    notice.replaceChildren(make("span", "site-updating-dot"), make("span", "site-updating-text", text));
+    if (action) notice.appendChild(action);
+  }
+
+  function hide() {
+    notice?.remove();
+    notice = null;
+  }
+
+  function reloadButton() {
+    const button = make("button", "site-updating-action", "Reload");
+    button.type = "button";
+    button.addEventListener("click", () => location.reload());
+    return button;
+  }
+
+  /** "~6 min left", "almost done". */
+  function timeLeft(run) {
+    const started = Date.parse(run.run_started_at || run.created_at);
+    const left = Math.round(TYPICAL_MINUTES - (Date.now() - started) / 60000);
+    return left > 1 ? `~${left} min left` : "almost done";
+  }
+
+  async function check() {
+    clearTimeout(timer);
+    if (document.hidden) { skipped = true; return; }
+    skipped = false;
+    const run = await latestRun();
+    if (!run) return;   // GitHub didn't answer: say nothing
+
+    if (RUNNING.has(run.status)) {
+      wasRunning = true;
+      const what = run.event === "push" ? "New version of dealium on its way" : "Fetching new deals";
+      show("site-updating--running", `${what} · ${timeLeft(run)}`);
+      timer = setTimeout(check, POLL_MS);
+      return;
+    }
+
+    // Finished while this page was open: offer a reload (a failed update changes nothing, so say nothing).
+    if (wasRunning && run.conclusion === "success") {
+      show("site-updating--done", "dealium is updated", reloadButton());
+    } else {
+      hide();
+    }
+  }
+
+  // A check that was due while the tab was hidden runs when the visitor comes back.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && skipped) check();
+  });
+
+  check();
+})();
