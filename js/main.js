@@ -3,7 +3,8 @@
 
 (() => {
   "use strict";
-  const { byId, make, makeLink, formatDate, isDate, countdowns, tiles, currency, seen, filters } = window.dealium;
+  const { byId, make, makeLink, formatDate, isDate, loadData, objectsIn, steamGroupsIn,
+          countdowns, tiles, currency, seen, filters } = window.dealium;
 
   // The footer's "updated … ago" turns red when the data is older than this: two missed automatic
   // updates (every 6 hours) plus some slack, which usually means the update is failing.
@@ -92,19 +93,6 @@
     });
   }
 
-  const isData = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-
-  /** Fresh data.json if it loads; otherwise the copy in data.js (e.g. the page opened by double-click). */
-  async function loadData() {
-    try {
-      const response = await fetch("data.json", { cache: "no-store" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      if (isData(data)) return data;
-    } catch { /* fall back to data.js */ }
-    return isData(window.DEALIUM_DATA) ? window.DEALIUM_DATA : null;
-  }
-
   /** Run one part of the page. If its data is broken, only that part stays empty; the rest still shows. */
   function draw(name, job) {
     try {
@@ -136,16 +124,12 @@
     tiles.fillDealGroups([...otherTiers, ...(data.priceGroups ?? []), ...(data.historicalDeals ?? [])].map(filtered));
   }
 
-  /** A list from the data, or an empty one when it is missing or not a list. */
-  const list = (value) => (Array.isArray(value) ? value : []);
-  const objectsIn = (value) => list(value).filter((item) => item !== null && typeof item === "object");
-
   function showData(data) {
     // Only proper lists of games reach the page, so one malformed section cannot break the others.
     for (const key of ["dealTiers", "priceGroups", "historicalDeals"]) {
-      data[key] = objectsIn(data[key]).map((group) => ({ ...group, games: objectsIn(group.games) }));
+      data[key] = steamGroupsIn({ [key]: data[key] });
     }
-    const steamGroups = [...data.dealTiers, ...data.priceGroups, ...data.historicalDeals];
+    const steamGroups = steamGroupsIn(data);
     const humbleGames = objectsIn(data.humble?.games);
     const epicGames = objectsIn(data.epic?.games);
 

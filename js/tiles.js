@@ -3,10 +3,9 @@
 
 (() => {
   "use strict";
-  const { byId, make, makeLink, isDate, seen } = window.dealium;
+  const { byId, make, makeLink, isDate, seen, steamAppUrl, gamePageUrl, QUICK_LINKS } = window.dealium;
 
   const HUMBLE_URL = "https://www.humblebundle.com/membership";
-  const steamAppUrl = (appid) => `https://store.steampowered.com/app/${encodeURIComponent(appid)}/`;
 
   /**
    * Cover image addresses, tried in order until one loads.
@@ -215,12 +214,7 @@
 
   // --- Quick links: the "⋯" menu in the corner of a Steam tile -----------------------------
   // The tile is a link itself and a link cannot hold other links, so the menu sits next to it in a
-  // wrapper, laid over the tile's bottom right corner.
-  const QUICK_LINKS = [
-    { label: "Price history", site: "isthereanydeal.com", url: (appid) => `https://isthereanydeal.com/steam/app/${appid}/` },
-    { label: "Player stats", site: "SteamDB", url: (appid) => `https://steamdb.info/app/${appid}/` },
-    { label: "Linux and Deck reports", site: "ProtonDB", url: (appid) => `https://www.protondb.com/app/${appid}` },
-  ];
+  // wrapper, laid over the tile's bottom right corner. First item: dealium's own page for the game.
   const MORE_ICON =
     '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor">' +
     '<circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/></svg>';
@@ -234,8 +228,12 @@
     button.appendChild(make("span", "sr-only", `More about ${game.title}`));
 
     const list = make("span", "game-more-menu");
+    const details = make("a", "game-more-item game-more-item--details");
+    details.href = gamePageUrl(game.appid);
+    details.append(make("span", "game-more-label", "All details"), make("span", "game-more-site", "dealium"));
+    list.appendChild(details);
     for (const link of QUICK_LINKS) {
-      const item = makeLink("game-more-item", link.url(encodeURIComponent(game.appid)));
+      const item = makeLink("game-more-item", link.url(game.appid));
       item.append(make("span", "game-more-label", link.label), make("span", "game-more-site", link.site));
       item.addEventListener("click", () => { menu.open = false; });
       list.appendChild(item);
@@ -300,9 +298,12 @@
   }
 
   // Re-fit whenever a title's width changes (window resize, layout changes).
-  // Changing the font size does not change the title's width, so this never loops.
+  // Changing the font size does not change the title's width, so this never loops. The fitting waits
+  // for the next frame: resizing inside the observer's own callback makes browsers log a warning.
   const titleWatcher = "ResizeObserver" in window
-    ? new ResizeObserver((entries) => entries.forEach((entry) => fitTitle(entry.target)))
+    ? new ResizeObserver((entries) => requestAnimationFrame(() => {
+        for (const entry of entries) if (entry.target.isConnected) fitTitle(entry.target);
+      }))
     : null;
 
   /** Watch the titles in `container`; stop watching them before its tiles are thrown away. */
@@ -483,5 +484,9 @@
     byId("store-grid").replaceChildren(...(stores ?? []).map(createStoreTile));
   }
 
-  window.dealium.tiles = { fillGameGrid, fillDealGroups, fillStores, fillEpic, epicKey };
+  window.dealium.tiles = {
+    fillGameGrid, fillDealGroups, fillStores, fillEpic, epicKey,
+    // Also used by the game page:
+    coverImageUrls, makeFallbackImage, makeSteamPrice, makeFactsLine, makeEndsTag,
+  };
 })();

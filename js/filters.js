@@ -8,28 +8,10 @@
 
 (() => {
   "use strict";
-  const { byId, make, memory, seen } = window.dealium;
+  const { byId, make, memory, seen, SEARCH_SITES, searchUrl } = window.dealium;
 
   const STORED = "steamFilters";
   const STORED_SITE = "searchSite";
-
-  // "Search on": the same search on another site. isthereanydeal.com searches every store at once;
-  // the rest are the stores from the Stores section. {q} is the search text. DLGamer has no search
-  // page, so it is not here (isthereanydeal.com covers it).
-  const SEARCH_SITES = [
-    { id: "itad", label: "isthereanydeal.com (all stores)", url: "https://isthereanydeal.com/search/?q={q}" },
-    { id: "steam", label: "Steam", url: "https://store.steampowered.com/search/?term={q}" },
-    { id: "fanatical", label: "Fanatical", url: "https://www.fanatical.com/en/search?search={q}" },
-    { id: "gamesplanet", label: "GamesPlanet", url: "https://us.gamesplanet.com/search?query={q}" },
-    { id: "gamebillet", label: "GameBillet", url: "https://www.gamebillet.com/search?q={q}" },
-    { id: "gog", label: "GOG", url: "https://www.gog.com/en/games?query={q}" },
-    { id: "gamersgate", label: "GamersGate", url: "https://www.gamersgate.com/games/?query={q}" },
-    { id: "wingamestore", label: "WinGameStore", url: "https://www.wingamestore.com/search/?SearchWord={q}" },
-    { id: "indiegala", label: "IndieGala", url: "https://www.indiegala.com/search/{q}" },
-    { id: "gmg", label: "Green Man Gaming", url: "https://www.greenmangaming.com/search?query={q}" },
-    { id: "humble", label: "Humble Store", url: "https://www.humblebundle.com/store/search?search={q}" },
-    { id: "epic", label: "Epic Games Store", url: "https://store.epicgames.com/en-US/browse?q={q}&sortBy=relevancy&sortDir=DESC" },
-  ];
 
   // Broad genres for the menu. A game's genre text ("action RPG", "adventure, casual") matches every
   // genre whose words it contains. Only genres that at least one game on the page matches are offered.
@@ -254,7 +236,7 @@
     const refresh = () => {
       const site = searchSite();
       const text = search.trim();
-      go.href = site.url.replace("{q}", encodeURIComponent(text));
+      go.href = searchUrl(site, text);
       go.title = text ? `Search ${site.label} for "${text}" (new tab)` : "Type a title first";
       go.toggleAttribute("aria-disabled", !text);
       go.tabIndex = text ? 0 : -1;

@@ -11,6 +11,7 @@
      7. Footer bar
      8. Currency switch
      9. Small screens and reduced motion
+    10. Game page (game.html)
 
    Class names follow what they are: "steam-price" is the price on a Steam
    tile, "humble-genre" is the genre line on a Humble tile, and so on.
@@ -1111,4 +1112,175 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
+}
+
+
+/* 10. Game page (game.html) ------------------------------------------------ */
+
+/* "← All deals", top left, level with the currency switch. */
+.back-link {
+  position: fixed;
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+  left: 1.25rem;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  height: calc(1.7rem + 6px);
+  padding: 0 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #000;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: color 0.3s, border-color 0.3s;
+}
+.back-link:hover,
+.back-link:focus-visible { color: var(--text); border-color: var(--line-hover); outline: none; }
+
+.game-page {
+  width: min(100%, 60rem);
+  justify-content: flex-start;
+  gap: 1rem;
+  padding-top: clamp(1rem, 6vh, 3rem);
+}
+.game-page-loading { color: var(--text-muted); font-size: 0.875rem; }
+
+/* Cover on the left, everything else on the right (stacked on narrow screens). */
+.game-page-hero {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+}
+.game-page-cover {
+  position: relative;
+  aspect-ratio: 460 / 215;          /* Steam's header picture */
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--tile-bg);
+}
+.game-page-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.game-page-info { min-width: 0; }
+.game-page-info--alone { width: min(100%, 34rem); text-align: center; }
+.game-page-info--alone .game-page-actions { justify-content: center; }
+.game-page-title {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.game-page-genre {
+  margin: 0.45rem 0 0;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* "-90%   €5.99 / LOWEST EVER   ends in 2d until Mon, 7 Dec, 19:00" */
+.game-page-deal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--tile-bg);
+}
+.game-page-discount {
+  color: #fff;
+  font-size: 2.25rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.game-page-discount--humble { font-size: 1.25rem; font-weight: 500; letter-spacing: 0; }
+.game-page-deal .steam-price-box { align-items: flex-start; }
+.game-page-deal .steam-price { font-size: 1.375rem; }
+.steam-price-note {                 /* "full price on Steam" under a Humble game's price */
+  color: var(--text-soft);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+.game-page-ends {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.game-page-ends-date { color: var(--text-muted); font-size: 0.75rem; }
+
+.game-page-facts { margin-top: 0.9rem; font-size: 0.8125rem; }
+.game-page-sections {
+  margin: 0.75rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* Steam (main button), price history, SteamDB, ProtonDB, copy link. */
+.game-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.game-page-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line-hover);
+  border-radius: 999px;
+  background: #000;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.3s, border-color 0.3s, background 0.3s;
+}
+.game-page-button:hover,
+.game-page-button:focus-visible { color: var(--text); border-color: var(--text-soft); outline: none; }
+.game-page-button--primary {
+  border-color: var(--text);
+  background: var(--text);
+  color: #000;
+  font-weight: 600;
+}
+.game-page-button--primary:hover,
+.game-page-button--primary:focus-visible { background: #fff; color: #000; }
+
+/* "Search other stores": one pill per store. */
+.game-page-stores { width: 100%; }
+.game-page-store-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.game-page-store {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--tile-bg);
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  transition: color 0.3s, border-color 0.3s;
+}
+.game-page-store:hover,
+.game-page-store:focus-visible { color: var(--text); border-color: var(--line-hover); outline: none; }
+
+@media (max-width: 760px) {
+  .game-page-hero { grid-template-columns: 1fr; gap: 1.25rem; }
+  .game-page-ends { margin-left: 0; }
 }
