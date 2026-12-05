@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!--
+  dealium: the link preview picture (assets/preview.png, 1200 x 630), as a web page.
+  Change this file, then make the picture again with a browser screenshot of exactly 1200 x 630, e.g.:
+    msedge --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=5000
+           --screenshot=assets/preview.png scripts/preview/preview.html
+  (Chrome takes the same options.)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geom:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #000; }
+  body {
+    position: relative;
+    font-family: "Geom", system-ui, sans-serif;
+    color: #f2f2f2;
+  }
+
+  /* The logo and the tagline, centred. */
+  .copy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; }
+
+  /* Logo: plain text, "deal" in the site's gold. */
+  .wordmark {
+    margin: 0;
+    font-size: 150px;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+  }
+  .wordmark .hl { color: #f5c542; }
+
+  .tagline {
+    margin: 34px 0 0;
+    color: #a8a8a8;
+    font-size: 46px;
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.15;
+  }
+
+</style>
+</head>
+<body>
+  <div class="copy">
+    <h1 class="wordmark"><span class="hl">deal</span>ium</h1>
+    <p class="tagline">game deals, together</p>
+  </div>
+
+</body>
+</html>

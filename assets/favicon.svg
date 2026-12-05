@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- dealium favicon: the price tag from the logo, white on black -->
+  <rect width="48" height="48" rx="10" fill="#000"/>
+  <g transform="translate(22.1 26.0) scale(0.84) rotate(-45) translate(-24 -24)">
+    <path fill-rule="evenodd" fill="#f2f2f2"
+      d="M4 24 15 11h25a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H15z
+         M11.5 24a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z"/>
+  </g>
+</svg>

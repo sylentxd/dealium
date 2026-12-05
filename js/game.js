@@ -133,9 +133,15 @@
     return deal;
   }
 
+  /** The tab title: "90% off Hades", "Hades in December 2026 Humble Choice", or just the name. */
+  function pageTitle(title, game, humble) {
+    if (humble) return humble.label ? `${title} in ${humble.label} Humble Choice` : `${title} in Humble Choice`;
+    return game.discount != null && Number.isFinite(Number(game.discount)) ? `${game.discount}% off ${title}` : title;
+  }
+
   function showGame(appid, { game, sections, humble }) {
     const title = String(game.title ?? `Steam app ${appid}`);
-    document.title = `${title} - dealium`;
+    document.title = `${pageTitle(title, game, humble)} | dealium`;
     document.querySelector('meta[name="description"]')
       ?.setAttribute("content", `${title} on dealium: price, lowest price ever, reviews, and where else to buy it.`);
 
@@ -167,7 +173,7 @@
 
   /** A Steam game that is not on dealium right now (its sale ended, or it dropped out of a section). */
   function showMissing(appid) {
-    document.title = "Not on sale on dealium - dealium";
+    document.title = "Not on sale | dealium";
     const info = make("div", "game-page-info");
     info.appendChild(make("h1", "game-page-title", "Not in dealium's deals right now"));
     info.appendChild(make("p", "game-page-genre",
@@ -181,7 +187,7 @@
 
   /** A broken link, or no data at all. */
   function showProblem(heading, text) {
-    document.title = "dealium";
+    document.title = "something isn't quite right | dealium";
     const box = make("div", "game-page-info game-page-info--alone");
     box.append(make("h1", "game-page-title", heading), make("p", "game-page-genre", text));
     const back = make("a", "game-page-button game-page-button--primary", "See all deals");
