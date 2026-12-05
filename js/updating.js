@@ -6,6 +6,12 @@
    "Update data and deploy" workflow is running. While it runs, the notice says so (with a rough time
    left); when it finishes, the notice offers to reload the page.
 
+   It also fixes old copies. GitHub Pages lets browsers keep files for 10 minutes, so right after an
+   update a visitor can still get the previous page. The deploy workflow stamps each page with its run
+   id (<meta name="dealium-build">). When GitHub's latest successful run is newer than this page, the
+   page reloads itself once, at an address the browser hasn't cached (?v=<run id>, removed again from
+   the address bar right away).
+
    GitHub allows 60 of these questions an hour per visitor, so the page asks once when it opens, then
    every 90 seconds only while an update is running, and not while the tab is hidden. */
 
@@ -22,7 +28,19 @@
   const API = `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1`;
   const RUNNING = new Set(["queued", "in_progress", "waiting", "requested", "pending"]);
 
+  // This page's build (a run id), or NaN when opened locally ("dev").
+  const BUILD = Number(document.querySelector('meta[name="dealium-build"]')?.content);
+
+  // Back from a fresh reload: tidy the address (keeps ?app= and #filters).
+  const url = new URL(location.href);
+  const freshFor = url.searchParams.get("v");
+  if (freshFor !== null) {
+    url.searchParams.delete("v");
+    history.replaceState(history.state, "", url);
+  }
+
   let notice = null;
+  let opening = true;    // the first check, right as the page opens
   let timer = 0;
   let wasRunning = false;
   let skipped = false;   // a check was due while the tab was hidden
@@ -58,9 +76,19 @@
   function reloadButton() {
     const button = make("button", "site-updating-action", "Reload");
     button.type = "button";
-    button.addEventListener("click", () => location.reload());
+    button.addEventListener("click", () => freshReload(button.dataset.run));
     return button;
   }
+
+  /** Load this page again at an address no cache has (?v=<run id>), so every file is new. */
+  function freshReload(runId) {
+    const fresh = new URL(location.href);
+    fresh.searchParams.set("v", runId || String(Date.now()));
+    location.replace(fresh);
+  }
+
+  /** True when GitHub has a newer successful build than this page. */
+  const isNewer = (run) => Number.isFinite(BUILD) && run.conclusion === "success" && run.id > BUILD;
 
   /** "~6 min left", "almost done". */
   function timeLeft(run) {
@@ -74,7 +102,16 @@
     if (document.hidden) { skipped = true; return; }
     skipped = false;
     const run = await latestRun();
+    const first = opening;
+    opening = false;
     if (!run) return;   // GitHub didn't answer: say nothing
+
+    // Opened from an old copy: reload once, straight away. (Already tried for this run: offer the
+    // button instead, so a slow cache can never cause a reload loop.)
+    if (first && isNewer(run) && freshFor !== String(run.id)) {
+      freshReload(String(run.id));
+      return;
+    }
 
     if (RUNNING.has(run.status)) {
       wasRunning = true;
@@ -85,8 +122,10 @@
     }
 
     // Finished while this page was open: offer a reload (a failed update changes nothing, so say nothing).
-    if (wasRunning && run.conclusion === "success") {
-      show("site-updating--done", "dealium is updated", reloadButton());
+    if ((wasRunning && run.conclusion === "success") || isNewer(run)) {
+      const button = reloadButton();
+      button.dataset.run = String(run.id);
+      show("site-updating--done", "dealium is updated", button);
     } else {
       hide();
     }

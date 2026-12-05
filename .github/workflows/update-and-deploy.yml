@@ -57,6 +57,18 @@ jobs:
           mkdir _site
           cp -r index.html game.html wishlist.html data.json data.js css js assets _site/
 
+      # GitHub Pages lets browsers keep every file for 10 minutes. Stamping the pages with this run's
+      # id, and their CSS and JS links with ?v=<id>, means a new page never runs old CSS or JS, and
+      # lets js/updating.js tell when a page came out of an old cache.
+      - name: Stamp the build
+        run: |
+          sed -i -E \
+            -e 's/(name="dealium-build" content=")dev"/\1'"$GITHUB_RUN_ID"'"/' \
+            -e 's/(href="css\/[^"?]+\.css)"/\1?v='"$GITHUB_RUN_ID"'"/g' \
+            -e 's/(src="(js\/[^"?]+|data)\.js)"/\1?v='"$GITHUB_RUN_ID"'"/g' \
+            _site/*.html
+          grep -c "v=$GITHUB_RUN_ID" _site/*.html
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
