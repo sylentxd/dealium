@@ -367,6 +367,16 @@ main {
   background: var(--tile-bg-hover);
 }
 
+/* On the visitor's Steam wishlist (js/wishlist.js): a gold outline and a heart before the title. */
+.game--wishlisted,
+.game--wishlisted:hover,
+.game--wishlisted:focus-visible,
+.game-wrap:hover > .game--wishlisted { border-color: color-mix(in srgb, var(--lowest-ever) 70%, transparent); }
+.game-wish {
+  margin-right: 0.35em;
+  color: var(--lowest-ever);
+}
+
 .game-art {
   position: absolute;
   inset: 0;
@@ -1071,6 +1081,45 @@ main {
   cursor: pointer;
 }
 .filters-reset:hover { color: var(--text); }
+
+/* "Your Steam wishlist", at the bottom of the menu (only when the wishlist helper is set up). */
+.filters-wishlist {
+  display: grid;
+  gap: 0.45rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+.filters-wishlist-heading { margin: 0; color: var(--text-muted); font-size: 0.6875rem; }
+.filters-wishlist-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+.filters-wishlist-form .filters-reset:disabled { cursor: default; text-decoration: none; }
+.filters-wishlist-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+}
+.filters-wishlist-line span { margin-right: auto; }
+.filters-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.6875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.filters-link:hover { color: var(--text); }
+.filters-wishlist-note { margin: 0.3rem 0 0; color: var(--text-muted); font-size: 0.6875rem; line-height: 1.4; }
+.filters-wishlist-note--error { color: var(--ends-soon); }
 
 /* Shown in a section when the filters leave it empty. */
 .grid-empty {

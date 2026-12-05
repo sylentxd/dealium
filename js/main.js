@@ -151,6 +151,11 @@
         if (data.humble.label) byId("humble-title").textContent = `In ${data.humble.label} Humble Choice`;
         currency.setHumbleGames(humbleGames);
       });
+      // Humble tiles show the wishlist hearts too (the Filter menu redraws the Steam sections itself).
+      document.addEventListener("dealium:wishlist", () => draw("Humble Choice", () => {
+        tiles.fillGameGrid(byId("humble-games"), humbleGames, "humble");
+        currency.apply();
+      }));
     }
 
     draw("the Epic free games", () => tiles.fillEpic(epicGames));

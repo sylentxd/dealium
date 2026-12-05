@@ -209,6 +209,7 @@
 
     tile.append(top, info);
     addNewDot(tile, game.appid);
+    markWishlisted(tile, game);
     return kind === "steam" && game.appid ? withQuickLinks(tile, game) : tile;
   }
 
@@ -271,6 +272,16 @@
     dot.title = "New since your last visit";
     dot.appendChild(make("span", "sr-only", "New since your last visit"));
     tile.appendChild(dot);
+  }
+
+  /** A gold outline and a heart before the title when the game is on the visitor's Steam wishlist. */
+  function markWishlisted(tile, game) {
+    if (!game.appid || !window.dealium.wishlist?.has(game.appid)) return;
+    tile.classList.add("game--wishlisted");
+    const heart = make("span", "game-wish", "♥");
+    heart.title = "On your Steam wishlist";
+    heart.setAttribute("aria-label", "On your Steam wishlist");
+    tile.querySelector(".game-title")?.prepend(heart);
   }
 
   /** Fill a grid with tiles. With no games and an `emptyNote`, the grid shows that note instead. */
