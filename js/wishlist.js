@@ -1,7 +1,8 @@
 /* dealium: wishlist.js
    The visitor's Steam wishlist, shared by the pages:
    - the main page puts a heart on tiles of wishlisted games, and shows the "♥ Wishlist" button;
-   - wishlist.html (js/wishlist-page.js) shows the whole wishlist with today's prices.
+   - wishlist.html (js/wishlist-page.js) shows the whole wishlist with today's prices;
+   - game.html asks the same helper for more about a game (tags, developer, languages, screenshots).
 
    The visitor gives their Steam profile link once, on wishlist.html. The wishlist helper
    (worker/wishlist.js, a Cloudflare Worker) asks Steam for that profile's wishlist. The browser keeps
@@ -73,6 +74,21 @@
   /** The wishlist with names and prices, for wishlist.html. Also refreshes the stored game ids. */
   const details = (profile, currency) => request(String(profile ?? "").trim(), { details: true, currency });
 
+  /**
+   * More about one game from Steam (tags, description, developer, languages, screenshots…), through
+   * the same helper, for the game page. Resolves to null when it can't be had.
+   */
+  async function game(appid, currency = "EUR") {
+    if (!WISHLIST_API) return null;
+    try {
+      const params = new URLSearchParams({ appid: String(appid), cc: currency === "USD" ? "US" : "DE" });
+      const response = await fetch(`${WISHLIST_API}/game?${params}`);
+      return response.ok ? await response.json() : null;
+    } catch {
+      return null;
+    }
+  }
+
   /** Remove the profile and the list from this browser. */
   function forget() {
     saved = null;
@@ -100,5 +116,6 @@
     profile: () => saved?.profile ?? "",
     details,
     forget,
+    game,
   };
 })();

@@ -1,14 +1,16 @@
 /* dealium: game.js
    The page for one game: game.html?app=990080. Everything dealium knows about that Steam game
    (price, lowest price ever, when the discount ends, reviews, achievements, Steam Deck), with links
-   to Steam, its price history, and a search for it on the other stores.
-   Opened from "All details" in the "⋯" menu on every Steam tile. */
+   to Steam, its price history, and a search for it on the other stores. Under that, more from Steam
+   itself through the wishlist helper (worker/wishlist.js): all its tags, the description, developer
+   and publisher, release date, platforms, age rating, features, languages and screenshots.
+   Opened from the "Details" button (and "All details" in the "⋯" menu) on every Steam tile. */
 
 (() => {
   "use strict";
   const {
     byId, make, makeLink, isDate, loadData, objectsIn, steamGroupsIn,
-    steamAppUrl, QUICK_LINKS, SEARCH_SITES, searchUrl, tiles, currency,
+    steamAppUrl, QUICK_LINKS, SEARCH_SITES, searchUrl, tiles, currency, wishlist,
   } = window.dealium;
 
   const HUMBLE_URL = "https://www.humblebundle.com/membership";
@@ -89,6 +91,88 @@
     return actions;
   }
 
+  // --- More from Steam (through the wishlist helper) --------------------------------------------
+
+  const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric" });
+
+  /** A row of small labels ("Open World", "RPG", …). */
+  function makeChips(names, className = "") {
+    const list = make("ul", `game-page-chips ${className}`.trim());
+    for (const name of names) list.appendChild(make("li", "game-page-chip", name));
+    return list;
+  }
+
+  /** One "label: value" pair of the details list (skipped when there is no value). */
+  function addDetail(list, label, value) {
+    if (!value || (Array.isArray(value) && !value.length)) return;
+    list.append(make("dt", "", label), make("dd", "", Array.isArray(value) ? value.join(", ") : value));
+  }
+
+  function block(title, ...children) {
+    const part = make("section", "game-page-block");
+    part.appendChild(make("h2", "section-title", title));
+    part.append(...children);
+    return part;
+  }
+
+  /** The sections built from Steam's answer. */
+  function makeSteamDetails(info) {
+    const parts = [];
+    if (info.description) parts.push(block("About", make("p", "game-page-about", info.description)));
+    if (info.tags?.length) parts.push(block("Tags", makeChips(info.tags)));
+
+    const list = make("dl", "game-page-details");
+    addDetail(list, "Developer", info.developers);
+    addDetail(list, "Publisher", info.publishers);
+    addDetail(list, "Series", info.franchises);
+    const released = info.comingSoon
+      ? (info.releaseNote || (info.released ? `Coming ${dateFormat.format(new Date(info.released))}` : "Coming soon"))
+      : info.released ? dateFormat.format(new Date(info.released)) : null;
+    addDetail(list, "Released", released && info.earlyAccess ? `${released} (Early Access)` : released);
+    addDetail(list, "Platforms", [info.platforms?.windows && "Windows", info.platforms?.mac && "macOS",
+      info.platforms?.linux && "Linux / SteamOS"].filter(Boolean));
+    addDetail(list, "Steam Deck", info.deck);
+    addDetail(list, "Age rating", info.ageRating
+      ? info.ageRating + (info.ageNotes?.length ? ` (${info.ageNotes.join(", ")})` : "") : null);
+    if (info.reviews?.count) {
+      addDetail(list, "All reviews", `${info.reviews.label}, ${info.reviews.percent}% of ${info.reviews.count.toLocaleString()}`);
+    }
+    if (list.children.length) parts.push(block("Details", list));
+
+    if (info.features?.length) parts.push(block("Features", makeChips(info.features, "game-page-chips--quiet")));
+
+    if (info.languages?.length) {
+      const voiced = info.languages.filter((language) => language.audio).map((language) => language.name);
+      const text = make("p", "game-page-languages");
+      text.append(make("span", "", info.languages.map((language) => language.name).join(", ")));
+      if (voiced.length) text.append(make("span", "game-page-languages-audio", `Full audio: ${voiced.join(", ")}`));
+      parts.push(block(`Languages (${info.languages.length})`, text));
+    }
+
+    if (info.screenshots?.length) {
+      const shots = make("div", "game-page-shots");
+      for (const url of info.screenshots) {
+        const link = makeLink("game-page-shot", url.replace(".600x338.jpg", ".1920x1080.jpg"));
+        const image = make("img");
+        image.src = url;
+        image.alt = "";
+        image.loading = "lazy";
+        link.appendChild(image);
+        shots.appendChild(link);
+      }
+      parts.push(block("Screenshots", shots));
+    }
+    return parts;
+  }
+
+  /** Ask Steam (through the helper) and fill `container`; it stays empty when that fails. */
+  async function fillSteamDetails(container, appid) {
+    if (!wishlist?.enabled) return;
+    container.appendChild(make("p", "game-page-loading", "Loading more from Steam…"));
+    const info = await wishlist.game(appid, currency.current());
+    container.replaceChildren(...(info ? makeSteamDetails(info) : []));
+  }
+
   /** "Search other stores": the title on each store's own search page. */
   function makeStoreSearch(title) {
     const section = make("section", "game-page-stores");
@@ -167,7 +251,9 @@
 
     const hero = make("article", "game-page-hero");
     hero.append(makeCover(game), info);
-    page.replaceChildren(hero, makeStoreSearch(title));
+    const steam = make("div", "game-page-steam");
+    page.replaceChildren(hero, steam, makeStoreSearch(title));
+    fillSteamDetails(steam, appid);
     currency.apply();
   }
 
@@ -182,7 +268,9 @@
 
     const hero = make("article", "game-page-hero");
     hero.append(makeCover({ appid }), info);
-    page.replaceChildren(hero);
+    const steam = make("div", "game-page-steam");
+    page.replaceChildren(hero, steam);
+    fillSteamDetails(steam, appid);
   }
 
   /** A broken link, or no data at all. */

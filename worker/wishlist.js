@@ -13,6 +13,13 @@
            price/original are in euros or dollars (null when Steam sells no copy, e.g. not released yet);
            discount is 0 when the game is not on sale; endsAt is when the discount ends (or null).
 
+     GET /game?appid=990080&cc=DE
+       200 { "appid", "name", "description", "tags": ["Open World", …], "developers", "publishers",
+             "franchises", "released", "comingSoon", "platforms": { "windows", "mac", "linux" },
+             "deck": "Verified" | "Playable" | "Unsupported" | null, "ageRating", "features": [...],
+             "languages": [{ "name", "audio", "subtitles" }], "screenshots": [urls], "reviews" }
+           More about one game, for dealium's game page (game.html).
+
      400 { "error": "…" }  the profile could not be read
      404 { "error": "…" }  no such profile
      502 { "error": "…" }  Steam did not answer
@@ -35,6 +42,7 @@ export default {
     if (request.method !== "GET") return reply({ error: "Only GET is supported." }, 405, cors);
 
     const url = new URL(request.url);
+    if (url.pathname === "/game") return gameDetails(url, ctx, cors);
     if (url.pathname !== "/wishlist") return reply({ error: "Not found." }, 404, cors);
 
     const profile = (url.searchParams.get("profile") ?? "").trim().slice(0, 200);
@@ -59,15 +67,15 @@ export default {
   },
 };
 
-/** A value from the Worker's cache, or made by `make` and kept for 10 minutes. */
-async function cached(ctx, key, make) {
+/** A value from the Worker's cache, or made by `make` and kept for `seconds` (10 minutes by default). */
+async function cached(ctx, key, make, seconds = CACHE_SECONDS) {
   const cache = caches.default;
   const cacheKey = new Request(`https://wishlist.cache/${key}`);
   const hit = await cache.match(cacheKey);
   if (hit) return hit.json();
   const value = await make();
   ctx.waitUntil(cache.put(cacheKey, new Response(JSON.stringify(value), {
-    headers: { "Cache-Control": `max-age=${CACHE_SECONDS}` },
+    headers: { "Cache-Control": `max-age=${seconds}` },
   })));
   return value;
 }
@@ -151,6 +159,106 @@ function toItem(appid, item) {
     endsAt: ends ? new Date(ends * 1000).toISOString() : null,
     free: Boolean(item.is_free) || price === 0,
     comingSoon: Boolean(item.release?.is_coming_soon),
+  };
+}
+
+// --- /game: more about one game ---------------------------------------------------------------
+
+const DAY = 24 * 3600;
+const DECK = { 1: "Unsupported", 2: "Playable", 3: "Verified" };
+
+// Steam's language numbers (ELanguage) and their names.
+const LANGUAGES = [
+  "English", "German", "French", "Italian", "Korean", "Spanish (Spain)", "Simplified Chinese",
+  "Traditional Chinese", "Russian", "Thai", "Japanese", "Portuguese (Portugal)", "Polish", "Danish",
+  "Dutch", "Finnish", "Norwegian", "Swedish", "Hungarian", "Czech", "Romanian", "Turkish", "Arabic",
+  "Portuguese (Brazil)", "Bulgarian", "Greek", "Ukrainian", "Spanish (Latin America)", "Vietnamese",
+  "Indonesian",
+];
+
+async function gameDetails(url, ctx, cors) {
+  const appid = Number(url.searchParams.get("appid"));
+  if (!Number.isInteger(appid) || appid <= 0) return reply({ error: "No game in the request." }, 400, cors);
+  const cc = CURRENCIES[url.searchParams.get("cc")] ? url.searchParams.get("cc") : "DE";
+  try {
+    const game = await cached(ctx, `game/${appid}/${cc}`, () => fetchGame(appid, cc, ctx), 6 * 3600);
+    if (!game) return reply({ error: "Steam has no store page for this game." }, 404, cors);
+    return reply(game, 200, { ...cors, "Cache-Control": "public, max-age=3600" });
+  } catch (error) {
+    console.error(error);
+    return reply({ error: "Steam did not answer. Try again in a minute." }, 502, cors);
+  }
+}
+
+/** Steam's names for its tag and feature numbers (they rarely change: kept for a day). */
+const tagNames = (ctx) => cached(ctx, "tag-names", async () => {
+  const response = await fetch(`${STEAM_API}/IStoreService/GetTagList/v1/?language=english`);
+  if (!response.ok) throw new Error(`GetTagList: HTTP ${response.status}`);
+  const tags = (await response.json())?.response?.tags ?? [];
+  return Object.fromEntries(tags.map((tag) => [tag.tagid, tag.name]));
+}, DAY);
+
+const featureNames = (ctx) => cached(ctx, "feature-names", async () => {
+  const response = await fetch(`${STEAM_API}/IStoreBrowseService/GetStoreCategories/v1/?language=english`);
+  if (!response.ok) throw new Error(`GetStoreCategories: HTTP ${response.status}`);
+  const categories = (await response.json())?.response?.categories ?? [];
+  return Object.fromEntries(categories.map((item) => [item.categoryid, item.display_name]));
+}, DAY);
+
+async function fetchGame(appid, cc, ctx) {
+  const input = {
+    ids: [{ appid }],
+    context: { language: "english", country_code: cc },
+    data_request: {
+      include_basic_info: true, include_tag_count: 40, include_release: true, include_platforms: true,
+      include_ratings: true, include_screenshots: true, include_supported_languages: true, include_reviews: true,
+    },
+  };
+  const [response, tags, features] = await Promise.all([
+    fetch(`${STEAM_API}/IStoreBrowseService/GetItems/v1/?` + new URLSearchParams({ input_json: JSON.stringify(input) })),
+    tagNames(ctx),
+    featureNames(ctx),
+  ]);
+  if (!response.ok) throw new Error(`GetItems: HTTP ${response.status}`);
+  const item = (await response.json())?.response?.store_items?.[0];
+  if (!item || item.success !== 1) return null;
+
+  const names = (list) => (list ?? []).map((entry) => entry?.name).filter(Boolean);
+  const release = item.release ?? {};
+  const platforms = item.platforms ?? {};
+  const rating = item.game_rating ?? {};
+  const agency = /game_ratings\/([A-Za-z]+)\//.exec(rating.image_url ?? "")?.[1];
+  const categories = item.categories ?? {};
+  const reviews = item.reviews?.summary_filtered;
+
+  return {
+    appid,
+    name: String(item.name ?? ""),
+    description: String(item.basic_info?.short_description ?? ""),
+    tags: (item.tagids ?? []).map((id) => tags[id]).filter(Boolean),
+    developers: names(item.basic_info?.developers),
+    publishers: names(item.basic_info?.publishers),
+    franchises: names(item.basic_info?.franchises),
+    released: release.steam_release_date ? new Date(release.steam_release_date * 1000).toISOString() : null,
+    comingSoon: Boolean(release.is_coming_soon),
+    releaseNote: release.custom_release_date_message ?? null,
+    earlyAccess: Boolean(release.is_early_access),
+    platforms: { windows: Boolean(platforms.windows), mac: Boolean(platforms.mac), linux: Boolean(platforms.steamos_linux) },
+    deck: DECK[platforms.steam_deck_compat_category] ?? null,
+    ageRating: rating.rating ? `${agency && agency !== "default" ? `${agency} ` : ""}${rating.rating}` : null,
+    ageNotes: Array.isArray(rating.descriptors) ? rating.descriptors : [],
+    features: [
+      ...(categories.supported_player_categoryids ?? []),
+      ...(categories.feature_categoryids ?? []),
+      ...(categories.controller_categoryids ?? []),
+    ].map((id) => features[id]).filter((name, index, all) => name && all.indexOf(name) === index),
+    languages: (item.supported_languages ?? [])
+      .filter((entry) => entry.supported && LANGUAGES[entry.elanguage])
+      .map((entry) => ({ name: LANGUAGES[entry.elanguage], audio: Boolean(entry.full_audio), subtitles: Boolean(entry.subtitles) })),
+    screenshots: (item.screenshots?.all_ages_screenshots ?? [])
+      .slice(0, 8)
+      .map((shot) => IMAGE_BASE + String(shot.filename).replace(/\.jpg(\?|$)/, ".600x338.jpg$1")),
+    reviews: reviews ? { label: reviews.review_score_label, percent: reviews.percent_positive, count: reviews.review_count } : null,
   };
 }
 

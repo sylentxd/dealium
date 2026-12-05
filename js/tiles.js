@@ -213,15 +213,28 @@
     return kind === "steam" && game.appid ? withQuickLinks(tile, game) : tile;
   }
 
-  // --- Quick links: the "⋯" menu in the corner of a Steam tile -----------------------------
-  // The tile is a link itself and a link cannot hold other links, so the menu sits next to it in a
-  // wrapper, laid over the tile's bottom right corner. First item: dealium's own page for the game.
+  // --- Details button and quick links: the "ⓘ" and "⋯" in the corner of a Steam tile ---------
+  // The tile is a link itself and a link cannot hold other links, so both sit next to it in a wrapper,
+  // laid over the tile's bottom right corner. "ⓘ" opens dealium's own page for the game; "⋯" lists
+  // the game on other sites.
   const MORE_ICON =
     '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor">' +
     '<circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/></svg>';
 
+  const INFO_ICON =
+    '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">' +
+    '<circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v4" stroke-linecap="round"/>' +
+    '<circle cx="8" cy="4.9" r="0.85" fill="currentColor" stroke="none"/></svg>';
+
   function withQuickLinks(tile, game) {
     const wrap = make("div", "game-wrap");
+
+    const info = make("a", "game-details-button");
+    info.href = gamePageUrl(game.appid);
+    info.innerHTML = INFO_ICON;
+    info.title = "Details";
+    info.appendChild(make("span", "sr-only", `Details about ${game.title}`));
+
     const menu = make("details", "game-more");
     const button = make("summary", "game-more-button");
     button.innerHTML = MORE_ICON;
@@ -229,10 +242,6 @@
     button.appendChild(make("span", "sr-only", `More about ${game.title}`));
 
     const list = make("span", "game-more-menu");
-    const details = make("a", "game-more-item game-more-item--details");
-    details.href = gamePageUrl(game.appid);
-    details.append(make("span", "game-more-label", "All details"), make("span", "game-more-site", "dealium"));
-    list.appendChild(details);
     for (const link of QUICK_LINKS) {
       const item = makeLink("game-more-item", link.url(game.appid));
       item.append(make("span", "game-more-label", link.label), make("span", "game-more-site", link.site));
@@ -247,7 +256,7 @@
       for (const other of document.querySelectorAll(".game-more[open]")) if (other !== menu) other.open = false;
     });
 
-    wrap.append(tile, menu);
+    wrap.append(tile, info, menu);
     return wrap;
   }
 

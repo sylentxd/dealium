@@ -14,6 +14,7 @@
     10. Game page (game.html)
     11. "dealium is updating" notice
     12. Wishlist page (wishlist.html)
+    13. Game page: more from Steam
 
    Class names follow what they are: "steam-price" is the price on a Steam
    tile, "humble-genre" is the genre line on a Humble tile, and so on.
@@ -417,14 +418,35 @@ main {
 .game:focus-visible::after,
 .game-wrap:hover > .game::after { opacity: 0.6; }
 
-/* A Steam tile with its "⋯" menu (quick links) over the bottom right corner. */
+/* A Steam tile with its "ⓘ" (details page) above its "⋯" menu (quick links), in the bottom right corner. */
 .game-wrap {
   position: relative;
   display: flex;
   min-width: 0;
 }
 .game-wrap > .game { flex: 1; min-width: 0; }
-.game-wrap > .game .game-review { padding-right: 1.6rem; }   /* room for the button */
+.game-wrap > .game .game-review { padding-right: 1.6rem; }   /* room for "⋯" */
+.game-wrap > .game .steam-genre { padding-right: 1.6rem; }    /* room for "ⓘ" */
+.game-details-button {
+  position: absolute;
+  right: calc(0.6rem + 2px);
+  bottom: calc(0.6rem + 2px + 1.7rem);   /* just above "⋯" */
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  color: var(--text-soft);
+  filter: drop-shadow(0 0 3px #000);
+  transition: background 0.3s, color 0.3s;
+}
+.game-details-button:hover,
+.game-details-button:focus-visible {
+  background: rgba(0, 0, 0, 0.75);
+  color: var(--text);
+  outline: none;
+}
 .game-more {
   position: absolute;
   right: calc(0.6rem + 2px);
@@ -1471,4 +1493,56 @@ main {
   .wishlist-form { grid-template-columns: minmax(0, 1fr); }
   .wishlist-row { grid-template-columns: 4rem minmax(0, 1fr) auto; gap: 0.7rem; }
   .wishlist-row-art { width: 4rem; }
+}
+
+
+/* 13. Game page: more from Steam (tags, details, languages, screenshots) ------------- */
+
+.game-page-steam { width: 100%; display: grid; gap: 0.5rem; }
+.game-page-steam:empty { display: none; }
+.game-page-block .section-title { margin: 1.5rem 0 0.75rem; }
+.game-page-about { max-width: 46rem; margin: 0; color: var(--text-soft); font-size: 0.95rem; line-height: 1.55; }
+
+.game-page-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.game-page-chip {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line-hover);
+  border-radius: 999px;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+}
+.game-page-chips--quiet .game-page-chip { border-color: var(--line); color: var(--text-muted); }
+
+.game-page-details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.45rem 1.5rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.game-page-details dt { color: var(--text-muted); }
+.game-page-details dd { margin: 0; color: var(--text-soft); }
+
+.game-page-languages { display: grid; gap: 0.4rem; margin: 0; color: var(--text-soft); font-size: 0.8125rem; line-height: 1.55; }
+.game-page-languages-audio { color: var(--text-muted); }
+
+.game-page-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.5rem;
+}
+.game-page-shot {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  transition: border-color 0.3s;
+}
+.game-page-shot:hover,
+.game-page-shot:focus-visible { border-color: var(--line-hover); outline: none; }
+.game-page-shot img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #111; }
+
+@media (max-width: 760px) {
+  .game-page-details { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+  .game-page-details dd { margin-bottom: 0.5rem; }
 }
