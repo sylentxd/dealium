@@ -1519,7 +1519,7 @@ main {
 .game-page-block .section-title { margin: 1.5rem 0 0.75rem; }
 .game-page-about { max-width: 46rem; margin: 0; color: var(--text-soft); font-size: 0.95rem; line-height: 1.55; }
 
-.game-page-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.game-page-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; user-select: none; -webkit-user-select: none; }
 .game-page-chip {
   padding: 0.3rem 0.7rem;
   border: 1px solid var(--line-hover);
@@ -1528,6 +1528,16 @@ main {
   font-size: 0.8125rem;
 }
 .game-page-chips--quiet .game-page-chip { border-color: var(--line); color: var(--text-muted); }
+.game-page-chip--icon { display: inline-flex; align-items: center; gap: 0.4rem; }
+.game-page-chip-icon { width: 0.95rem; height: 0.95rem; flex: none; }
+.game-page-chips--quiet .game-page-chip--highlight {
+  border-color: color-mix(in srgb, var(--feature-colour) 45%, transparent);
+  background: color-mix(in srgb, var(--feature-colour) 8%, transparent);
+  color: var(--feature-colour);
+}
+.game-page-chips--links .game-page-chip { display: inline-block; text-decoration: none; transition: color 0.2s, border-color 0.2s; }
+.game-page-chips--links .game-page-chip:hover,
+.game-page-chips--links .game-page-chip:focus-visible { color: var(--text); border-color: var(--text-soft); outline: none; }
 
 .game-page-details {
   display: grid;
@@ -1596,10 +1606,45 @@ main {
 .game-page-achievement-description { color: var(--text-muted); font-size: 0.75rem; line-height: 1.4; }
 .game-page-achievement-percent { color: var(--text-soft); font-size: 0.8125rem; font-variant-numeric: tabular-nums; cursor: help; }
 .game-page-achievement-percent--rare { color: var(--lowest-ever); }
-.game-page-achievements-more { margin-top: 0.75rem; }
+.game-page-achievements-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0; }
+.game-page-achievements-links:empty { display: none; }
+.game-page-button--tsa { gap: 0.4rem; border-color: rgba(255, 140, 66, 0.45); background: rgba(255, 140, 66, 0.08); color: #ff8c42; }
+.game-page-button--tsa:hover,
+.game-page-button--tsa:focus-visible { border-color: #ff8c42; color: #ffb37a; }
+.game-page-button-icon { width: 1rem; height: 1rem; flex: none; }
 
-.game-page-languages { display: grid; gap: 0.4rem; margin: 0; color: var(--text-soft); font-size: 0.8125rem; line-height: 1.55; }
-.game-page-languages-audio { color: var(--text-muted); }
+/* Hidden achievements: blurred until clicked. */
+.game-page-achievement--secret { position: relative; cursor: pointer; }
+.game-page-achievement--secret > * { filter: blur(6px); user-select: none; }
+.game-page-achievement--secret::after {
+  content: "Hidden achievement · click to reveal";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+}
+.game-page-achievement--secret:hover,
+.game-page-achievement--secret:focus-visible { border-color: var(--line-hover); outline: none; }
+
+.game-page-languages { display: grid; gap: 0.6rem; margin: 0; color: var(--text-soft); font-size: 0.8125rem; line-height: 1.55; }
+.game-page-languages-audio { display: grid; gap: 0.3rem; color: var(--text-muted); }
+.game-page-language-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; user-select: none; -webkit-user-select: none; }
+.game-page-language {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+.game-page-language--highlight { border-color: rgba(96, 165, 250, 0.45); background: rgba(96, 165, 250, 0.08); color: #60a5fa; }
+.game-page-flag { width: 1.2rem; height: 0.85rem; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
 
 .game-page-shots {
   display: grid;

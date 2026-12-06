@@ -103,6 +103,151 @@
     return list;
   }
 
+  /** Tags as chips that open Steam's page for that tag. */
+  function makeTagLinks(names) {
+    const list = make("ul", "game-page-chips game-page-chips--links");
+    for (const name of names) {
+      const item = make("li");
+      const link = makeLink("game-page-chip", `https://store.steampowered.com/tags/en/${encodeURIComponent(name)}/`);
+      link.textContent = name;
+      item.appendChild(link);
+      list.appendChild(item);
+    }
+    return list;
+  }
+
+  // --- Feature icons: simple line icons (24×24, drawn with the text colour) ---------------------
+
+  const ICON_PATHS = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a7 7 0 0 1 4 6.5"/>',
+    swords: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5 14 2h3v3l-4.5 4.5M5 14l-2 2 4 4 2-2"/>',
+    split: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 4v13M8 21h8"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    gamepad: '<path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 15h-4l-1 .6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4Z"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".5"/><circle cx="18" cy="13.5" r=".5"/>',
+    trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/>',
+    cards: '<rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>',
+    wrench: '<path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 6.7-6.7M14.7 6.3 13 4.6a4 4 0 0 0-5.6 5.6L3 14.6V18h3.4l4.4-4.4"/>',
+    cloud: '<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18H7Z"/>',
+    cast: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M9 10.5a4 4 0 0 1 6 0M11 13a1.5 1.5 0 0 1 2 0"/>',
+    cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6"/>',
+    captions: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>',
+    pencil: '<path d="M16 3l5 5L8 21H3v-5L16 3Z"/>',
+    shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    home: '<path d="M3 11 12 3l9 8M5 9.5V21h14V9.5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    vr: '<path d="M3 8h18v8h-5l-2-3h-4l-2 3H3V8Z"/>',
+    keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    mouse: '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v3"/>',
+    sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    sound: '<path d="M4 9h4l5-4v14l-5-4H4V9Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+    save: '<path d="M5 3h11l4 4v14H4V3h1Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2ZM10 21h4"/>',
+    dot: '<circle cx="12" cy="12" r="3"/>',
+  };
+
+  // First match wins, so the more specific words come first.
+  const FEATURE_ICONS = [
+    [/\bvr\b|tracked/i, "vr"],
+    [/split screen|shared/i, "split"],
+    [/pvp/i, "swords"],
+    [/co-op/i, "users"],
+    [/cross-platform|mmo/i, "globe"],
+    [/multi-player|multiplayer/i, "users"],
+    [/single-player/i, "user"],
+    [/controller/i, "gamepad"],
+    [/achievement/i, "trophy"],
+    [/trading card|collectible/i, "cards"],
+    [/workshop|sdk/i, "wrench"],
+    [/level editor/i, "pencil"],
+    [/cloud/i, "cloud"],
+    [/remote play/i, "cast"],
+    [/purchase|dlc|downloadable/i, "cart"],
+    [/caption|subtitle|commentary|speech-to-text/i, "captions"],
+    [/anti-cheat/i, "shield"],
+    [/stats|leaderboard/i, "chart"],
+    [/family/i, "home"],
+    [/timeline|timed input/i, "clock"],
+    [/hdr/i, "sun"],
+    [/keyboard/i, "keyboard"],
+    [/mouse/i, "mouse"],
+    [/sound|volume|narrated|text-to-speech/i, "sound"],
+    [/save/i, "save"],
+    [/notification/i, "bell"],
+    [/text size|color|colour|camera|difficulty/i, "sliders"],
+  ];
+
+  // The features worth noticing, each highlighted in its own colour (first match wins).
+  const FEATURE_HIGHLIGHTS = [
+    [/^steam cloud$/i, "#66c0f4"],                   // sky blue
+    [/^full controller support$/i, "#4cd964"],      // green
+    [/^steam achievements$/i, "#f5c542"],           // gold
+    [/^online co-op$/i, "#c084fc"],                 // violet
+    [/^cross-platform multiplayer$/i, "#2dd4bf"],   // teal
+    [/^remote play together$/i, "#ff8a65"],         // coral
+    [/^family sharing$/i, "#f472b6"],               // pink
+    [/^steam workshop$/i, "#a3e635"],               // lime
+  ];
+
+  const featureHighlight = (name) => FEATURE_HIGHLIGHTS.find(([pattern]) => pattern.test(name))?.[1] ?? null;
+
+  function featureIcon(name) {
+    const key = FEATURE_ICONS.find(([pattern]) => pattern.test(name))?.[1] ?? "dot";
+    return `<svg class="game-page-chip-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" ` +
+      `stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[key]}</svg>`;
+  }
+
+  /** Features as quiet chips, each with a small icon for what it is. */
+  function makeFeatureChips(names) {
+    const list = make("ul", "game-page-chips game-page-chips--quiet");
+    // The highlighted ones lead, in Steam's order; the rest follow.
+    const sorted = [...names.filter(featureHighlight), ...names.filter((name) => !featureHighlight(name))];
+    for (const name of sorted) {
+      const chip = make("li", "game-page-chip game-page-chip--icon");
+      chip.innerHTML = featureIcon(name);   // a fixed icon from ICON_PATHS, never Steam's text
+      chip.append(name);
+      const colour = featureHighlight(name);
+      if (colour) {
+        chip.classList.add("game-page-chip--highlight");
+        chip.style.setProperty("--feature-colour", colour);
+      }
+      list.appendChild(chip);
+    }
+    return list;
+  }
+
+  // Each of Steam's languages and the flag shown with it (assets/flags/<code>.svg).
+  const LANGUAGE_FLAGS = {
+    "English": "gb", "German": "de", "French": "fr", "Italian": "it", "Korean": "kr",
+    "Spanish (Spain)": "es", "Simplified Chinese": "cn", "Traditional Chinese": "tw", "Russian": "ru",
+    "Thai": "th", "Japanese": "jp", "Portuguese (Portugal)": "pt", "Polish": "pl", "Danish": "dk",
+    "Dutch": "nl", "Finnish": "fi", "Norwegian": "no", "Swedish": "se", "Hungarian": "hu", "Czech": "cz",
+    "Romanian": "ro", "Turkish": "tr", "Arabic": "sa", "Portuguese (Brazil)": "br", "Bulgarian": "bg",
+    "Greek": "gr", "Ukrainian": "ua", "Spanish (Latin America)": "mx", "Vietnamese": "vn", "Indonesian": "id",
+  };
+
+  /** Languages as a wrapping row, each with its flag. */
+  function makeLanguageList(names) {
+    const list = make("ul", "game-page-language-list");
+    for (const name of names) {
+      const item = make("li", "game-page-language");
+      const code = LANGUAGE_FLAGS[name];
+      if (code) {
+        const flag = make("img", "game-page-flag");
+        flag.src = `assets/flags/${code}.svg`;
+        flag.alt = "";
+        flag.loading = "lazy";
+        item.appendChild(flag);
+      }
+      item.append(name);
+      if (name === "English") item.classList.add("game-page-language--highlight");
+      list.appendChild(item);
+    }
+    return list;
+  }
+
   /** One "label: value" pair of the details list (skipped when there is no value). */
   function addDetail(list, label, value) {
     if (!value || (Array.isArray(value) && !value.length)) return null;
@@ -216,7 +361,26 @@
     icon.loading = "lazy";
     const text = make("div", "game-page-achievement-text");
     text.append(make("span", "game-page-achievement-name", item.name),
-      make("span", "game-page-achievement-description", item.description || (item.hidden ? "Hidden achievement" : "")));
+      make("span", "game-page-achievement-description", item.description));
+    if (item.hidden) {
+      // A secret one: blurred until clicked, so it isn't spoiled by accident.
+      row.classList.add("game-page-achievement--secret");
+      row.tabIndex = 0;
+      row.title = "Hidden achievement: click to reveal";
+      row.setAttribute("role", "button");
+      row.setAttribute("aria-label", "Hidden achievement, click to reveal");
+      const reveal = () => {
+        row.classList.remove("game-page-achievement--secret");
+        row.removeAttribute("title");
+        row.removeAttribute("role");
+        row.removeAttribute("aria-label");
+        row.removeAttribute("tabindex");
+      };
+      row.addEventListener("click", reveal, { once: true });
+      row.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); reveal(); }
+      });
+    }
     row.append(icon, text);
     if (item.percent != null) {
       const rarity = make("span", "game-page-achievement-percent", formatPercent(item.percent));
@@ -227,10 +391,23 @@
     return row;
   }
 
+  // A small trophy for the TrueSteamAchievements button (a generic icon, not their logo).
+  const TROPHY_ICON = '<svg class="game-page-button-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.35A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.35 12H8a4 4 0 0 1-4-4V5h3V3Zm0 4H6v1a2 2 0 0 0 1 1.73V7Zm10 0v2.73A2 2 0 0 0 18 8V7h-1Z"/></svg>';
+
   /** The "Achievements (N)" section: hidden until the helper answers, and left out when there are none. */
-  function makeAchievements(appid) {
+  function makeAchievements(appid, title) {
     const list = make("ul", "game-page-achievements");
     const part = block("Achievements", list);
+    const links = make("p", "game-page-achievements-links");
+    if (title) {
+      const tsa = makeLink("game-page-button game-page-button--tsa",
+        `https://truesteamachievements.com/searchresults.aspx?search=${encodeURIComponent(title)}`);
+      tsa.innerHTML = TROPHY_ICON;
+      tsa.append("TrueSteamAchievements ↗");
+      links.appendChild(tsa);
+    }
+    part.appendChild(links);
     part.hidden = true;
     wishlist?.achievements?.(appid).then((items) => {
       if (!items.length) return part.remove();
@@ -239,11 +416,21 @@
       if (items.length > ACHIEVEMENTS_SHOWN) {
         const more = make("button", "game-page-button game-page-achievements-more", `Show all ${items.length}`);
         more.type = "button";
+        // Toggles: "Show all N" adds the rest, "Show less" takes them away again.
+        let extra = null;
         more.addEventListener("click", () => {
-          list.append(...items.slice(ACHIEVEMENTS_SHOWN).map(makeAchievement));
-          more.remove();
+          if (extra) {
+            for (const row of extra) row.remove();
+            extra = null;
+            more.textContent = `Show all ${items.length}`;
+            if (part.getBoundingClientRect().top < 0) part.scrollIntoView({ block: "start" });
+          } else {
+            extra = items.slice(ACHIEVEMENTS_SHOWN).map(makeAchievement);
+            list.append(...extra);
+            more.textContent = "Show less";
+          }
         });
-        part.appendChild(more);
+        links.prepend(more);
       }
       part.hidden = false;
     });
@@ -305,16 +492,20 @@
     } else if (about || details) {
       parts.push(about || details);
     }
-    if (info.tags?.length) parts.push(block("Tags", makeChips(info.tags)));
-    parts.push(makeAchievements(appid));
+    if (info.tags?.length) parts.push(block("Tags", makeTagLinks(info.tags)));
+    parts.push(makeAchievements(appid, info.name));
 
-    if (info.features?.length) parts.push(block("Features", makeChips(info.features, "game-page-chips--quiet")));
+    if (info.features?.length) parts.push(block("Features", makeFeatureChips(info.features)));
 
     if (info.languages?.length) {
       const voiced = info.languages.filter((language) => language.audio).map((language) => language.name);
-      const text = make("p", "game-page-languages");
-      text.append(make("span", "", info.languages.map((language) => language.name).join(", ")));
-      if (voiced.length) text.append(make("span", "game-page-languages-audio", `Full audio: ${voiced.join(", ")}`));
+      const text = make("div", "game-page-languages");
+      text.append(makeLanguageList(info.languages.map((language) => language.name)));
+      if (voiced.length) {
+        const audio = make("div", "game-page-languages-audio");
+        audio.append(make("span", "game-page-languages-label", "Full audio:"), makeLanguageList(voiced));
+        text.append(audio);
+      }
       parts.push(block(`Languages (${info.languages.length})`, text));
     }
 
