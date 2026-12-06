@@ -146,6 +146,8 @@
     /** True once a wishlist has been loaded (even an empty one). */
     isSet: () => Boolean(saved),
     profile: () => saved?.profile ?? "",
+    /** The profile's 17-digit Steam id, once the helper has answered ("" before). */
+    steamid: () => (/^\d{17}$/.test(saved?.steamid ?? "") ? saved.steamid : ""),
     details,
     forget,
     game,

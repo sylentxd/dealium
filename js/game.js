@@ -395,6 +395,27 @@
   const TROPHY_ICON = '<svg class="game-page-button-icon" viewBox="0 0 24 24" aria-hidden="true">' +
     '<path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.35A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.35 12H8a4 4 0 0 1-4-4V5h3V3Zm0 4H6v1a2 2 0 0 0 1 1.73V7Zm10 0v2.73A2 2 0 0 0 18 8V7h-1Z"/></svg>';
 
+  // Cheevio (cheevio.sylent.eu): the sister site that tracks a player's Steam achievements.
+  const CHEEVIO = "https://cheevio.sylent.eu/";
+
+  /**
+   * "Track your progress on Cheevio": with the Steam profile given on the wishlist page, straight to
+   * this game in that player's Cheevio page; without one, Cheevio's front page (it asks for a profile).
+   */
+  function makeCheevioLink(appid) {
+    const player = wishlist?.steamid?.() || wishlist?.profile?.() || "";
+    const href = player ? `${CHEEVIO}?${new URLSearchParams({ u: player, app: String(appid) })}` : CHEEVIO;
+    const link = makeLink("game-page-button game-page-button--cheevio", href);
+    const mark = make("img", "game-page-button-icon");
+    mark.src = `${CHEEVIO}assets/mark.svg`;
+    mark.alt = "";
+    link.append(mark, player ? "Your progress on Cheevio ↗" : "Track it on Cheevio ↗");
+    link.title = player
+      ? "How far you are in this game's achievements, on Cheevio"
+      : "Track your achievements on Cheevio (add your Steam profile on the Wishlist page to come straight to this game)";
+    return link;
+  }
+
   /** The "Achievements (N)" section: hidden until the helper answers, and left out when there are none. */
   function makeAchievements(appid, title) {
     const list = make("ul", "game-page-achievements");
@@ -407,6 +428,7 @@
       tsa.append("TrueSteamAchievements ↗");
       links.appendChild(tsa);
     }
+    links.appendChild(makeCheevioLink(appid));
     part.appendChild(links);
     part.hidden = true;
     wishlist?.achievements?.(appid).then((items) => {
