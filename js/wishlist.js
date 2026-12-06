@@ -105,6 +105,22 @@
     }
   }
 
+  /**
+   * Every achievement of a game ([{ name, description, icon, hidden, percent }], most common first),
+   * through the same helper, for the game page. Resolves to [] when there are none or the helper
+   * can't be reached.
+   */
+  async function achievements(appid) {
+    if (!WISHLIST_API) return [];
+    try {
+      const response = await fetch(`${WISHLIST_API}/achievements?appid=${encodeURIComponent(appid)}`);
+      const data = response.ok ? await response.json() : null;
+      return Array.isArray(data?.achievements) ? data.achievements.filter((item) => item?.name) : [];
+    } catch {
+      return [];
+    }
+  }
+
   /** Remove the profile and the list from this browser. */
   function forget() {
     saved = null;
@@ -134,5 +150,6 @@
     forget,
     game,
     videos,
+    achievements,
   };
 })();

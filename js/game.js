@@ -10,7 +10,7 @@
 (() => {
   "use strict";
   const {
-    byId, make, makeLink, isDate, loadData, objectsIn, steamGroupsIn,
+    byId, make, makeLink, safeUrl, isDate, loadData, objectsIn, steamGroupsIn,
     steamAppUrl, QUICK_LINKS, SEARCH_SITES, searchUrl, tiles, currency, wishlist,
   } = window.dealium;
 
@@ -105,8 +105,42 @@
 
   /** One "label: value" pair of the details list (skipped when there is no value). */
   function addDetail(list, label, value) {
-    if (!value || (Array.isArray(value) && !value.length)) return;
-    list.append(make("dt", "", label), make("dd", "", Array.isArray(value) ? value.join(", ") : value));
+    if (!value || (Array.isArray(value) && !value.length)) return null;
+    const dd = make("dd", "", Array.isArray(value) ? value.join(", ") : value);
+    list.append(make("dt", "", label), dd);
+    return dd;
+  }
+
+  const relativeFormat = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
+  /** "3 years ago", "5 months ago", "2 weeks ago", "yesterday" for a past date. */
+  function timeAgo(date) {
+    const days = Math.round((Date.now() - date.getTime()) / 86400000);
+    if (!Number.isFinite(days) || days < 0) return "";
+    if (days >= 365) return relativeFormat.format(-Math.floor(days / 365.25), "year");
+    if (days >= 30) return relativeFormat.format(-Math.floor(days / 30.44), "month");
+    if (days >= 7) return relativeFormat.format(-Math.floor(days / 7), "week");
+    return relativeFormat.format(-days, "day");
+  }
+
+  /** Steam's review wording to a tier, like a tier list: S (bright blue) down to F (red). */
+  const REVIEW_TIERS = {
+    "overwhelmingly positive": "s", "very positive": "a", "positive": "b", "mostly positive": "c",
+    "mixed": "d", "mostly negative": "e", "negative": "f", "very negative": "f", "overwhelmingly negative": "f",
+  };
+  const reviewTier = (label) => REVIEW_TIERS[String(label || "").trim().toLowerCase()] || null;
+
+  /** 307000 → "307k", 1250000 → "1.3m", 950 → "950". */
+  const shortCount = (n) =>
+    new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n).toLowerCase();
+
+  /** "PEGI 18" → "18", "ESRB m" → "17": just the age. Ratings with no age stay as Steam gives them. */
+  const ESRB_AGES = { ec: 3, e: 6, e10: 10, t: 13, m: 17, ao: 18 };
+  function ageOnly(rating) {
+    const digits = /\d+/.exec(rating)?.[0];
+    if (digits) return `${digits}+`;
+    const code = String(rating).trim().split(/\s+/).pop().toLowerCase().replace(/\W/g, "");
+    return ESRB_AGES[code] != null ? `${ESRB_AGES[code]}+` : rating;
   }
 
   function block(title, ...children) {
@@ -165,11 +199,61 @@
     return part;
   }
 
+  // --- Achievements: Steam's list with how many players have each -------------------------------
+
+  const ACHIEVEMENTS_SHOWN = 12;   // the rest behind "Show all"
+
+  /** "12.3%", "0.4%", "<0.1%". */
+  const formatPercent = (percent) =>
+    percent < 0.1 ? "<0.1%" : `${percent >= 10 ? Math.round(percent) : percent.toFixed(1)}%`;
+
+  /** One achievement: icon, name, description, and the share of players who unlocked it. */
+  function makeAchievement(item) {
+    const row = make("li", "game-page-achievement");
+    const icon = make("img", "game-page-achievement-icon");
+    icon.src = safeUrl(item.icon);
+    icon.alt = "";
+    icon.loading = "lazy";
+    const text = make("div", "game-page-achievement-text");
+    text.append(make("span", "game-page-achievement-name", item.name),
+      make("span", "game-page-achievement-description", item.description || (item.hidden ? "Hidden achievement" : "")));
+    row.append(icon, text);
+    if (item.percent != null) {
+      const rarity = make("span", "game-page-achievement-percent", formatPercent(item.percent));
+      rarity.title = `${item.percent.toFixed(1)}% of players have this achievement`;
+      if (item.percent < 10) rarity.classList.add("game-page-achievement-percent--rare");
+      row.appendChild(rarity);
+    }
+    return row;
+  }
+
+  /** The "Achievements (N)" section: hidden until the helper answers, and left out when there are none. */
+  function makeAchievements(appid) {
+    const list = make("ul", "game-page-achievements");
+    const part = block("Achievements", list);
+    part.hidden = true;
+    wishlist?.achievements?.(appid).then((items) => {
+      if (!items.length) return part.remove();
+      part.querySelector(".section-title").textContent = `Achievements (${items.length})`;
+      list.replaceChildren(...items.slice(0, ACHIEVEMENTS_SHOWN).map(makeAchievement));
+      if (items.length > ACHIEVEMENTS_SHOWN) {
+        const more = make("button", "game-page-button game-page-achievements-more", `Show all ${items.length}`);
+        more.type = "button";
+        more.addEventListener("click", () => {
+          list.append(...items.slice(ACHIEVEMENTS_SHOWN).map(makeAchievement));
+          more.remove();
+        });
+        part.appendChild(more);
+      }
+      part.hidden = false;
+    });
+    return part;
+  }
+
   /** The sections built from Steam's answer. */
-  function makeSteamDetails(info) {
+  function makeSteamDetails(info, appid) {
     const parts = [];
-    if (info.description) parts.push(block("About", make("p", "game-page-about", info.description)));
-    if (info.tags?.length) parts.push(block("Tags", makeChips(info.tags)));
+    const about = info.description ? block("About", make("p", "game-page-about", info.description)) : null;
 
     const list = make("dl", "game-page-details");
     addDetail(list, "Developer", info.developers);
@@ -178,16 +262,51 @@
     const released = info.comingSoon
       ? (info.releaseNote || (info.released ? `Coming ${dateFormat.format(new Date(info.released))}` : "Coming soon"))
       : info.released ? dateFormat.format(new Date(info.released)) : null;
-    addDetail(list, "Released", released && info.earlyAccess ? `${released} (Early Access)` : released);
+    const releasedCell = addDetail(list, "Released", released && info.earlyAccess ? `${released} (Early Access)` : released);
+    const ago = !info.comingSoon && info.released ? timeAgo(new Date(info.released)) : "";
+    if (releasedCell && ago) releasedCell.appendChild(make("span", "game-page-ago", ` (${ago})`));
     addDetail(list, "Platforms", [info.platforms?.windows && "Windows", info.platforms?.mac && "macOS",
       info.platforms?.linux && "Linux / SteamOS"].filter(Boolean));
-    addDetail(list, "Steam Deck", info.deck);
-    addDetail(list, "Age rating", info.ageRating
-      ? info.ageRating + (info.ageNotes?.length ? ` (${info.ageNotes.join(", ")})` : "") : null);
-    if (info.reviews?.count) {
-      addDetail(list, "All reviews", `${info.reviews.label}, ${info.reviews.percent}% of ${info.reviews.count.toLocaleString()}`);
+    const deckCell = addDetail(list, "Steam Deck", info.deck);
+    if (deckCell) {
+      const supported = info.deck === "Verified" || info.deck === "Playable";
+      const mark = make("span", `game-page-deck-mark game-page-deck-mark--${supported ? "yes" : "no"}`, supported ? "✓" : "✗");
+      mark.setAttribute("aria-hidden", "true");
+      if (info.deck === "Playable") mark.classList.add("game-page-deck-mark--partly");
+      deckCell.prepend(mark);
     }
-    if (list.children.length) parts.push(block("Details", list));
+    const age = info.ageRating ? ageOnly(info.ageRating) : null;
+    const ageCell = addDetail(list, "Age rating", age);
+    const years = parseInt(age, 10);
+    if (ageCell && years >= 16) {
+      // A warning mark for mature ratings: amber for 16+ and 17+, red for 18+.
+      const mark = make("span", `game-page-age-mark game-page-age-mark--${years >= 18 ? "adult" : "mature"}`, "!");
+      mark.title = years >= 18 ? "Adults only" : "Mature content";
+      ageCell.prepend(mark);
+    }
+    if (info.reviews?.count) {
+      // Only Steam's wording is coloured (by tier); the percent and count keep the usual colour.
+      const cell = addDetail(list, "All reviews", `, ${info.reviews.percent}% of ${shortCount(info.reviews.count)}`);
+      const tier = reviewTier(info.reviews.label);
+      cell.classList.add("game-page-reviews");
+      cell.prepend(make("span", tier ? `game-page-review-tier game-page-review-tier--${tier}` : "", info.reviews.label));
+      // The whole line opens the game's reviews on Steam.
+      const link = makeLink("game-page-reviews-link", `https://steamcommunity.com/app/${encodeURIComponent(appid)}/reviews/`);
+      link.append(...cell.childNodes);
+      cell.appendChild(link);
+    }
+    const details = list.children.length ? block("Details", list) : null;
+
+    // About on the left, Details beside it on the right (stacked on narrow screens).
+    if (about && details) {
+      const overview = make("div", "game-page-overview");
+      overview.append(about, details);
+      parts.push(overview);
+    } else if (about || details) {
+      parts.push(about || details);
+    }
+    if (info.tags?.length) parts.push(block("Tags", makeChips(info.tags)));
+    parts.push(makeAchievements(appid));
 
     if (info.features?.length) parts.push(block("Features", makeChips(info.features, "game-page-chips--quiet")));
 
@@ -222,7 +341,7 @@
     if (!wishlist?.enabled) return null;
     container.appendChild(make("p", "game-page-loading", "Loading more from Steam…"));
     const info = await wishlist.game(appid, currency.current());
-    container.replaceChildren(...(info ? makeSteamDetails(info) : []));
+    container.replaceChildren(...(info ? makeSteamDetails(info, appid) : []));
     groupMedia();
     return info;
   }
@@ -340,7 +459,7 @@
 
   /** A broken link, or no data at all. */
   function showProblem(heading, text) {
-    document.title = "something isn't quite right | Dealium";
+    document.title = "Something is missing | Dealium";
     const box = make("div", "game-page-info game-page-info--alone");
     box.append(make("h1", "game-page-title", heading), make("p", "game-page-genre", text));
     const back = make("a", "game-page-button game-page-button--primary", "See all deals");

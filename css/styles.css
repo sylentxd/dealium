@@ -1539,6 +1539,65 @@ main {
 .game-page-details dt { color: var(--text-muted); }
 .game-page-details dd { margin: 0; color: var(--text-soft); }
 
+/* About and Details side by side. */
+.game-page-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+  gap: 0 2.5rem;
+  align-items: start;
+}
+.game-page-overview .game-page-about { max-width: none; }
+
+.game-page-ago { color: var(--text-muted); }
+
+.game-page-age-mark { margin-right: 0.35rem; font-weight: 800; cursor: help; }
+.game-page-age-mark--mature { color: #ff9f3a; }
+.game-page-age-mark--adult { color: var(--ends-soon); }
+
+.game-page-deck-mark { display: inline-block; margin-right: 0.4rem; font-weight: 700; }
+.game-page-deck-mark--yes { color: var(--deck-verified); }
+.game-page-deck-mark--partly { color: var(--lowest-ever); }
+.game-page-deck-mark--no { color: var(--ends-soon); }
+
+/* Steam's review wording, coloured like a tier list: S is bright blue, F is red. */
+.game-page-review-tier { font-weight: 500; }
+.game-page-details dd.game-page-reviews { white-space: nowrap; }
+.game-page-reviews-link { color: inherit; text-decoration: none; }
+.game-page-reviews-link:focus-visible { outline: none; }
+.game-page-review-tier--s { color: #3fb8ff; }
+.game-page-review-tier--a { color: #4cd964; }
+.game-page-review-tier--b { color: #b5e04a; }
+.game-page-review-tier--c { color: #f5d742; }
+.game-page-review-tier--d { color: #ff9f3a; }
+.game-page-review-tier--e { color: #ff6b3d; }
+.game-page-review-tier--f { color: #ff4d4d; }
+
+/* Achievements: icon, name and description, and how many players have it. */
+.game-page-achievements {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game-page-achievement {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+}
+.game-page-achievement-icon { width: 2.5rem; height: 2.5rem; border-radius: 0.25rem; background: #111; }
+.game-page-achievement-text { display: grid; gap: 0.1rem; min-width: 0; }
+.game-page-achievement-name { color: var(--text); font-size: 0.875rem; }
+.game-page-achievement-description { color: var(--text-muted); font-size: 0.75rem; line-height: 1.4; }
+.game-page-achievement-percent { color: var(--text-soft); font-size: 0.8125rem; font-variant-numeric: tabular-nums; cursor: help; }
+.game-page-achievement-percent--rare { color: var(--lowest-ever); }
+.game-page-achievements-more { margin-top: 0.75rem; }
+
 .game-page-languages { display: grid; gap: 0.4rem; margin: 0; color: var(--text-soft); font-size: 0.8125rem; line-height: 1.55; }
 .game-page-languages-audio { color: var(--text-muted); }
 
@@ -1559,6 +1618,7 @@ main {
 .game-page-shot img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #111; }
 
 @media (max-width: 760px) {
+  .game-page-overview { grid-template-columns: minmax(0, 1fr); }
   .game-page-details { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .game-page-details dd { margin-bottom: 0.5rem; }
 }

@@ -25,6 +25,11 @@
            for "<title> gameplay" (videos with "gameplay" in their title first). Kept for a day.
            For the "Gameplay" section of the game page.
 
+     GET /achievements?appid=990080
+       200 { "achievements": [{ "name", "description", "icon", "hidden", "percent" }, …] }   every
+           achievement of the game with the share of players who have it (most common first).
+           Kept for a day. For the "Achievements" section of the game page.
+
      400 { "error": "…" }  the profile could not be read
      404 { "error": "…" }  no such profile
      502 { "error": "…" }  Steam did not answer
@@ -49,6 +54,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/game") return gameDetails(url, ctx, cors);
     if (url.pathname === "/videos") return gameplayVideos(url, ctx, cors);
+    if (url.pathname === "/achievements") return gameAchievements(url, env, ctx, cors);
     if (url.pathname !== "/wishlist") return reply({ error: "Not found." }, 404, cors);
 
     const profile = (url.searchParams.get("profile") ?? "").trim().slice(0, 200);
@@ -266,6 +272,47 @@ async function fetchGame(appid, cc, ctx) {
       .map((shot) => IMAGE_BASE + String(shot.filename).replace(/\.jpg(\?|$)/, ".600x338.jpg$1")),
     reviews: reviews ? { label: reviews.review_score_label, percent: reviews.percent_positive, count: reviews.review_count } : null,
   };
+}
+
+// --- Achievements (Steam's list and how many players have each) ---------------------------------
+
+async function gameAchievements(url, env, ctx, cors) {
+  const appid = Number(url.searchParams.get("appid"));
+  if (!Number.isInteger(appid) || appid <= 0) return reply({ error: "No game in the request." }, 400, cors);
+  try {
+    const achievements = await cached(ctx, `achievements/${appid}`, () => fetchAchievements(appid, env), DAY);
+    return reply({ achievements }, 200, { ...cors, "Cache-Control": "public, max-age=3600" });
+  } catch (error) {
+    console.error(error);
+    return reply({ error: "Steam did not answer. Try again in a minute." }, 502, cors);
+  }
+}
+
+/** Names, descriptions and icons (needs the API key) joined with the global unlock percentages. */
+async function fetchAchievements(appid, env) {
+  if (!env.STEAM_API_KEY) throw new Error("STEAM_API_KEY is not set");
+  const [schemaResponse, percentResponse] = await Promise.all([
+    fetch(`${STEAM_API}/ISteamUserStats/GetSchemaForGame/v2/?` +
+      new URLSearchParams({ key: env.STEAM_API_KEY, appid: String(appid), l: "english" })),
+    fetch(`${STEAM_API}/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid=${appid}`),
+  ]);
+  if (!schemaResponse.ok) throw new Error(`GetSchemaForGame: HTTP ${schemaResponse.status}`);
+  const schema = (await schemaResponse.json())?.game?.availableGameStats?.achievements ?? [];
+  // A game without achievements answers 403 here: that is "none", not a failure.
+  const percents = percentResponse.ok
+    ? (await percentResponse.json())?.achievementpercentages?.achievements ?? []
+    : [];
+  const percentOf = new Map(percents.map((entry) => [entry.name, Number(entry.percent)]));
+
+  return schema
+    .map((entry) => ({
+      name: String(entry.displayName ?? entry.name ?? ""),
+      description: String(entry.description ?? ""),
+      icon: String(entry.icon ?? ""),
+      hidden: entry.hidden === 1,
+      percent: Number.isFinite(percentOf.get(entry.name)) ? percentOf.get(entry.name) : null,
+    }))
+    .sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
 }
 
 // --- Gameplay videos (YouTube search) ------------------------------------------------------------
