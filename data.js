@@ -907,68 +907,68 @@ window.DEALIUM_DATA = {
       }
     ]
   },
-  "storesAsOf": "2026-12-03",
+  "storesAsOf": "2026-12-07",
   "stores": [
     {
       "name": "Steam",
-      "count": 31344,
+      "count": 37960,
       "url": "https://store.steampowered.com/specials",
       "logo": "assets/steam.png"
     },
     {
       "name": "Fanatical",
-      "count": 8312,
+      "count": 7754,
       "url": "https://www.fanatical.com/en/deals"
     },
     {
       "name": "GamesPlanet",
-      "count": 7026,
+      "count": 7780,
       "url": "https://us.gamesplanet.com/"
     },
     {
       "name": "GameBillet",
-      "count": 6312,
+      "count": 6674,
       "url": "https://gamebillet.com/"
     },
     {
       "name": "GOG",
-      "count": 6261,
+      "count": 6990,
       "url": "https://www.gog.com/"
     },
     {
       "name": "GamersGate",
-      "count": 2719,
+      "count": 913,
       "url": "https://www.gamersgate.com/"
     },
     {
       "name": "WinGameStore",
-      "count": 2505,
+      "count": 2572,
       "url": "https://www.wingamestore.com/"
     },
     {
       "name": "DLGamer",
-      "count": 2376,
+      "count": 161,
       "url": "https://www.dlgamer.com/"
     },
     {
       "name": "IndieGala",
-      "count": 2294,
+      "count": 469,
       "url": "https://www.indiegala.com/"
     },
     {
       "name": "Green Man Gaming",
-      "count": 1094,
+      "count": 240,
       "url": "https://www.greenmangaming.com/"
     },
     {
       "name": "Humble Store",
-      "count": 868,
+      "count": 553,
       "url": "https://www.humblebundle.com/store",
       "logo": "assets/humble.png"
     },
     {
       "name": "Epic Games Store",
-      "count": 130,
+      "count": 228,
       "url": "https://store.epicgames.com/"
     }
   ],

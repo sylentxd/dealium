@@ -1,6 +1,6 @@
 // The store tiles ("Steam, 31,344 deals"): checking their links and deal counts.
-// Deal counts come from IsThereAnyDeal (isthereanydeal.com) and need ITAD_API_KEY.
-// The IsThereAnyDeal call is not verified against the live API; if it fails, counts stay as they are.
+// Deal counts come from IsThereAnyDeal's public shop list (isthereanydeal.com), which needs no API key.
+// If the call fails, counts stay as they are.
 
 import { config } from "./config.mjs";
 import { http } from "./http.mjs";
@@ -11,6 +11,7 @@ const squash = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
 // Store names on this page that IsThereAnyDeal writes differently.
 const OTHER_NAMES = {
   epicgamesstore: ["epicgamestore"],
+  indiegala: ["indiegalastore"],
   gamesplanet: ["gamesplanetus", "gamesplanetuk", "gamesplanetde", "gamesplanetfr"],
 };
 
@@ -24,10 +25,9 @@ export function matchShop(storeName, shops) {
   return null;
 }
 
-/** IsThereAnyDeal's shop list with deal counts, or null when there is no key. */
+/** IsThereAnyDeal's shop list with deal counts ([{ id, title, deals, games, update }]). No key needed. */
 export async function fetchShopCounts() {
-  if (!config.itadApiKey) return null;
-  const query = new URLSearchParams({ key: config.itadApiKey, country: "US" });
+  const query = new URLSearchParams({ country: "US" });
   const shops = await http(`https://api.isthereanydeal.com/service/shops/v1?${query}`, { json: true });
   return Array.isArray(shops) ? shops : [];
 }

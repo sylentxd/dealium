@@ -5,11 +5,10 @@
 //
 // For each store on the page it:
 //   - opens the store's link and reports it if it doesn't work (the store is kept; you decide)
-//   - with ITAD_API_KEY set: replaces the deal count with IsThereAnyDeal's current number
+//   - replaces the deal count with IsThereAnyDeal's current number (public, no API key needed)
 //     and updates the "Counts as of" date
-// Without the key, only the links are checked.
+// If IsThereAnyDeal can't be reached, only the links are checked.
 
-import { config } from "./lib/config.mjs";
 import { readData, writeData, fingerprint } from "./lib/data-files.mjs";
 import { matchShop, fetchShopCounts, checkLink } from "./lib/stores.mjs";
 import { log, warn } from "./lib/util.mjs";
@@ -21,15 +20,11 @@ const report = { linksOk: 0, linksBroken: 0, countsUpdated: 0, notFound: 0 };
 
 // 1. Current deal counts from IsThereAnyDeal ------------------------------------
 let shops = null;
-if (!config.itadApiKey) {
-  warn("ITAD_API_KEY not set: checking links only, deal counts stay as they are");
-} else {
-  try {
-    shops = await fetchShopCounts();
-    log(`IsThereAnyDeal: ${shops.length} shops`);
-  } catch (error) {
-    warn(`could not get deal counts from IsThereAnyDeal, counts stay as they are (${error.message})`);
-  }
+try {
+  shops = await fetchShopCounts();
+  log(`IsThereAnyDeal: ${shops.length} shops`);
+} catch (error) {
+  warn(`could not get deal counts from IsThereAnyDeal, counts stay as they are (${error.message})`);
 }
 
 // 2. Check every store -----------------------------------------------------------
