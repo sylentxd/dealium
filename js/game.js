@@ -96,13 +96,6 @@
 
   const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric" });
 
-  /** A row of small labels ("Open World", "RPG", …). */
-  function makeChips(names, className = "") {
-    const list = make("ul", `game-page-chips ${className}`.trim());
-    for (const name of names) list.appendChild(make("li", "game-page-chip", name));
-    return list;
-  }
-
   /** Tags as chips that open Steam's page for that tag. */
   function makeTagLinks(names) {
     const list = make("ul", "game-page-chips game-page-chips--links");
