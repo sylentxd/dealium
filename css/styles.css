@@ -921,6 +921,7 @@ main {
 .footer-credit:focus-visible { color: var(--text); outline: none; text-decoration: underline; text-underline-offset: 0.2em; }
 
 
+
 /* 8. Currency switch (top right) --------------------------------------- */
 
 .currency-switch {
