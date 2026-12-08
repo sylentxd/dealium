@@ -135,37 +135,49 @@ main {
   margin-right: max(0px, calc(clamp(2.5rem, 7vw, 6rem) - var(--column-split)));
 }
 
-/* The big clickable countdown card. */
+/* The big clickable countdown card: a glass card that glows faintly in its store's colour
+   (--accent), with days, hours, minutes and seconds each in a tile of their own. */
 .countdown {
+  --accent: #8a8a8a;
   position: relative;
+  isolation: isolate;
   display: block;
-  padding-bottom: 1.75rem;
+  padding: 1.2rem 1.25rem 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: linear-gradient(180deg, #0d0d0d, #060606);   /* solid: the stars behind the page don't show through */
   color: var(--text);
   text-decoration: none;
-  border-bottom: 1px solid var(--line);
   outline: none;
+  transition: border-color 0.35s, transform 0.35s, box-shadow 0.35s;
 }
-
-/* White line that draws across the bottom on hover. */
-.countdown::after {
+#steam { --accent: #66c0f4; }
+#humble { --accent: #e8453c; }
+/* The glow, from the top left corner, under the content. */
+.countdown::before {
   content: "";
   position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 100%;
-  height: 1px;
-  background: var(--text);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(26rem circle at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%);
+  transition: opacity 0.35s;
+  opacity: 0.8;
 }
-.countdown:hover::after,
-.countdown:focus-visible::after { transform: scaleX(1); }
-.countdown:focus-visible { outline: 1px solid var(--text-soft); outline-offset: 8px; }
+.countdown:hover,
+.countdown:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: 0 1.5rem 3rem -2rem color-mix(in srgb, var(--accent) 70%, transparent);
+  transform: translateY(-2px);
+}
+.countdown:hover::before,
+.countdown:focus-visible::before { opacity: 1; }
+.countdown:focus-visible { outline: 1px solid var(--text-soft); outline-offset: 4px; }
 
 .countdown-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
@@ -175,8 +187,8 @@ main {
   align-items: center;
   gap: 0.6rem;
   font-size: clamp(1.125rem, 1.8vw, 1.375rem);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 .countdown-name img {
   width: 1.4rem;
@@ -185,44 +197,58 @@ main {
   flex: none;
 }
 
+/* "starts in", "next bundle in": a small pill on the right. */
 .countdown-state {
+  padding: 0.22rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
   color: var(--text-muted);
-  font-size: 0.9375rem;
-  transition: color 0.3s;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  transition: color 0.3s, border-color 0.3s;
 }
 .countdown:hover .countdown-state,
-.countdown:focus-visible .countdown-state { color: var(--text-soft); }
+.countdown:focus-visible .countdown-state { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); color: var(--text-soft); }
 
-/* Days : hours : minutes : seconds, close together. The colons sit in their own narrow columns.
-   Sizes are in em of the digit size set here, so everything scales together. */
+/* Days, hours, minutes, seconds: four tiles the same width, the number big in each with its label
+   under it. The colons are left out. Sizes are in em of the digit size set here. */
 .countdown-units {
   display: grid;
-  grid-template-columns: repeat(7, auto);   /* 4 numbers + 3 colons */
-  justify-content: start;
-  align-items: start;
-  gap: 0 0.08em;                            /* space on each side of a colon */
-  margin-top: clamp(1.75rem, 4vh, 2.75rem);
-  font-size: clamp(2.75rem, 6.5vw, 5.25rem);   /* the digit size */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 1.15rem;
+  font-size: clamp(2.25rem, 4.4vw, 3.6rem);   /* the digit size */
 }
-.unit-colon {
-  width: 0.3em;
-  color: var(--text-muted);
-  font-size: 1em;
-  font-weight: 300;
-  line-height: 1;
-  text-align: center;
-  transform: translateY(-0.06em);               /* optically centred on the digits */
+.unit-colon { display: none; }
+.unit {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 0.85rem 0.25rem 0.7rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 0.8rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
-.unit { display: block; }
+/* The days' tile is lit in the store's colour. */
+.unit:first-child {
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 3%, transparent));
+}
 
 .unit-number {
   display: block;
-  color: #ffffff;
   font-size: 1em;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
+  letter-spacing: -0.02em;
   white-space: nowrap;
-  transition: color 0.3s;
+  background: linear-gradient(180deg, #ffffff 35%, #a9a9a9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .unit-number--days { font-weight: 600; }   /* only the days are bold */
 
@@ -236,10 +262,12 @@ main {
 
 .unit-label {
   display: block;
-  margin-top: 0.75rem;
-  color: var(--text-soft);
-  font-size: 0.8125rem;
-  letter-spacing: 0.02em;
+  margin-top: 0.55rem;
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 /* "Thu, Dec 17, 06:00 PM UTC" plus the time zone picker, under each countdown. */
@@ -1189,7 +1217,9 @@ main {
   .column:nth-child(2) > .column-body { grid-row: 5; }
   .column:first-child .countdown,
   .column:first-child .timezone-row { margin-right: 0; }
-  .countdown-units { font-size: clamp(2.25rem, 12vw, 4.25rem); }
+  .countdown-units { gap: 0.4rem; font-size: clamp(1.6rem, 8.5vw, 3rem); }
+  .unit { padding: 0.7rem 0.1rem 0.6rem; }
+  .unit-label { font-size: 0.625rem; letter-spacing: 0.1em; }
 
   .site-footer { column-gap: 0.9rem; }
   .footer-links { gap: 0.8rem; }
