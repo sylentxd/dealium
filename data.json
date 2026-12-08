@@ -1515,6 +1515,191 @@
           "achievements": 30
         }
       ]
+    },
+    {
+      "id": "easy-100",
+      "title": "Easy 100% under €2",
+      "about": "Well-rated games where even the rarest achievement is held by 20% of players or more, easiest first",
+      "minEur": 0,
+      "maxEur": 2,
+      "games": [
+        {
+          "appid": 3444050,
+          "title": "FIND ALL 6: Netherlands",
+          "discount": 26,
+          "usd": 1.47,
+          "eur": 1.54,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3444050/header.jpg?t=1761542847",
+          "rarest": 89.4,
+          "achievements": 82
+        },
+        {
+          "appid": 1446330,
+          "title": "100 hidden snails",
+          "discount": 40,
+          "usd": 0.59,
+          "eur": 0.59,
+          "genre": "casual, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1446330/header.jpg?t=1710886158",
+          "rarest": 88.8,
+          "achievements": 100
+        },
+        {
+          "appid": 1841390,
+          "title": "100 hidden fish",
+          "discount": 40,
+          "usd": 0.59,
+          "eur": 0.59,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1841390/header.jpg?t=1727400046",
+          "rarest": 86.7,
+          "achievements": 100
+        },
+        {
+          "appid": 1773890,
+          "title": "100 hidden dogs",
+          "discount": 40,
+          "usd": 0.59,
+          "eur": 0.59,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1773890/header.jpg?t=1710422493",
+          "rarest": 86.6,
+          "achievements": 100
+        },
+        {
+          "appid": 1392820,
+          "title": "Milk inside a bag of milk inside a bag of milk",
+          "discount": 50,
+          "usd": 0.74,
+          "eur": 0.74,
+          "genre": "adventure, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1392820/header.jpg?t=1776855908",
+          "rarest": 79.6,
+          "achievements": 3
+        },
+        {
+          "appid": 4563880,
+          "title": "walk",
+          "discount": 30,
+          "usd": 1.39,
+          "eur": 1.39,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4563880/d7186f52ff41c641171bc2d936598ea8acc4db10/header.jpg?t=1784820374",
+          "rarest": 79.6,
+          "achievements": 2
+        },
+        {
+          "appid": 852110,
+          "title": "RetroMaze",
+          "discount": 35,
+          "usd": 0.64,
+          "eur": 0.65,
+          "genre": "casual, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/852110/header.jpg?t=1694280565",
+          "rarest": 74,
+          "achievements": 232
+        },
+        {
+          "appid": 3340810,
+          "title": "Hero of the Kingdom: The Lost Tales 3",
+          "discount": 80,
+          "usd": 1.39,
+          "eur": 1.37,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3340810/header.jpg?t=1789577783",
+          "rarest": 71.3,
+          "achievements": 26
+        },
+        {
+          "appid": 827640,
+          "title": "Trash Story",
+          "discount": 51,
+          "usd": 0.49,
+          "eur": 0.49,
+          "genre": "casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/827640/header.jpg?t=1774995337",
+          "rarest": 70.5,
+          "achievements": 5000
+        },
+        {
+          "appid": 2103710,
+          "title": "Gabenwood: 99 Hidden Bucks",
+          "discount": 51,
+          "usd": 0.49,
+          "eur": 0.49,
+          "genre": "casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2103710/header.jpg?t=1773857499",
+          "rarest": 67,
+          "achievements": 100
+        },
+        {
+          "appid": 699180,
+          "title": "Human-powered spacecraft",
+          "discount": 51,
+          "usd": 0.49,
+          "eur": 0.49,
+          "genre": "casual, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/699180/header.jpg?t=1782380092",
+          "rarest": 63.5,
+          "achievements": 10
+        },
+        {
+          "appid": 1202900,
+          "title": "Assemble with Care",
+          "discount": 75,
+          "usd": 1.99,
+          "eur": 1.87,
+          "genre": "casual, indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1202900/header.jpg?t=1780069462",
+          "rarest": 56.8,
+          "achievements": 14
+        },
+        {
+          "appid": 1829910,
+          "title": "Cute Cats 2",
+          "discount": 51,
+          "usd": 0.49,
+          "eur": 0.49,
+          "genre": "casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1829910/header.jpg?t=1775052754",
+          "rarest": 56.5,
+          "achievements": 22
+        },
+        {
+          "appid": 965860,
+          "title": "SnowNight",
+          "discount": 10,
+          "usd": 1.79,
+          "eur": 1.88,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/965860/header.jpg?t=1667187840",
+          "rarest": 53.9,
+          "achievements": 8
+        },
+        {
+          "appid": 1432750,
+          "title": "Chionophile",
+          "discount": 25,
+          "usd": 0.74,
+          "eur": 0.74,
+          "genre": "indie",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1432750/header.jpg?t=1728914774",
+          "rarest": 49.6,
+          "achievements": 6
+        },
+        {
+          "appid": 3839910,
+          "title": "Only Fans",
+          "discount": 30,
+          "usd": 1.39,
+          "eur": 1.46,
+          "genre": "adventure, casual",
+          "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3839910/875a5b6d6e1672a2da09f23288661ff613f37c35/header.jpg?t=1792465274",
+          "rarest": 48.9,
+          "achievements": 5
+        }
+      ]
     }
   ],
   "epic": {

@@ -3,6 +3,7 @@
 //   node scripts/update-data.mjs          refresh everything (needs internet)
 //   node scripts/update-data.mjs --sync   only rebuild data.js from data.json (no internet)
 //   node scripts/update-data.mjs --price-groups  only rebuild the "Under €5" and "Under €10" sections
+//   node scripts/update-data.mjs --easy     only rebuild "Easy 100% under €2"
 //   node scripts/update-data.mjs --reviews  only refresh the review scores (stars)
 //   node scripts/update-data.mjs --ends     only refresh when each discount ends ("ends in" tags)
 //   node scripts/update-data.mjs --humble-value  only refresh the Humble Choice games' full Steam prices
@@ -15,6 +16,7 @@
 // What it refreshes:
 //   - Steam deals in three percent sections and two price sections (under €5, under €10),
 //     with Steam's own USD and EUR prices (never converted)
+//   - "Easy 100% under €2": cheap games whose achievements are all easy (see lib/easy.mjs)
 //   - "Biggest discount ever" and "First discounts" (needs ITAD_API_KEY, see README)
 //   - each Steam game's lowest price on record, for "lowest ever" on the tiles (needs ITAD_API_KEY)
 //   - this month's Humble Choice games
@@ -35,6 +37,7 @@ import {
 import { findBiggestDiscountsEver, findFirstDiscounts, addLowestPrices, keepPreviousLows } from "./lib/itad.mjs";
 import { refreshHumble } from "./lib/humble.mjs";
 import { refreshEpic } from "./lib/epic.mjs";
+import { buildEasyGroup, EASY } from "./lib/easy.mjs";
 import { latestVersion } from "./lib/version.mjs";
 
 const data = await readData();
@@ -96,13 +99,26 @@ async function refreshLowestPrices() {
 async function refreshPriceGroups(scannedGames) {
   const inTiers = (data.dealTiers ?? []).flatMap((tier) => tier.games.map((game) => game.appid));
   const groups = await buildPriceGroups(scannedGames, knownGames, data.priceGroups, inTiers);
-  if (groups.length) data.priceGroups = groups;
+  // "Easy 100%" is kept among the price sections too (refreshEasy below rebuilds it).
+  const easy = data.priceGroups?.find((group) => group.id === EASY.id);
+  if (groups.length) data.priceGroups = [...groups, ...(easy ? [easy] : [])];
+}
+
+/** Rebuild "Easy 100% under €2", after the other price sections. Keeps the previous list when too few are found. */
+async function refreshEasy() {
+  data.priceGroups = data.priceGroups ?? [];
+  const index = data.priceGroups.findIndex((group) => group.id === EASY.id);
+  const group = await buildEasyGroup(knownGames, data.priceGroups[index]);
+  if (!group) return;
+  if (index >= 0) data.priceGroups[index] = group;
+  else data.priceGroups.push(group);
 }
 
 // Partial refreshes: run only the named steps on the games already on the page.
 // Several can be combined, e.g.  --reviews --ends
 const partialSteps = {
   "--price-groups": async () => refreshPriceGroups(await scanBestReviewed()),
+  "--easy": () => refreshEasy(),
   "--reviews": () => addReviews(data),
   "--ends": () => addDiscountEnds(data),
   "--humble-value": () => addHumbleValue(data),
@@ -148,6 +164,13 @@ try {
   if (scanned.length) await refreshPriceGroups(scanned);
 } catch (error) {
   warn(`Price sections update failed: ${error.message}`);
+}
+
+// 1c. "Easy 100% under €2" -------------------------------------------------------
+try {
+  await refreshEasy();
+} catch (error) {
+  warn(`Easy 100% update failed: ${error.message}`);
 }
 
 // 2. History-based sections (optional) ------------------------------------------

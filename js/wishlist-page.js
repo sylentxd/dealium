@@ -70,30 +70,30 @@
     return indexed.map(({ item }) => item);
   }
 
-  /** "Sort [Biggest discount ▾]  ☐ Hide unreleased and unavailable". */
+  /** The sort as a row of pill buttons, and "Hide unreleased" as a switch. */
   function makeControls() {
     const row = make("div", "wishlist-controls");
 
-    const sortLabel = make("label", "wishlist-control");
-    sortLabel.appendChild(make("span", "", "Sort"));
-    const select = make("select", "wishlist-select");
+    const sorts = make("div", "wishlist-sorts");
+    sorts.setAttribute("role", "group");
+    sorts.setAttribute("aria-label", "Sort");
     for (const sort of SORTS) {
-      const option = make("option", "", sort.label);
-      option.value = sort.id;
-      select.appendChild(option);
+      const button = make("button", "wishlist-sort", sort.label);
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(view.sort === sort.id));
+      button.addEventListener("click", () => setView({ sort: sort.id }));
+      sorts.appendChild(button);
     }
-    select.value = view.sort;
-    select.addEventListener("change", () => setView({ sort: select.value }));
-    sortLabel.appendChild(select);
 
-    const hideLabel = make("label", "wishlist-control wishlist-check");
+    const toggle = make("label", "wishlist-toggle");
     const box = make("input");
     box.type = "checkbox";
+    box.setAttribute("role", "switch");
     box.checked = view.hideUnavailable;
     box.addEventListener("change", () => setView({ hideUnavailable: box.checked }));
-    hideLabel.append(box, make("span", "", "Hide unreleased and unavailable"));
+    toggle.append(box, make("span", "wishlist-toggle-track"), make("span", "", "Hide unreleased and unavailable"));
 
-    row.append(sortLabel, hideLabel);
+    row.append(sorts, toggle);
     return row;
   }
 
@@ -113,7 +113,7 @@
     input.autocomplete = "off";
     input.spellcheck = false;
     input.value = value;
-    const go = make("button", "game-page-button game-page-button--primary", "Show my wishlist");
+    const go = make("button", "wishlist-go", "Show my wishlist");
     go.type = "submit";
     form.append(input, go);
     form.addEventListener("submit", (event) => {
@@ -122,36 +122,57 @@
       else input.focus();
     });
 
-    const parts = [
-      heading("Your Steam wishlist"),
-      make("p", "wishlist-lead", "Paste your Steam profile link (or your custom name) to see what's on sale on your wishlist today."),
-      form,
-    ];
-    if (error) parts.push(make("p", "wishlist-error", error));
-    parts.push(make("p", "wishlist-note",
+    const card = make("div", "wishlist-start");
+    const logo = make("img", "wishlist-start-logo");
+    logo.src = "assets/steam.png";
+    logo.alt = "";
+    card.append(logo, heading("Your Steam wishlist"),
+      make("p", "wishlist-lead", "Paste your Steam profile link or custom name to see what's on sale on your wishlist today."),
+      form);
+    if (error) card.appendChild(make("p", "wishlist-error", error));
+    card.appendChild(make("p", "wishlist-note",
       "Your wishlist must be public: on Steam, Edit Profile → Privacy Settings → Game details: Public. " +
       "The link is remembered in this browser only."));
-    page.replaceChildren(...parts);
+    page.replaceChildren(card);
     if (window.matchMedia("(pointer: fine)").matches) input.focus();
   }
 
-  /** "158 games · 18 on sale · Change · Forget". */
-  function makeSummary(items, onSale, profile) {
-    const line = make("p", "wishlist-summary");
-    line.append(make("span", "", `${items.length.toLocaleString()} ${items.length === 1 ? "game" : "games"}`),
-      make("span", "wishlist-dot", "·"),
-      make("span", onSale.length ? "wishlist-summary-sale" : "",
-        onSale.length ? `${onSale.length} on sale` : "nothing on sale right now"));
-
-    const change = make("button", "filters-link", "Change");
+  /** The title, with "Change" and "Forget" (the profile) on the right. */
+  function makeHeader(profile) {
+    const head = make("header", "wishlist-head");
+    const text = make("div", "wishlist-head-text");
+    text.append(make("p", "wishlist-eyebrow", "Steam wishlist"), heading("Your wishlist today"));
+    const actions = make("div", "wishlist-actions");
+    const change = make("button", "wishlist-action", "Change profile");
     change.type = "button";
     change.addEventListener("click", () => showForm(profile));
-    const forget = make("button", "filters-link", "Forget");
+    const forget = make("button", "wishlist-action wishlist-action--quiet", "Forget");
     forget.type = "button";
     forget.title = "Remove your profile and wishlist from this browser";
     forget.addEventListener("click", () => { wishlist.forget(); showForm(); });
-    line.append(make("span", "wishlist-dot", "·"), change, forget);
-    return line;
+    actions.append(change, forget);
+    head.append(text, actions);
+    return head;
+  }
+
+  /** Four cards: games, on sale, what buying everything on sale saves today, the biggest discount. */
+  function makeStats(items, onSale, currencyCode) {
+    const saved = onSale.reduce((sum, item) => sum + Math.max(0, (item.original ?? item.price) - item.price), 0);
+    const best = onSale.reduce((top, item) => (!top || item.discount > top.discount ? item : top), null);
+    const card = (label, value, note, accent) => {
+      const box = make("div", `wishlist-stat${accent ? ` wishlist-stat--${accent}` : ""}`);
+      box.append(make("span", "wishlist-stat-label", label), make("span", "wishlist-stat-value", value));
+      if (note) box.appendChild(make("span", "wishlist-stat-note", note));
+      return box;
+    };
+    const row = make("div", "wishlist-stats");
+    row.append(
+      card("Games", items.length.toLocaleString(), "on your wishlist"),
+      card("On sale", onSale.length.toLocaleString(), onSale.length ? "right now" : "nothing right now", onSale.length ? "sale" : ""),
+      card("You'd save", formats[currencyCode].format(saved), onSale.length ? `if you buy all ${onSale.length}` : "", saved > 0 ? "save" : ""),
+      card("Biggest discount", best ? `-${best.discount}%` : "–", best ? best.name : "", best ? "best" : ""),
+    );
+    return row;
   }
 
   /** Where a game links: its dealium page when dealium lists it, otherwise Steam. */
@@ -193,17 +214,21 @@
     const row = linkFor(item, "wishlist-row");
     row.appendChild(tiles.makeFallbackImage("wishlist-row-art", tiles.coverImageUrls({ appid: item.appid, image: item.image })));
     row.appendChild(make("span", "wishlist-row-name", item.name));
-    const status = item.comingSoon ? "coming soon"
-      : item.free ? "free"
-      : item.price != null ? formats[currencyCode].format(item.price)
-      : "not for sale";
-    row.appendChild(make("span", `wishlist-row-price${item.price == null || item.free ? " wishlist-row-price--muted" : ""}`, status));
+    const [status, kind] = item.comingSoon ? ["coming soon", "soon"]
+      : item.free ? ["free", "free"]
+      : item.price != null ? [formats[currencyCode].format(item.price), "price"]
+      : ["not for sale", "none"];
+    row.appendChild(make("span", `wishlist-row-price wishlist-row-price--${kind}`, status));
     return row;
   }
 
-  function section(title, about, body) {
+  function section(title, about, body, color, count) {
     const part = make("section", "wishlist-section");
-    part.appendChild(make("p", "section-title", title));
+    const heading = make("p", "section-title section-title--dot", title);
+    if (count != null) heading.appendChild(make("span", "wishlist-count", String(count)));
+    heading.style.setProperty("--section-color", color);
+    part.style.setProperty("--section-color", color);
+    part.appendChild(heading);
     if (about) part.appendChild(make("p", "section-about", about));
     part.appendChild(body);
     return part;
@@ -218,7 +243,7 @@
     const rest = sorted(items.filter((item) => !onSale.includes(item) && !(view.hideUnavailable && unavailable(item))), false);
     const sort = SORTS.find((item) => item.id === view.sort) ?? SORTS[0];
 
-    const parts = [heading("Your Steam wishlist"), makeSummary(items, onSale, profile)];
+    const parts = [makeHeader(profile), makeStats(items, onSale, currencyCode)];
     if (items.length) parts.push(makeControls());
     if (!items.length) {
       parts.push(make("p", "wishlist-note",
@@ -228,12 +253,12 @@
     if (onSale.length) {
       const grid = make("div", "game-grid");
       grid.append(...onSale.map((item) => makeSaleTile(item, currencyCode)));
-      parts.push(section("On sale now", `${sort.sale}. Today's Steam prices.`, grid));
+      parts.push(section("On sale now", `${sort.sale}. Today's Steam prices.`, grid, "#4ade80", onSale.length));
     }
     if (rest.length) {
       const list = make("div", "wishlist-list");
       list.append(...rest.map((item) => makeRow(item, currencyCode)));
-      parts.push(section("Not on sale", `${sort.rest}.`, list));
+      parts.push(section("Not on sale", `${sort.rest}.`, list, "#8a8a8a", rest.length));
     }
     page.replaceChildren(...parts);
     currency.apply();
@@ -243,7 +268,7 @@
 
   async function show(profile) {
     const id = ++requestId;
-    page.replaceChildren(heading("Your Steam wishlist"), make("p", "game-page-loading", "Asking Steam for your wishlist…"));
+    page.replaceChildren(make("p", "game-page-loading", "Asking Steam for your wishlist…"));
     try {
       const data = await wishlist.details(profile, currency.current());
       if (id === requestId) showWishlist(data, profile);
@@ -254,7 +279,7 @@
 
   // The € / $ switch: the same wishlist, in the other currency.
   document.addEventListener("dealium:currency", () => {
-    if (wishlist.profile() && page.querySelector(".wishlist-summary")) show(wishlist.profile());
+    if (wishlist.profile() && page.querySelector(".wishlist-stats")) show(wishlist.profile());
   });
 
   async function start() {

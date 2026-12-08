@@ -122,6 +122,7 @@
     "50": "#ffd23f",              // yellow
     "under-5": "#4ade80",         // green
     "under-10": "#2dd4bf",        // teal
+    "easy-100": "#a3e635",        // lime
     "biggest-ever": "#a78bfa",    // violet
     "first-discounts": "#f472b6", // pink
     humble: "#38bdf8",            // sky blue

@@ -114,6 +114,13 @@
       parts.push(makeIconFact("game-achievements", TROPHY_ICON, String(game.achievements),
         `${game.achievements} Steam achievements`));
     }
+    // "Easy 100%" games: how many players have the rarest achievement (at most that many have them all).
+    if (Number.isFinite(game.rarest)) {
+      const rarest = `${Math.round(game.rarest)}%`;
+      const fact = make("span", "game-rarest", `rarest ${rarest}`);
+      fact.title = `The rarest achievement is held by ${rarest} of players: an easy 100%`;
+      parts.push(fact);
+    }
     if (game.deckVerified) {
       parts.push(makeIconFact("game-deck", DECK_ICON, "", "Steam Deck Verified"));
     }
