@@ -2,7 +2,12 @@
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const log = (...args) => console.log("[update]", ...args);
-export const warn = (...args) => console.warn("[update] WARNING:", ...args);
+// On GitHub Actions a warning also becomes an annotation on the run (readable without signing in), so
+// a failing step shows up on the run's page. Messages never contain API keys (see http.mjs).
+export const warn = (...args) => {
+  console.warn("[update] WARNING:", ...args);
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Dealium update::${args.join(" ").replace(/\s+/g, " ")}`);
+};
 
 /** A character from its number, or "" for numbers that are not characters. */
 function fromCode(code) {

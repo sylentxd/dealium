@@ -43,14 +43,14 @@ assert.equal(
   false
 );
 
-// Lowest prices from IsThereAnyDeal's history-low answer.
+// Steam's lowest prices from IsThereAnyDeal's store-low answer (other shops are ignored).
 const lows = lowsById([
-  { id: "a", low: { price: { amount: 4.99, currency: "USD" }, cut: 75 } },
-  { id: "b", low: null },
+  { id: "a", lows: [{ shop: { id: 13 }, price: { amount: 3.5 }, cut: 80 }, { shop: { id: 61 }, price: { amount: 4.99, currency: "USD" }, cut: 75 }] },
+  { id: "b", lows: [{ shop: { id: 13 }, price: { amount: 2 }, cut: 90 }] },
   { id: "c" },
 ]);
-assert.equal(lows.get("a"), 4.99);
-assert.equal(lows.size, 1, "entries without a price are skipped");
+assert.equal(lows.get("a"), 4.99, "Steam's low, not another shop's");
+assert.equal(lows.size, 1, "entries without a Steam price are skipped");
 assert.equal(lowsById(null).size, 0);
 
 // First Tuesday of December 2026 is the 1st, 10:00 Pacific = 18:00 UTC.

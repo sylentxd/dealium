@@ -1,6 +1,7 @@
 // "Biggest discount ever", "First discounts" and the lowest price on each tile need price history,
 // which Steam does not give out. IsThereAnyDeal (isthereanydeal.com) does, with a free API key.
-// Not verified against the live API: if a call fails the updater keeps the old lists.
+// Lowest prices come from /games/storelow/v2 filtered to Steam: /games/historylow/v1 has no shop
+// filter and answers with the lowest price at any shop. If a call fails the updater keeps the old lists.
 
 import { config } from "./config.mjs";
 import { http } from "./http.mjs";
@@ -48,12 +49,18 @@ export async function findBiggestDiscountsEver(scanned, knownGames, alreadyShown
   const gameIds = [...ids.values()];
   if (gameIds.length === 0) return [];
 
-  const lows = await itad("/games/historylow/v1", {
-    method: "POST",
-    params: { country: "US", shops: STEAM_SHOP_ID },
-    body: gameIds,
-  });
-  const deepestCut = new Map((lows ?? []).map((entry) => [entry.id, entry.low?.cut ?? 100]));
+  const deepestCut = new Map();
+  for (const part of chunks(gameIds)) {
+    const lows = await itad("/games/storelow/v2", {
+      method: "POST",
+      params: { country: "US", shops: STEAM_SHOP_ID },
+      body: part,
+    });
+    for (const entry of lows ?? []) {
+      const low = steamLow(entry);
+      if (entry?.id && low) deepestCut.set(entry.id, low.cut ?? 100);
+    }
+  }
 
   const matches = pool.filter((game) => {
     const id = ids.get(game.appid);
@@ -113,14 +120,17 @@ export async function findFirstDiscounts(recentReleases, knownGames) {
   return games;
 }
 
+/** Steam's record in one entry of IsThereAnyDeal's store-low answer ({ id, lows: [{ shop: { id }, price, cut }] }). */
+const steamLow = (entry) => (entry?.lows ?? []).find((low) => String(low?.shop?.id) === STEAM_SHOP_ID) ?? null;
+
 /**
- * IsThereAnyDeal's history-low answer -> Map of game id to the lowest price (a number).
- * `entries` look like { id, low: { price: { amount } } }; entries without a price are skipped.
+ * IsThereAnyDeal's store-low answer -> Map of game id to Steam's lowest price (a number).
+ * Entries without a Steam price are skipped.
  */
 export function lowsById(entries) {
   const lows = new Map();
   for (const entry of entries ?? []) {
-    const amount = entry?.low?.price?.amount;
+    const amount = steamLow(entry)?.price?.amount;
     if (entry?.id && Number.isFinite(amount)) lows.set(entry.id, amount);
   }
   return lows;
@@ -149,12 +159,13 @@ export async function addLowestPrices(data) {
   const games = steamDealGroups(data).flatMap((group) => group.games ?? []).filter((game) => game.appid);
   const ids = await lookUpIds(games.map((game) => game.appid));
   const gameIds = [...new Set(ids.values())];
+  log(`lowest prices: ${gameIds.length} of ${games.length} games found on IsThereAnyDeal`);
   if (gameIds.length === 0) return;
 
   async function lowsIn(country) {
     const lows = new Map();
     for (const part of chunks(gameIds)) {
-      const answer = await itad("/games/historylow/v1", {
+      const answer = await itad("/games/storelow/v2", {
         method: "POST",
         params: { country, shops: STEAM_SHOP_ID },
         body: part,
