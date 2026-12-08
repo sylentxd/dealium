@@ -13,7 +13,7 @@
 // If Steam cannot be reached for a game, that game is left exactly as it was.
 
 import { config, tiers } from "./lib/config.mjs";
-import { readData, writeData, fingerprint, steamDealGroups } from "./lib/data-files.mjs";
+import { readData, writeData, fingerprint, steamDealGroups, isLowestEver } from "./lib/data-files.mjs";
 import { steamPrice, isOnSale, steamInfo } from "./lib/steam.mjs";
 import { firstWorkingImage, pickCoverImage } from "./lib/images.mjs";
 import { sleep, log, warn } from "./lib/util.mjs";
@@ -100,6 +100,12 @@ for (const group of steamDealGroups(data)) {
     if (group.maxEur != null && result.eur != null && (result.eur >= group.maxEur || result.eur < (group.minEur ?? 0))) {
       report.dropped += 1;
       log(`DROP  ${game.title}: now €${result.eur}, outside ${group.title}`);
+      continue;
+    }
+    // "Biggest discount ever": the price checked just now must still be the lowest on record.
+    if (group.id === "biggest-ever" && !isLowestEver(result)) {
+      report.dropped += 1;
+      log(`DROP  ${game.title}: no longer its lowest price ever`);
       continue;
     }
     kept.push(result);

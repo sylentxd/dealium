@@ -122,4 +122,20 @@ assert.equal(countFromLinkHeader(
 assert.equal(countFromLinkHeader(null), 1, "no page links: only one commit");
 assert.equal(versionName(1), "0.0.1");
 
+
+// "Biggest discount ever" keeps only games at or below their lowest price on record.
+{
+  const { isLowestEver, keepLowestEver } = await import("./lib/data-files.mjs");
+  assert.equal(isLowestEver({ usd: 9.99, eur: 9.99, low: { usd: 9.99, eur: 9.99 } }), true, "equal to the low counts");
+  assert.equal(isLowestEver({ usd: 14.99, eur: 14.99, low: { usd: 11.89, eur: 11.89 } }), false, "dearer than before");
+  assert.equal(isLowestEver({ usd: 5, eur: 6, low: { usd: 5, eur: 5.5 } }), false, "dearer in euros only");
+  assert.equal(isLowestEver({ usd: 5, eur: 5 }), true, "no record: kept");
+  const data = { historicalDeals: [{ id: "biggest-ever", games: [
+    { title: "Woodo", usd: 14.99, eur: 14.99, low: { usd: 11.89, eur: 11.89 } },
+    { title: "Skate Story", usd: 11.99, eur: 11.99, low: { usd: 11.99, eur: 11.99 } },
+  ] }] };
+  keepLowestEver(data);
+  assert.deepEqual(data.historicalDeals[0].games.map((game) => game.title), ["Skate Story"]);
+}
+
 console.log("selftest: all checks passed");

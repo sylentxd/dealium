@@ -26,7 +26,7 @@
 // endpoint never wipes the page.
 
 import { config, historicalGroups } from "./lib/config.mjs";
-import { readData, writeData, fingerprint, steamDealGroups } from "./lib/data-files.mjs";
+import { readData, writeData, fingerprint, steamDealGroups, keepLowestEver } from "./lib/data-files.mjs";
 import { log, warn } from "./lib/util.mjs";
 import {
   scanBestReviewed, scanRecentReleases, buildTiers, buildPriceGroups,
@@ -231,6 +231,9 @@ try {
 } catch (error) {
   warn(`Lowest price lookup failed: ${error.message}`);
 }
+
+// 7c. "Biggest discount ever": only games at their lowest price on record ----------------
+keepLowestEver(data, (game) => log(`not the lowest ever, out of "Biggest discount ever": ${game.title}`));
 
 // 8. Save only if something changed ---------------------------------------------
 if (fingerprint(data) !== before) {
