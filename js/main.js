@@ -3,7 +3,7 @@
 
 (() => {
   "use strict";
-  const { byId, make, makeLink, memory, formatDate, isDate, loadData, objectsIn, steamGroupsIn,
+  const { byId, make, memory, formatDate, isDate, loadData, objectsIn, steamGroupsIn,
           countdowns, tiles, currency, seen, filters } = window.dealium;
 
   // The footer's "updated … ago" turns red when the data is older than this: two missed automatic
@@ -73,18 +73,7 @@
     tickSchedule();
     setInterval(tickSchedule, 60000);
     parts.push(schedule);
-
-    if (data.version?.name) {
-      const version = makeLink("footer-version", data.version.url);
-      version.textContent = `version ${data.version.name}`;
-      if (data.version.date) version.title = `Latest commit on GitHub, from ${formatDate(data.version.date)}`;
-      parts.push(version);
-    } else {
-      // Not deployed by the GitHub workflow (e.g. opened from your computer), or the lookup failed.
-      const unknown = make("span", "footer-version", "version unknown");
-      unknown.title = "The version is filled in when GitHub deploys the site";
-      parts.push(unknown);
-    }
+    // The version is in the bottom-left corner of the window (js/version.js).
     const line = byId("footer-meta");
     line.replaceChildren();
     parts.forEach((part, index) => {
