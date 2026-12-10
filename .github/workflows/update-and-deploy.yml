@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, master] # every commit pushed to GitHub rebuilds the site (and its version)
   schedule:
-    - cron: "17 */6 * * *" # every 6 hours
+    - cron: "17 * * * *" # every hour, at 17 minutes past
   workflow_dispatch: # lets you press "Run workflow" by hand
 
 permissions:

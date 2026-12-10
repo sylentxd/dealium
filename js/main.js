@@ -7,8 +7,8 @@
           countdowns, tiles, currency, seen, filters } = window.dealium;
 
   // The footer's "updated … ago" turns red when the data is older than this: two missed automatic
-  // updates (every 6 hours) plus some slack, which usually means the update is failing.
-  const STALE_AFTER_HOURS = 13;
+  // updates (every hour) plus some slack, which usually means the update is failing.
+  const STALE_AFTER_HOURS = 3;
 
   const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
@@ -22,9 +22,11 @@
     return "just now";
   }
 
-  // When the automatic update runs: every 6 hours at 17 minutes past (00:17, 06:17, 12:17, 18:17 UTC).
+  // When the automatic update runs: every hour at 17 minutes past (00:17, 01:17, 02:17 … UTC).
   // Keep in step with the "cron" line in .github/workflows/update-and-deploy.yml.
-  const UPDATE_EVERY_HOURS = 6;
+  const UPDATE_EVERY_HOURS = 1;
+  /** "every hour", "every 3 hours". */
+  const EVERY = UPDATE_EVERY_HOURS === 1 ? "every hour" : `every ${UPDATE_EVERY_HOURS} hours`;
   const UPDATE_MINUTE = 17;
 
   /** The next scheduled update after now. */
@@ -43,7 +45,7 @@
     return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
   }
 
-  /** Footer line: "updated 2 hours ago · updates every 6h, next in ~2h 40m · version 0.0.12". Keeps itself current. */
+  /** Footer line: "updated 20 minutes ago · updates every hour, next in ~40m · version 0.0.12". Keeps itself current. */
   function fillFooterMeta(data) {
     const parts = [];
     if (isDate(data.updated)) {
@@ -63,11 +65,11 @@
 
     const schedule = make("span", "footer-schedule");
     schedule.title =
-      `Steam deals, Humble Choice, Epic free games and store counts refresh every ${UPDATE_EVERY_HOURS} hours ` +
+      `Steam deals, Humble Choice, Epic free games and store counts refresh ${EVERY} ` +
       "(GitHub can start a few minutes late). Countdowns and “ends in” tags run live.";
     const tickSchedule = () => {
       const next = nextUpdate();
-      schedule.textContent = `Games update every ${UPDATE_EVERY_HOURS}h, next update in ~${timeUntil(next)}`;
+      schedule.textContent = `Games update ${EVERY}, next update in ~${timeUntil(next)}`;
       schedule.dataset.next = next.toISOString();
     };
     tickSchedule();
