@@ -12,8 +12,9 @@
    page reloads itself once, at an address the browser hasn't cached (?v=<run id>, removed again from
    the address bar right away).
 
-   GitHub allows 60 of these questions an hour per visitor, so the page asks once when it opens, then
-   every 90 seconds only while an update is running, and not while the tab is hidden. */
+   GitHub allows 60 of these questions an hour per visitor, so the page asks when it opens, then
+   every POLL_MS while the tab is in view (asking only at the start would miss every update that
+   starts while the page is open), and not while the tab is hidden (it asks again on coming back). */
 
 (() => {
   "use strict";
@@ -22,8 +23,8 @@
   // Keep in step with the repository and .github/workflows/update-and-deploy.yml.
   const REPO = "sylentxd/dealium";
   const WORKFLOW = "update-and-deploy.yml";
-  const TYPICAL_MINUTES = 8;          // how long an update usually takes, for "~N min left"
-  const POLL_MS = 90000;
+  const TYPICAL_MINUTES = 17;         // how long an update usually takes, for "~N min left"
+  const POLL_MS = 90000;              // between checks (40 an hour: under GitHub's 60)
 
   const API = `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1`;
   const RUNNING = new Set(["queued", "in_progress", "waiting", "requested", "pending"]);
@@ -44,6 +45,7 @@
   let timer = 0;
   let wasRunning = false;
   let skipped = false;   // a check was due while the tab was hidden
+  let lastCheck = 0;     // when GitHub was last asked (ms)
 
   /** The latest run of the workflow, or null when GitHub can't be asked (offline, limit reached…). */
   async function latestRun() {
@@ -101,10 +103,11 @@
     clearTimeout(timer);
     if (document.hidden) { skipped = true; return; }
     skipped = false;
+    lastCheck = Date.now();
     const run = await latestRun();
     const first = opening;
     opening = false;
-    if (!run) return;   // GitHub didn't answer: say nothing
+    if (!run) { timer = setTimeout(check, POLL_MS); return; }   // GitHub didn't answer: say nothing, ask later
 
     // Opened from an old copy: reload once, straight away. (Already tried for this run: offer the
     // button instead, so a slow cache can never cause a reload loop.)
@@ -126,14 +129,17 @@
       const button = reloadButton();
       button.dataset.run = String(run.id);
       show("site-updating--done", "Dealium is updated", button);
-    } else {
-      hide();
+      return;   // nothing more to tell until the reload
     }
+    wasRunning = false;   // a failed update changes nothing
+    hide();
+    timer = setTimeout(check, POLL_MS);
   }
 
   // A check that was due while the tab was hidden runs when the visitor comes back.
+  // So does one when they come back after a while.
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && skipped) check();
+    if (!document.hidden && (skipped || Date.now() - lastCheck >= POLL_MS)) check();
   });
 
   check();
