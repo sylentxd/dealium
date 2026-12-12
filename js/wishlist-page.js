@@ -235,6 +235,7 @@
   }
 
   function showWishlist(data, profile) {
+    window.dealium.cheevioFeat?.("wishful-thinking");   // Cheevio's "Wishful Thinking" (js/helpers.js)
     shown = { data, profile };
     const currencyCode = data.currency === "USD" ? "USD" : "EUR";
     const items = objectsIn(data.items);

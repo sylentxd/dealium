@@ -151,23 +151,28 @@ window.dealium = {};
   });
 })();
 
-// Cheevio's site achievements (cheevio.sylent.eu): opening a deal here unlocks "Ball-Knower" there. Kept in a
-// cookie for every sylent.eu site ("sylent_feats": ids, comma-separated), which Cheevio reads; nothing is sent.
+// Cheevio's site achievements (cheevio.sylent.eu): what's done here unlocks some there ("Ball-Knower": a deal
+// opened; "Wishful Thinking": a wishlist shown). Kept in a cookie for every sylent.eu site ("sylent_feats":
+// ids, comma-separated), which Cheevio reads; nothing is sent anywhere.
 (() => {
   "use strict";
+  function cheevioFeat(id) {
+    try {
+      const had = decodeURIComponent(document.cookie.match(/(?:^|;\s*)sylent_feats=([^;]*)/)?.[1] ?? "");
+      const ids = new Set(had.split(",").filter(Boolean));
+      if (ids.has(id)) return;
+      ids.add(id);
+      document.cookie = `sylent_feats=${encodeURIComponent([...ids].join(","))}; domain=.sylent.eu; path=/; max-age=31536000; SameSite=Lax; Secure`;
+    } catch { /* cookies off: no achievement, nothing else changes */ }
+  }
+  window.dealium.cheevioFeat = cheevioFeat;
+
   const NOT_DEALS = /(^|\.)(youtube\.com|google\.com|sylent\.eu)$/;   // gameplay videos, calendars, Sylent's own sites
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.("a[href]");
     if (!link) return;
     let host = "";
     try { host = new URL(link.href, location.href).hostname; } catch { return; }
-    if (!host || host === location.hostname || NOT_DEALS.test(host)) return;
-    try {
-      const had = decodeURIComponent(document.cookie.match(/(?:^|;\s*)sylent_feats=([^;]*)/)?.[1] ?? "");
-      const ids = new Set(had.split(",").filter(Boolean));
-      if (ids.has("ball-knower")) return;
-      ids.add("ball-knower");
-      document.cookie = `sylent_feats=${encodeURIComponent([...ids].join(","))}; domain=.sylent.eu; path=/; max-age=31536000; SameSite=Lax; Secure`;
-    } catch { /* cookies off: no achievement, nothing else changes */ }
+    if (host && host !== location.hostname && !NOT_DEALS.test(host)) cheevioFeat("ball-knower");
   }, true);
 })();
