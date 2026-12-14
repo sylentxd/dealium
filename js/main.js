@@ -93,9 +93,25 @@
     }
   }
 
+  // A section with "shown" (the percent sections) holds a bigger pool of games, and each visit shows
+  // that many of them at random: a new mix every visit, but fixed while the page is open, so changing
+  // the filters doesn't reshuffle it. Each game gets its random place once, the first time it's needed.
+  const visitPlace = new Map();
+  const placeOf = (game) => {
+    if (!visitPlace.has(game.appid)) visitPlace.set(game.appid, Math.random());
+    return visitPlace.get(game.appid);
+  };
+  /** Of `games` (already filtered and in order), the ones this visit shows, still in that order. */
+  function pick(group, games) {
+    const shown = Number(group.shown);
+    if (!Number.isInteger(shown) || shown <= 0 || games.length <= shown) return games;
+    const chosen = new Set([...games].sort((a, b) => placeOf(a) - placeOf(b)).slice(0, shown));
+    return games.filter((game) => chosen.has(game));
+  }
+
   /** A Steam section as the Filter menu wants it: only matching games, in the chosen order. */
   function filtered(group) {
-    const games = filters.apply(group.games);
+    const games = pick(group, filters.apply(group.games));
     return {
       ...group,
       title: filters.describe(group.title),
@@ -311,9 +327,10 @@
     draw("the jump links", () => showJumpLinks(data));   // again, now that Epic and the stores are in
     draw("the prices", () => currency.apply());
 
-    // Remember every game shown now, so the next visit can mark the new ones.
+    // Remember every game shown now, so the next visit can mark the new ones. (Of a section with a
+    // pool, the ones this visit shows: the others haven't been seen yet.)
     draw("the new-game dots", () => seen.remember([
-      ...[...steamGroups.flatMap((group) => group.games), ...humbleGames].map((game) => game.appid),
+      ...[...steamGroups.flatMap((group) => pick(group, group.games)), ...humbleGames].map((game) => game.appid),
       ...epicGames.map(tiles.epicKey),
     ]));
   }

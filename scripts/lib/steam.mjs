@@ -330,7 +330,7 @@ export async function scanBestReviewed() {
     const everyTierHasEnough = tiers.every(
       (tier) =>
         found.filter((g) => g.discount >= tier.min && g.discount <= tier.max).length >=
-        config.maxDealsPerSection * 2
+        Math.max(config.tierPool, config.maxDealsPerSection * 2)
     );
     if ((everyTierHasEnough && found.length >= 250) || start + 100 >= total) break;
     await sleep(1000);
@@ -365,7 +365,10 @@ export async function scanRecentReleases() {
   return found;
 }
 
-/** Fill each price section from the scanned games. Keeps the old section if too few are found. */
+/**
+ * Fill each price section from the scanned games: its best-rated config.tierPool, of which the page
+ * shows maxDealsPerSection at random each visit ("shown"). Keeps the old section if too few are found.
+ */
 export async function buildTiers(scanned, knownGames, previousTiers) {
   const result = [];
 
@@ -374,7 +377,7 @@ export async function buildTiers(scanned, knownGames, previousTiers) {
     const games = [];
 
     for (const candidate of scanned) {
-      if (games.length >= config.maxDealsPerSection) break;
+      if (games.length >= config.tierPool) break;
       if (candidate.discount < tier.min || candidate.discount > tier.max) continue;
       try {
         const game = await buildGame(candidate, knownGames);
@@ -389,6 +392,7 @@ export async function buildTiers(scanned, knownGames, previousTiers) {
         id: tier.id,
         title: previous?.title ?? tier.title,
         ...(tier.about ? { about: previous?.about ?? tier.about } : {}),
+        shown: config.maxDealsPerSection,   // the page picks this many of `games` at random each visit
         games,
       });
       log(`section ${tier.id}%+: ${games.length} games`);
