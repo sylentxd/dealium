@@ -11,7 +11,7 @@
 
 (() => {
   "use strict";
-  const { byId, make, memory, seen, SEARCH_SITES, searchUrl } = window.dealium;
+  const { byId, make, memory, seen, isOver, SEARCH_SITES, searchUrl } = window.dealium;
 
   const STORED = "steamFilters";
   const STORED_SITE = "searchSite";
@@ -154,12 +154,13 @@
     ["deck", "fresh", "endingSoon", "rating", "reviews", "achievements", "maxPrice", "genre"]
       .filter((key) => state[key]).length + (searchWords().length ? 1 : 0);
 
-  /** The games that pass the filters, in the chosen order. */
+  /** The games that pass the filters, in the chosen order. Deals that have ended since the last update are left out. */
   function apply(games) {
     const now = Date.now();
     const genre = GENRES.find((item) => item.id === state.genre);
     const words = searchWords();
     const shown = (games ?? []).filter((game) =>
+      !isOver(game, now) &&
       !hidden.has(Number(game.appid)) &&
       (!words.length || matchesSearch(game, words)) &&
       (!state.deck || game.deckVerified) &&
@@ -468,6 +469,16 @@
   setInterval(() => {
     if (state.endingSoon) listener();
   }, 5 * 60000);
+
+  // A deal that ends while the page is open leaves it, within a minute.
+  let endedBefore = null;
+  function checkEnded() {
+    const now = Date.now();
+    const ended = allGames.filter((game) => isOver(game, now)).length;
+    if (endedBefore !== null && ended !== endedBefore) listener();
+    endedBefore = ended;
+  }
+  setInterval(checkEnded, 60000);
 
   /** Called whenever the choices change, to redraw the Steam sections. */
   const onChange = (callback) => { listener = callback; };

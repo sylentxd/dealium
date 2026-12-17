@@ -30,6 +30,7 @@ export const config = {
   // the workflow runs in; DEALIUM_REPO overrides it.
   repository: process.env.DEALIUM_REPO || process.env.GITHUB_REPOSITORY || "sylentxd/dealium",
   githubToken: process.env.GITHUB_TOKEN ?? "",                    // optional, set by the workflow
+  siteUrl: (process.env.DEALIUM_SITE || "https://dealium.sylent.eu").replace(/\/+$/, ""),   // see seed-from-live.mjs
   inGitHubActions: process.env.GITHUB_ACTIONS === "true",         // the version is only looked up there
   commitSha: process.env.GITHUB_SHA ?? "",                        // the commit being deployed
   userAgent:

@@ -138,4 +138,38 @@ assert.equal(versionName(1), "0.0.1");
   assert.deepEqual(data.historicalDeals[0].games.map((game) => game.title), ["Skate Story"]);
 }
 
+// The update starts from the site's deals, but keeps what is written by hand in the repository.
+{
+  const { mergeLive } = await import("./lib/data-files.mjs");
+  const repository = {
+    updated: "2026-12-04T00:00:00Z", steamSales: [{ name: "Spring" }],
+    dealTiers: [{ id: "90", title: "My title", games: [{ appid: 1 }] }],
+    humble: { label: "Old", games: [{ title: "A", battlenetKey: true }] },
+    stores: [{ name: "Steam", count: 1, url: "new" }, { name: "Added", count: 5 }],
+  };
+  const live = {
+    updated: "2026-12-17T00:00:00Z", steamSales: [], version: { name: "0.0.1" },
+    dealTiers: [{ id: "90", title: "Old title", games: [{ appid: 2 }] }],
+    humble: { label: "New", games: [{ title: "A" }, { title: "B" }] }, epic: { games: [] },
+    stores: [{ name: "Steam", count: 9, url: "old" }, { name: "Removed", count: 3 }], storesAsOf: "2026-12-17",
+  };
+  const merged = mergeLive(repository, live);
+  assert.deepEqual(merged.dealTiers, [{ id: "90", title: "My title", games: [{ appid: 2 }] }]);
+  assert.deepEqual(merged.steamSales, [{ name: "Spring" }]);
+  assert.deepEqual(merged.stores, [{ name: "Steam", count: 9, url: "new" }, { name: "Added", count: 5 }]);
+  assert.deepEqual(merged.humble, { label: "New", games: [{ title: "A", battlenetKey: true }, { title: "B" }] });
+  assert.equal(merged.updated, live.updated);
+  assert.equal(mergeLive(repository, { ...live, updated: "2026-12-01T00:00:00Z" }), repository, "an older copy is not used");
+  assert.equal(mergeLive(repository, { ...live, dealTiers: [] }), repository, "nor an empty one");
+  assert.equal(mergeLive(repository, null), repository, "nor a broken one");
+}
+
+// "First discounts": liked games by their number of reviews, then the unrated ones, then the disliked ones.
+{
+  const { likedFirst } = await import("./lib/itad.mjs");
+  const game = (title, percent, count) => ({ title, ...(percent && { review: { percent, count } }) });
+  assert.deepEqual(likedFirst([game("new"), game("bad", 40, 900), game("small", 95, 20), game("newer"), game("big", 80, 500)])
+    .map((item) => item.title), ["big", "small", "new", "newer", "bad"]);
+}
+
 console.log("selftest: all checks passed");

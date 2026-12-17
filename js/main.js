@@ -3,7 +3,7 @@
 
 (() => {
   "use strict";
-  const { byId, make, memory, formatDate, isDate, loadData, objectsIn, steamGroupsIn,
+  const { byId, make, memory, formatDate, isDate, loadData, objectsIn, steamGroupsIn, isOver,
           countdowns, tiles, currency, seen, filters } = window.dealium;
 
   // The footer's "updated … ago" turns red when the data is older than this: two missed automatic
@@ -22,12 +22,12 @@
     return "just now";
   }
 
-  // When the automatic update runs: every hour at 17 minutes past (00:17, 01:17, 02:17 … UTC).
-  // Keep in step with the "cron" line in .github/workflows/update-and-deploy.yml.
+  // When the automatic update runs: every hour at 5 minutes past (00:05, 01:05, 02:05 … UTC).
+  // Keep in step with the "crons" line in worker/wrangler.toml.
   const UPDATE_EVERY_HOURS = 1;
   /** "every hour", "every 3 hours". */
   const EVERY = UPDATE_EVERY_HOURS === 1 ? "every hour" : `every ${UPDATE_EVERY_HOURS} hours`;
-  const UPDATE_MINUTE = 17;
+  const UPDATE_MINUTE = 5;
 
   /** The next scheduled update after now. */
   function nextUpdate(now = Date.now()) {
@@ -66,7 +66,7 @@
     const schedule = make("span", "footer-schedule");
     schedule.title =
       `Steam deals, Humble Choice, Epic free games and store counts refresh ${EVERY} ` +
-      "(GitHub can start a few minutes late). Countdowns and “ends in” tags run live.";
+      "(an update takes about 25 minutes). Countdowns and “ends in” tags run live.";
     const tickSchedule = () => {
       const next = nextUpdate();
       schedule.textContent = `Games update ${EVERY}, next update in ~${timeUntil(next)}`;
@@ -112,13 +112,15 @@
   /** A Steam section as the Filter menu wants it: only matching games, in the chosen order. */
   function filtered(group) {
     const games = pick(group, filters.apply(group.games));
+    const allOver = group.games?.length > 0 && group.games.every((game) => isOver(game));
     return {
       ...group,
       title: filters.describe(group.title),
       about: filters.describe(group.about),
       games,
       count: games.length,
-      emptyNote: group.games?.length ? "No games here match your filters." : null,
+      emptyNote: allOver ? "These deals have just ended. New ones are on their way."
+        : group.games?.length ? "No games here match your filters." : null,
     };
   }
 
@@ -330,7 +332,7 @@
     // Remember every game shown now, so the next visit can mark the new ones. (Of a section with a
     // pool, the ones this visit shows: the others haven't been seen yet.)
     draw("the new-game dots", () => seen.remember([
-      ...[...steamGroups.flatMap((group) => pick(group, group.games)), ...humbleGames].map((game) => game.appid),
+      ...[...steamGroups.flatMap((group) => pick(group, group.games.filter((game) => !isOver(game)))), ...humbleGames].map((game) => game.appid),
       ...epicGames.map(tiles.epicKey),
     ]));
   }

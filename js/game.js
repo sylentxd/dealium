@@ -10,7 +10,7 @@
 (() => {
   "use strict";
   const {
-    byId, make, makeLink, safeUrl, isDate, loadData, objectsIn, steamGroupsIn,
+    byId, make, makeLink, safeUrl, isDate, loadData, objectsIn, steamGroupsIn, isOver,
     steamAppUrl, QUICK_LINKS, SEARCH_SITES, searchUrl, tiles, currency, wishlist,
   } = window.dealium;
 
@@ -578,6 +578,10 @@
   /** The deal itself: "-90%", the price (with the lowest price ever) and when it ends. */
   function makeDeal(game) {
     const deal = make("div", "game-page-deal");
+    if (isOver(game)) {   // the sale ended since the last update: the price is not today's any more
+      deal.appendChild(make("span", "game-page-ends-date", "This discount has just ended. Steam has today's price."));
+      return deal;
+    }
     if (Number.isFinite(Number(game.discount))) deal.appendChild(make("span", "game-page-discount", `-${game.discount}%`));
     deal.appendChild(tiles.makeSteamPrice(game));
     const ends = tiles.makeEndsTag(game.endsAt);
@@ -606,7 +610,7 @@
   /** The tab title: "90% off Hades", "Hades in December 2026 Humble Choice", or just the name. */
   function pageTitle(title, game, humble) {
     if (humble) return humble.label ? `${title} in ${humble.label} Humble Choice` : `${title} in Humble Choice`;
-    return game.discount != null && Number.isFinite(Number(game.discount)) ? `${game.discount}% off ${title}` : title;
+    return !isOver(game) && game.discount != null && Number.isFinite(Number(game.discount)) ? `${game.discount}% off ${title}` : title;
   }
 
   function showGame(appid, { game, sections, humble }) {

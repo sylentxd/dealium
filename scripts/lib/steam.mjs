@@ -8,6 +8,7 @@ import { sleep, log, warn, decodeHtml } from "./util.mjs";
 import { pickCoverImage, firstWorkingImage } from "./images.mjs";
 
 const POLITE_PAUSE_MS = 600;   // pause between Steam requests
+const RECENT_LIMIT = 1500;     // how deep to read the newest games on sale (about three months of releases in December 2026)
 const REVIEW_PAUSE_MS = 1500;  // review lookups use the search page, which rate-limits sooner
 
 // --- Prices, genres, images --------------------------------------------------
@@ -345,7 +346,7 @@ export async function scanRecentReleases() {
   const cutoff = Date.now() - config.newReleaseDays * 86400000;
   const found = [];
 
-  for (let start = 0; start < 500; start += 100) {
+  for (let start = 0; start < RECENT_LIMIT; start += 100) {
     const { games } = await fetchSearchPage("Released_DESC", start);
     if (games.length === 0) break;
 
