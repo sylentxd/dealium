@@ -1,7 +1,7 @@
 /* dealium: updating.js
    "dealium is updating": a small notice at the bottom of the page while GitHub rebuilds the site.
 
-   After a push (or the automatic 6-hourly update), GitHub takes a few minutes to rebuild, and until it
+   After a push (or the automatic hourly update), GitHub takes a few minutes to rebuild, and until it
    is done the page shows the previous version. This asks GitHub's public API whether the
    "Update data and deploy" workflow is running. While it runs, the notice says so (with a rough time
    left); when it finishes, the notice offers to reload the page.
@@ -14,7 +14,9 @@
 
    GitHub allows 60 of these questions an hour per visitor, so the page asks when it opens, then
    every POLL_MS while the tab is in view (asking only at the start would miss every update that
-   starts while the page is open), and not while the tab is hidden (it asks again on coming back). */
+   starts while the page is open), and not while the tab is hidden (it asks again on coming back).
+   All open tabs share one answer, so many tabs still count as one visitor; when GitHub refuses
+   (the limit is reached), the page waits BACKOFF_MS before asking again. */
 
 (() => {
   "use strict";
@@ -47,13 +49,33 @@
   let skipped = false;   // a check was due while the tab was hidden
   let lastCheck = 0;     // when GitHub was last asked (ms)
 
-  /** The latest run of the workflow, or null when GitHub can't be asked (offline, limit reached…). */
+  /** The latest run of the workflow, or null when GitHub can't be asked (offline, limit reached…).
+   *  Open tabs share one answer (localStorage), so ten tabs still ask GitHub once per POLL_MS.
+   *  When GitHub refuses (403, its hourly limit), this tab waits BACKOFF_MS before asking again. */
+  const SHARED_KEY = "dealiumUpdateRun";   // localStorage: { at, run, backoffUntil }, shared by every tab
+  const BACKOFF_MS = 10 * 60000;
+  let backoffUntil = 0;                     // used when localStorage is unavailable
+
   async function latestRun() {
+    const now = Date.now();
+    let shared = null;
+    try { shared = JSON.parse(localStorage.getItem(SHARED_KEY) ?? "null"); } catch { /* storage unavailable */ }
+    // GitHub refused us (403, its hourly limit): every tab waits, not just this one.
+    if (now < backoffUntil || (shared && now < (shared.backoffUntil ?? 0))) return null;
+    // Another tab asked GitHub just now: use its answer instead of asking again.
+    if (shared && now - shared.at < POLL_MS) return shared.run ?? null;
     try {
       const response = await fetch(API, { cache: "no-store", headers: { Accept: "application/vnd.github+json" } });
+      if (response.status === 403) {   // the hourly limit is reached: stop asking for a while
+        backoffUntil = now + BACKOFF_MS;
+        try { localStorage.setItem(SHARED_KEY, JSON.stringify({ at: now, run: null, backoffUntil })); } catch { /* fine */ }
+        return null;
+      }
       if (!response.ok) return null;
       const data = await response.json();
-      return data?.workflow_runs?.[0] ?? null;
+      const run = data?.workflow_runs?.[0] ?? null;
+      try { localStorage.setItem(SHARED_KEY, JSON.stringify({ at: now, run })); } catch { /* fine */ }
+      return run;
     } catch {
       return null;
     }

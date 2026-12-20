@@ -14,7 +14,7 @@
   const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
   /** Text in an .ics file: backslashes, commas, semicolons and line breaks escaped. */
-  const icsText = (text) => String(text).replace(/[\,;]/g, (c) => `\${c}`).replace(/\n/g, "\n");
+  const icsText = (text) => String(text).replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => `\\${c}`).replace(/\r?\n/g, "\\n");
 
   function googleUrl(event) {
     const params = new URLSearchParams({

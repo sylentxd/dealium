@@ -7,7 +7,7 @@
    KEEP_MS in this browser (shared by every page and tab of the site), and the last answer is shown
    whenever GitHub can't answer (60 requests an hour per connection).
 
-   Usage, at the end of the page: <script src="js/version.js" data-repo="sylentxd/cheevio"></script> */
+   Usage, at the end of the page: <script src="js/version.js" data-repo="sylentxd/dealium"></script> */
 
 (() => {
   "use strict";

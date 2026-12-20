@@ -682,6 +682,17 @@
     return;
   }
 
+  // Cheevio's "Deal Hunter": opened 5 different game pages in one tab session.
+  // The visited app ids live in sessionStorage, so the count resets when the tab closes.
+  try {
+    const seen = JSON.parse(sessionStorage.getItem("dealiumGamePages") ?? "[]");
+    if (!seen.includes(appid)) {
+      seen.push(appid);
+      sessionStorage.setItem("dealiumGamePages", JSON.stringify(seen));
+      if (seen.length >= 5) window.dealium.cheevioFeat?.("deal-hunter");
+    }
+  } catch { /* storage unavailable: no achievement, nothing else changes */ }
+
   loadData().then((data) => {
     if (!data) {
       showProblem("The deals could not be loaded", "Try again in a moment.");
