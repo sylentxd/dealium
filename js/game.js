@@ -400,7 +400,7 @@
     const href = player ? `${CHEEVIO}?${new URLSearchParams({ u: player, app: String(appid) })}` : CHEEVIO;
     const link = makeLink("game-page-button game-page-button--cheevio", href);
     const mark = make("img", "game-page-button-icon");
-    mark.src = `${CHEEVIO}assets/mark.svg`;
+    mark.src = `${CHEEVIO}assets/mark/cheevio-mark-for-dark-bg.svg`;
     mark.alt = "";
     link.append(mark, player ? "Your progress on Cheevio ↗" : "Track it on Cheevio ↗");
     link.title = player
