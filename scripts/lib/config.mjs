@@ -17,6 +17,9 @@ function numberFromEnv(name, fallback) {
 
 export const config = {
   maxDealsPerSection: numberFromEnv("MAX_DEALS", 16),
+  // The percent sections (tiers below) keep a bigger pool of their best-rated games: each visit, the
+  // page shows maxDealsPerSection of them at random, so it isn't always the same games.
+  tierPool: numberFromEnv("TIER_POOL", 40),
   scanLimit: numberFromEnv("SCAN_LIMIT", 1500),                   // how deep to read Steam's on-sale list
   newReleaseDays: numberFromEnv("FIRST_DISCOUNT_DAYS", 120),      // "recent release" window
   euroCountry: (process.env.STEAM_CC_EUR || "de").toLowerCase(),  // country whose euro prices Steam returns
@@ -27,6 +30,7 @@ export const config = {
   // the workflow runs in; DEALIUM_REPO overrides it.
   repository: process.env.DEALIUM_REPO || process.env.GITHUB_REPOSITORY || "sylentxd/dealium",
   githubToken: process.env.GITHUB_TOKEN ?? "",                    // optional, set by the workflow
+  siteUrl: (process.env.DEALIUM_SITE || "https://dealium.sylent.eu").replace(/\/+$/, ""),   // see seed-from-live.mjs
   inGitHubActions: process.env.GITHUB_ACTIONS === "true",         // the version is only looked up there
   commitSha: process.env.GITHUB_SHA ?? "",                        // the commit being deployed
   userAgent:

@@ -3,6 +3,10 @@ name = "dealium-wishlist"
 main = "wishlist.js"
 compatibility_date = "2026-12-01"
 
+# Starts the site's update every hour, at 5 minutes past (UTC). Keep in step with UPDATE_MINUTE in js/main.js.
+[triggers]
+crons = ["5 * * * *"]
+
 [vars]
 # The sites that may use the helper, separated by commas (no slash at the end).
 # "null" is a page opened by double-click from your computer.
@@ -10,3 +14,5 @@ ALLOWED_ORIGINS = "https://sylentxd.github.io,https://dealium.sylent.eu,https://
 
 # The Steam Web API key is a secret, not a setting here. Set it once with:
 #   npx wrangler secret put STEAM_API_KEY
+# So is the GitHub token that starts the hourly update (see README.md):
+#   npx wrangler secret put GITHUB_TOKEN

@@ -10,6 +10,8 @@ import { buildGame } from "./steam.mjs";
 import { steamDealGroups } from "./data-files.mjs";
 
 const STEAM_SHOP_ID = "61";
+const FIRST_MIN_RATING = 70;      // "First discounts": % positive reviews of a well-liked game
+const FIRST_MAX_LOOKUPS = 120;    // and price histories asked for, at most (one request per game)
 
 async function itad(path, { method = "GET", body, params = {} } = {}) {
   const query = new URLSearchParams({ key: config.itadApiKey, ...params });
@@ -95,15 +97,31 @@ export function isFirstDiscount(entries) {
   return sawDiscount;
 }
 
-/** Recent releases whose current sale is their first. */
+/**
+ * Recent releases in the order "First discounts" wants them: the well-liked ones by how many reviews they
+ * have, then the ones without a score yet (newest first, as they come), then the poorly rated ones.
+ */
+export function likedFirst(recentReleases) {
+  const rank = (game) => (!game.review ? 1 : game.review.percent >= FIRST_MIN_RATING ? 0 : 2);
+  return recentReleases
+    .map((game, index) => ({ game, index }))
+    .sort((a, b) => rank(a.game) - rank(b.game) ||
+      (b.game.review?.count ?? 0) - (a.game.review?.count ?? 0) || a.index - b.index)
+    .map(({ game }) => game);
+}
+
+/** Recent releases whose current sale is their first, the well-liked ones before the rest. */
 export async function findFirstDiscounts(recentReleases, knownGames) {
   const ids = await lookUpIds(recentReleases.map((game) => game.appid));
   const games = [];
+  let lookedUp = 0;
 
-  for (const candidate of recentReleases) {
+  for (const candidate of likedFirst(recentReleases)) {
+    if (lookedUp >= FIRST_MAX_LOOKUPS) break;
     if (games.length >= config.maxDealsPerSection) break;
     const id = ids.get(candidate.appid);
     if (!id) continue;
+    lookedUp += 1;
     try {
       const history = await itad("/games/history/v2", {
         params: { id, country: "US", shops: STEAM_SHOP_ID, since: "2000-01-01T00:00:00Z" },

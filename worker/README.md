@@ -50,6 +50,25 @@ Then, in a terminal, in this `worker` folder:
 
 5. Commit and push. The site rebuilds, and the **Filter** menu now has **Your Steam wishlist**.
 
+### The hourly update
+
+The helper also starts the site's update every hour, at 5 minutes past. (GitHub's own timer skips most
+hours: it is only kept as a backup.) It needs a GitHub token that may press "Run workflow":
+
+1. Open <https://github.com/settings/personal-access-tokens/new> and fill in:
+   - *Expiration*: up to you. When it expires the hourly updates stop until you make a new one.
+   - *Repository access*: **Only select repositories** → **dealium**
+   - *Permissions* → *Repositories* → **Actions**: **Read and write** (nothing else)
+2. Save it as a secret (paste it when asked), then deploy:
+
+   ```
+   npx wrangler secret put GITHUB_TOKEN
+   npx wrangler deploy
+   ```
+
+At the next 5 past, a run marked *workflow_dispatch* shows up under **Actions** on GitHub. If it doesn't,
+Cloudflare's dashboard shows why: the Worker → **Settings** → **Trigger events** → **View events**.
+
 ### Which sites may use it
 
 `ALLOWED_ORIGINS` in `wrangler.toml` lists them. It already has `https://sylentxd.github.io`, `https://dealium.sylent.eu`

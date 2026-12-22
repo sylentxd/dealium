@@ -258,8 +258,8 @@ try {
 // 7c. "Biggest discount ever": only games at their lowest price on record ----------------
 keepLowestEver(data, (game) => log(`not the lowest ever, out of "Biggest discount ever": ${game.title}`));
 
-// 8. Save only if something changed ---------------------------------------------
-if (fingerprint(data) !== before) {
+// 8. Save if something changed, or Steam confirmed that nothing did ------------------
+if (scanned.length || fingerprint(data) !== before) {
   data.updated = new Date().toISOString();
   await writeData(data);
   log("data.json and data.js updated");

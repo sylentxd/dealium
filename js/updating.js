@@ -1,7 +1,11 @@
 /* dealium: updating.js
    "dealium is updating": a small notice at the bottom of the page while GitHub rebuilds the site.
 
+<<<<<<< HEAD
    After a push (or the automatic hourly update), GitHub takes a few minutes to rebuild, and until it
+=======
+   After a push (or the automatic hourly update), GitHub takes about 25 minutes to rebuild, and until it
+>>>>>>> 00240f79fc6851d04cdbf28e6fe94e416e8609e5
    is done the page shows the previous version. This asks GitHub's public API whether the
    "Update data and deploy" workflow is running. While it runs, the notice says so (with a rough time
    left); when it finishes, the notice offers to reload the page.
@@ -25,10 +29,10 @@
   // Keep in step with the repository and .github/workflows/update-and-deploy.yml.
   const REPO = "sylentxd/dealium";
   const WORKFLOW = "update-and-deploy.yml";
-  const TYPICAL_MINUTES = 17;         // how long an update usually takes, for "~N min left"
+  let typicalMinutes = 26;            // how long an update takes, for "~N min left": then as long as the last ones took
   const POLL_MS = 90000;              // between checks (40 an hour: under GitHub's 60)
 
-  const API = `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1`;
+  const API = `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?per_page=8`;
   const RUNNING = new Set(["queued", "in_progress", "waiting", "requested", "pending"]);
 
   // This page's build (a run id), or NaN when opened locally ("dev").
@@ -73,12 +77,26 @@
       }
       if (!response.ok) return null;
       const data = await response.json();
+<<<<<<< HEAD
       const run = data?.workflow_runs?.[0] ?? null;
       try { localStorage.setItem(SHARED_KEY, JSON.stringify({ at: now, run })); } catch { /* fine */ }
       return run;
+=======
+      const runs = data?.workflow_runs ?? [];
+      learnMinutes(runs);
+      return runs[0] ?? null;
+>>>>>>> 00240f79fc6851d04cdbf28e6fe94e416e8609e5
     } catch {
       return null;
     }
+  }
+
+  /** How long an update takes: the middle one of the last successful runs. */
+  function learnMinutes(runs) {
+    const minutes = runs.filter((run) => run.conclusion === "success")
+      .map((run) => (Date.parse(run.updated_at) - Date.parse(run.run_started_at || run.created_at)) / 60000)
+      .filter((value) => value > 1 && value < 120).sort((a, b) => a - b);
+    if (minutes.length) typicalMinutes = minutes[Math.floor(minutes.length / 2)];
   }
 
   function show(className, text, action) {
@@ -117,7 +135,7 @@
   /** "~6 min left", "almost done". */
   function timeLeft(run) {
     const started = Date.parse(run.run_started_at || run.created_at);
-    const left = Math.round(TYPICAL_MINUTES - (Date.now() - started) / 60000);
+    const left = Math.round(typicalMinutes - (Date.now() - started) / 60000);
     return left > 1 ? `~${left} min left` : "almost done";
   }
 

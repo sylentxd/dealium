@@ -36,6 +36,9 @@
 
    A private wishlist looks the same as an empty one to Steam: both come back as an empty list.
 
+   It also starts Dealium's update every hour (the "crons" line in wrangler.toml): GitHub's own timer
+   skips most hours. See startUpdate.
+
    Setup: see worker/README.md. The API key is the STEAM_API_KEY secret; ALLOWED_ORIGINS lists the
    sites that may use the Worker. */
 
@@ -46,6 +49,11 @@ const ITEMS_PER_REQUEST = 100;   // Steam's store lookup takes this many games a
 const CURRENCIES = { DE: "EUR", US: "USD" };
 
 export default {
+  /** Every hour, at 5 past (see wrangler.toml). A failure shows up under the Worker's cron events in Cloudflare. */
+  async scheduled(controller, env) {
+    await startUpdate(env);
+  },
+
   async fetch(request, env, ctx) {
     const cors = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -78,6 +86,44 @@ export default {
     }
   },
 };
+
+// --- The hourly update ----------------------------------------------------------------------------
+
+const GITHUB_API = "https://api.github.com";
+const REPO = "sylentxd/dealium";
+const WORKFLOW = "update-and-deploy.yml";
+const BRANCH = "master";
+
+/**
+ * Press "Run workflow" on GitHub: the deals are refreshed and the site is published. When an update is already
+ * running, GitHub starts this one after it. Needs the GITHUB_TOKEN secret (see worker/README.md).
+ */
+async function startUpdate(env) {
+  if (!env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN is not set: the hourly update was not started");
+  let problem = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, 5000 * attempt));
+    try {
+      const response = await fetch(`${GITHUB_API}/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "User-Agent": "dealium-updater",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ref: BRANCH }),
+      });
+      if (response.ok) return;
+      problem = `GitHub answered ${response.status}`;
+      if (response.status < 500 && response.status !== 429) break;   // a wrong or expired token won't get better
+    } catch (error) {
+      problem = error.message;
+    }
+  }
+  throw new Error(`the hourly update was not started: ${problem}`);
+}
 
 /** A value from the Worker's cache, or made by `make` and kept for `seconds` (10 minutes by default). */
 async function cached(ctx, key, make, seconds = CACHE_SECONDS) {
@@ -280,7 +326,7 @@ async function gameAchievements(url, env, ctx, cors) {
   const appid = Number(url.searchParams.get("appid"));
   if (!Number.isInteger(appid) || appid <= 0) return reply({ error: "No game in the request." }, 400, cors);
   try {
-    const achievements = await cached(ctx, `achievements/${appid}`, () => fetchAchievements(appid, env), DAY);
+    const achievements = await cached(ctx, `achievements2/${appid}`, () => fetchAchievements(appid, env), DAY);   // (2: with the DLC's percentages)
     return reply({ achievements }, 200, { ...cors, "Cache-Control": "public, max-age=3600" });
   } catch (error) {
     console.error(error);
@@ -288,13 +334,17 @@ async function gameAchievements(url, env, ctx, cors) {
   }
 }
 
-/** Names, descriptions and icons (needs the API key) joined with the global unlock percentages. */
+/**
+ * Names, descriptions and icons (needs the API key) joined with the global unlock percentages. Steam's global
+ * list leaves out the achievements of extra sets (DLC): those percentages come from the store's own list.
+ */
 async function fetchAchievements(appid, env) {
   if (!env.STEAM_API_KEY) throw new Error("STEAM_API_KEY is not set");
-  const [schemaResponse, percentResponse] = await Promise.all([
+  const [schemaResponse, percentResponse, listed] = await Promise.all([
     fetch(`${STEAM_API}/ISteamUserStats/GetSchemaForGame/v2/?` +
       new URLSearchParams({ key: env.STEAM_API_KEY, appid: String(appid), l: "english" })),
     fetch(`${STEAM_API}/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid=${appid}`),
+    storeAchievements(appid).catch(() => []),
   ]);
   if (!schemaResponse.ok) throw new Error(`GetSchemaForGame: HTTP ${schemaResponse.status}`);
   const schema = (await schemaResponse.json())?.game?.availableGameStats?.achievements ?? [];
@@ -302,7 +352,10 @@ async function fetchAchievements(appid, env) {
   const percents = percentResponse.ok
     ? (await percentResponse.json())?.achievementpercentages?.achievements ?? []
     : [];
-  const percentOf = new Map(percents.map((entry) => [entry.name, Number(entry.percent)]));
+  const percentOf = new Map([
+    ...listed.filter((entry) => entry.player_percent_unlocked).map((entry) => [entry.internal_name, Number(entry.player_percent_unlocked)]),
+    ...percents.map((entry) => [entry.name, Number(entry.percent)]),
+  ]);
 
   return schema
     .map((entry) => ({
@@ -313,6 +366,13 @@ async function fetchAchievements(appid, env) {
       percent: Number.isFinite(percentOf.get(entry.name)) ? percentOf.get(entry.name) : null,
     }))
     .sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
+}
+
+/** The store's own list of a game's achievements, extra sets included (no key needed). */
+async function storeAchievements(appid) {
+  const response = await fetch(`${STEAM_API}/IPlayerService/GetGameAchievements/v1/?` +
+    new URLSearchParams({ appid: String(appid), language: "english" }));
+  return response.ok ? (await response.json())?.response?.achievements ?? [] : [];
 }
 
 // --- Gameplay videos (YouTube search) ------------------------------------------------------------

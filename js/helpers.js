@@ -135,6 +135,9 @@ window.dealium = {};
     addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { /* fine without */ }));
   }
 
+  /** True once a deal's discount has ended (its price is then no longer Steam's). */
+  const isOver = (game, now = Date.now()) => Date.parse(game?.endsAt) <= now;
+
   /** The items of a list in the data that are objects; [] when it is missing or not a list. */
   const objectsIn = (value) =>
     (Array.isArray(value) ? value : []).filter((item) => item !== null && typeof item === "object");
@@ -147,7 +150,7 @@ window.dealium = {};
   Object.assign(window.dealium, {
     byId, pad2, make, makeLink, safeUrl, memory, formatDate, isDate,
     steamAppUrl, gamePageUrl, QUICK_LINKS, SEARCH_SITES, searchUrl,
-    loadData, objectsIn, steamGroupsIn,
+    loadData, objectsIn, steamGroupsIn, isOver,
   });
 })();
 
