@@ -1,11 +1,7 @@
 /* dealium: updating.js
    "dealium is updating": a small notice at the bottom of the page while GitHub rebuilds the site.
 
-<<<<<<< HEAD
    After a push (or the automatic hourly update), GitHub takes a few minutes to rebuild, and until it
-=======
-   After a push (or the automatic hourly update), GitHub takes about 25 minutes to rebuild, and until it
->>>>>>> 00240f79fc6851d04cdbf28e6fe94e416e8609e5
    is done the page shows the previous version. This asks GitHub's public API whether the
    "Update data and deploy" workflow is running. While it runs, the notice says so (with a rough time
    left); when it finishes, the notice offers to reload the page.
@@ -77,15 +73,11 @@
       }
       if (!response.ok) return null;
       const data = await response.json();
-<<<<<<< HEAD
-      const run = data?.workflow_runs?.[0] ?? null;
-      try { localStorage.setItem(SHARED_KEY, JSON.stringify({ at: now, run })); } catch { /* fine */ }
-      return run;
-=======
       const runs = data?.workflow_runs ?? [];
       learnMinutes(runs);
-      return runs[0] ?? null;
->>>>>>> 00240f79fc6851d04cdbf28e6fe94e416e8609e5
+      const run = runs[0] ?? null;
+      try { localStorage.setItem(SHARED_KEY, JSON.stringify({ at: now, run })); } catch { /* fine */ }
+      return run;
     } catch {
       return null;
     }

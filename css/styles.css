@@ -9,12 +9,15 @@
      5. Extra deal groups (70%, 50%, historical)
      6. Stores
      7. Footer bar
-     8. Currency switch
+     8. The bar at the top (logo, wishlist, Filter, currency)
      9. Small screens and reduced motion
     10. Game page (game.html)
     11. "dealium is updating" notice
     12. Wishlist page (wishlist.html)
     13. Game page: more from Steam
+    14-20. Sale banner, loading, jump links, jump bar, gameplay
+    21. The big picture at the top (main page)
+    22. Game page: the big picture behind it
 
    Class names follow what they are: "steam-price" is the price on a Steam
    tile, "humble-genre" is the genre line on a Humble tile, and so on.
@@ -24,33 +27,37 @@
 /* 1. Design tokens ------------------------------------------------------ */
 
 :root {
-  --bg: #000000;
-  --text: #f2f2f2;
-  --text-soft: #a8a8a8;
-  --text-muted: #6b6b6b;
+  --bg: #04070a;
+  --text: #f3f7f9;
+  --text-soft: #b3bfc6;
+  --text-muted: #7f8d96;
 
-  --line: #222222;          /* thin borders */
-  --line-hover: #4a4a4a;    /* borders when hovered */
-  --tile-bg: #050505;
-  --tile-bg-hover: #0b0b0b;
+  --accent: #22d3ee;        /* cyan: the logo, discounts, what's chosen */
+  --on-accent: #02161b;     /* text on it */
+  --line: rgba(190, 230, 245, 0.11);         /* thin borders */
+  --line-hover: rgba(190, 230, 245, 0.3);    /* borders when hovered */
+  --tile-bg: #0b1116;
+  --tile-bg-hover: #111a21;
 
-  --tile-price: #d4d4d4;    /* .steam-price */
-  --tile-genre: #c4c4c4;    /* .steam-genre, .humble-genre */
-  --footer-link: #4f4f4f;
-  --footer-credit: #5f5f5f;
+  --tile-price: #ffffff;    /* .steam-price */
+  --tile-genre: #7f8d96;    /* .steam-genre, .humble-genre */
+  --footer-link: #7f8d96;
+  --footer-credit: #7f8d96;
   --footer-separator: #262626;
-  --switch-active: #161616; /* selected currency button */
-  --note-underline: #333333;
+  --switch-active: rgba(190, 230, 245, 0.14); /* selected currency button */
+  --note-underline: #3d4a52;
   --review-star: #f2f2f2;        /* filled part of the review stars */
   --review-star-empty: #4a4a4a;  /* the rest */
   --ends-soon: #ff4d4d;          /* "ends in" tag in the last 24 hours (red) */
   --new-dot: #3ddc84;            /* "new since your last visit" dot (green) */
   --deck-verified: #59bf40;      /* Steam Deck Verified icon (green check) */
-  --lowest-ever: #f5c542;        /* "lowest ever" under a Steam price (gold) */
+  --lowest-ever: #22d3ee;        /* "lowest ever" beside a Steam price (cyan) */
 
-  --content-width: 76rem;
-  --tile-gap: 0.7rem;       /* space between game tiles */
-  --column-split: 2.5rem;   /* gap between the Steam 90% and Humble Choice columns */
+  --content-width: 82rem;
+  --tile-gap: 1.9rem 1.1rem;  /* space between game tiles: under, beside */
+  --bar: 3.9rem;            /* the bar at the top */
+  --side: max(1.5rem, calc(50% - 41rem));   /* from the window's side to the content */
+
 
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -58,7 +65,7 @@
   color-scheme: dark;
 }
 
-*, *::before, *::after { box-sizing: inherit; }
+*, *::before, *::after { box-sizing: border-box; }   /* (not inherit: Chrome breaks that inside <details>) */
 
 
 /* 2. Page basics -------------------------------------------------------- */
@@ -71,7 +78,7 @@ html {
 body {
   min-height: 100%;
   margin: 0;
-  padding: 4.25rem 1.5rem 1.5rem;   /* top space keeps the currency switch clear */
+  padding: calc(var(--bar) + 2rem) 1.5rem 1.5rem;   /* (clear of the bar at the top) */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -86,8 +93,7 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(3rem, 8vh, 5rem);
+  gap: 3.25rem;
 }
 
 /* Text for screen readers only (the page title nobody needs to see). */
@@ -104,421 +110,322 @@ main {
 }
 
 /* Section headings and small notes, used all over the page. */
-.section-title { margin: 2.5rem 0 1rem; color: var(--text-soft); font-size: 1rem; }
-.section-about { margin: 0 0 1rem; color: var(--text-muted); font-size: 0.8125rem; }
+.section-title { margin: 0 0 1.25rem; color: var(--text); font-size: 1.5rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.025em; }
+.section-title:has(+ .section-about) { margin-bottom: 0.3rem; }
+.section-about { margin: 0 0 1.25rem; color: var(--text-muted); font-size: 0.9rem; }
 .section-note  { margin: 1rem 0 0; color: var(--text-muted); font-size: 0.8rem; }
 .humble-value strong { color: var(--text); font-weight: 600; }   /* the total under the Humble list */
 
 
 /* 3. Countdowns --------------------------------------------------------- */
+/* Two slim cards side by side, the jump links under them. */
 
 .countdowns {
   width: min(100%, var(--content-width));
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 0 var(--column-split);
+  gap: 1rem;
 }
-
-/* Each column's head (countdown, time) and body (title, games) sit on the section's grid, so the
-   jump links can run across both columns between them: heads in row 1, links in row 2, bodies in row 3. */
-.column { display: contents; }
-.column-head, .column-body { min-width: 0; }
-.column-head { grid-row: 1; }
-.column-body { grid-row: 3; }
-.column:first-child > * { grid-column: 1; }
-.column:nth-child(2) > * { grid-column: 2; }
-
-/* The countdowns themselves keep the wider space between them. */
-.column:first-child .countdown,
-.column:first-child .timezone-row {
-  margin-right: max(0px, calc(clamp(2.5rem, 7vw, 6rem) - var(--column-split)));
-}
-
-/* The big clickable countdown card: a glass card that glows faintly in its store's colour
-   (--accent), with days, hours, minutes and seconds each in a tile of their own. */
-.countdown {
-  --accent: #8a8a8a;
+.countdown-card {
   position: relative;
-  isolation: isolate;
-  display: block;
-  padding: 1.2rem 1.25rem 1.25rem;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 0.75rem 0.9rem 0.75rem 1.15rem;
   border: 1px solid var(--line);
-  border-radius: 1.1rem;
-  background: linear-gradient(180deg, #0d0d0d, #060606);   /* solid: the stars behind the page don't show through */
-  color: var(--text);
-  text-decoration: none;
-  outline: none;
-  transition: border-color 0.35s, transform 0.35s, box-shadow 0.35s;
+  border-radius: 1rem;
+  background: var(--tile-bg);
+  transition: border-color 0.3s;
 }
-#steam { --accent: #66c0f4; }
-#humble { --accent: #e8453c; }
-/* The glow, from the top left corner, under the content. */
-.countdown::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(26rem circle at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%);
-  transition: opacity 0.35s;
-  opacity: 0.8;
-}
-.countdown:hover,
-.countdown:focus-visible {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-  box-shadow: 0 1.5rem 3rem -2rem color-mix(in srgb, var(--accent) 70%, transparent);
-  transform: translateY(-2px);
-}
-.countdown:hover::before,
-.countdown:focus-visible::before { opacity: 1; }
-.countdown:focus-visible { outline: 1px solid var(--text-soft); outline-offset: 4px; }
+.countdown-card:hover { border-color: var(--line-hover); }
+.countdown-card:has(.calendar[open]) { z-index: 4; }
 
-.countdown-head {
+.countdown {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  border-radius: 0.4rem;
+  color: var(--text);
+  text-decoration: none;
 }
-
+.countdown:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.countdown-head { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
 .countdown-name {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
-.countdown-name img {
-  width: 1.4rem;
-  height: 1.4rem;
-  object-fit: contain;
-  flex: none;
-}
-
-/* "starts in", "next bundle in": a small pill on the right. */
-.countdown-state {
-  padding: 0.22rem 0.65rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
-  color: var(--text-muted);
-  font-size: 0.75rem;
+  min-width: 0;
+  font-weight: 550;
+  letter-spacing: -0.01em;
   white-space: nowrap;
-  transition: color 0.3s, border-color 0.3s;
 }
-.countdown:hover .countdown-state,
-.countdown:focus-visible .countdown-state { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); color: var(--text-soft); }
+.countdown-name > span { overflow: hidden; text-overflow: ellipsis; }
+.countdown-name img { width: 1.4rem; height: 1.4rem; object-fit: contain; flex: none; }
+.countdown-state { color: var(--text-muted); font-size: 0.8125rem; white-space: nowrap; }
 
-/* Days, hours, minutes, seconds: four tiles the same width, the number big in each with its label
-   under it. The colons are left out. Sizes are in em of the digit size set here. */
-.countdown-units {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 1.15rem;
-  font-size: clamp(2.25rem, 4.4vw, 3.6rem);   /* the digit size */
-}
-.unit-colon { display: none; }
-.unit {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  padding: 0.85rem 0.25rem 0.7rem;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 0.8rem;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-/* The days' tile is lit in the store's colour. */
-.unit:first-child {
-  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 3%, transparent));
-}
+.countdown-units { display: flex; flex: none; gap: 0.6rem; font-size: 1.2rem; }
+.unit { display: flex; align-items: baseline; gap: 0.1rem; }
+.unit-number { font-weight: 600; line-height: 1; white-space: nowrap; }
+/* One box per digit, all the same width: the numbers never shift while ticking. */
+.digit { display: inline-block; width: 0.64em; text-align: center; }
+.unit-label { color: var(--text-muted); font-size: 0.8125rem; }
 
-.unit-number {
-  display: block;
-  font-size: 1em;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  background: linear-gradient(180deg, #ffffff 35%, #a9a9a9);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.unit-number--days { font-weight: 600; }   /* only the days are bold */
-
-/* One box per digit, all the same width, digit centred in it: the numbers never shift while ticking. */
-.digit {
-  display: inline-block;
-  width: 0.62em;                 /* the widest Geom digit ("8") is about 0.64em at this weight */
-  text-align: center;
-}
-.unit-number--days .digit { width: 0.66em; }   /* bold digits are wider (about 0.67em) */
-
-.unit-label {
-  display: block;
-  margin-top: 0.55rem;
-  color: var(--text-muted);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-/* "Thu, Dec 17, 06:00 PM UTC" plus the time zone picker, under each countdown. */
-.timezone-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin-top: 1rem;
-}
-.target-time {
-  display: block;
-  min-height: 1.2em;
-  color: var(--text-soft);
-  font-size: 0.875rem;
-}
-/* "Add to calendar" and the time zone picker, side by side on the right. */
-.timezone-tools {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  max-width: 100%;
-}
-.calendar { position: relative; }
+/* The calendar button's panel: the exact time, the time zone, and "add to calendar". */
+.calendar { position: relative; flex: none; }
 .calendar-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 0.4rem;
-  background: var(--tile-bg);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  background: var(--switch-active);
   color: var(--text-soft);
-  font-size: 0.8125rem;
-  white-space: nowrap;
   list-style: none;
   cursor: pointer;
-  transition: border-color 0.3s, color 0.3s;
+  transition: color 0.3s;
 }
 .calendar-button::-webkit-details-marker { display: none; }
-.calendar-button svg { display: block; flex: none; }
 .calendar-button:hover,
-.calendar[open] .calendar-button,
-.calendar-button:focus-visible {
-  border-color: var(--line-hover);
-  color: var(--text);
-  outline: none;
-}
+.calendar[open] .calendar-button { color: var(--text); }
+.calendar-button:focus-visible { outline: 2px solid var(--accent); }
 .calendar-menu {
   position: absolute;
-  top: calc(100% + 0.3rem);
+  top: calc(100% + 0.75rem);
   right: 0;
   z-index: 4;
   display: grid;
-  min-width: 11rem;
-  padding: 0.3rem;
+  gap: 0.15rem;
+  width: 15rem;
+  padding: 0.5rem;
   border: 1px solid var(--line-hover);
-  border-radius: 0.5rem;
-  background: #050505;
+  border-radius: 0.8rem;
+  background: var(--tile-bg);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
 }
+.calendar-when { display: grid; gap: 0.5rem; padding: 0.35rem 0.55rem 0.65rem; }
+.target-time { min-height: 1.2em; color: var(--text); font-size: 0.875rem; }
 .calendar-item {
   display: block;
-  padding: 0.4rem 0.55rem;
+  padding: 0.45rem 0.55rem;
   border: 0;
-  border-radius: 0.35rem;
+  border-radius: 0.5rem;
   background: none;
   color: var(--text-soft);
   font: inherit;
   font-size: 0.8125rem;
   text-align: left;
   text-decoration: none;
-  white-space: nowrap;
   cursor: pointer;
 }
 .calendar-item:hover,
 .calendar-item:focus-visible { background: var(--switch-active); color: var(--text); outline: none; }
 .calendar-empty { padding: 0.4rem 0.55rem; color: var(--text-muted); font-size: 0.8125rem; }
-
 .timezone-select {
-  max-width: 100%;
-  padding: 0.3rem 0.5rem;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
   border: 1px solid var(--line);
-  border-radius: 0.4rem;
-  background: var(--tile-bg);
+  border-radius: 0.5rem;
+  background: var(--bg);
   color: var(--text-soft);
   font: inherit;
   font-size: 0.8125rem;
   cursor: pointer;
-  transition: border-color 0.3s, color 0.3s;
 }
-.timezone-select:hover,
-.timezone-select:focus-visible {
-  border-color: var(--line-hover);
-  color: var(--text);
-  outline: none;
-}
+.timezone-select:focus-visible { outline: 2px solid var(--accent); }
 
 
 /* 4. Game tiles --------------------------------------------------------- */
+/* One tile = one game: the cover left clear, the title and facts under it, then discount and price. */
 
-/* Under the countdowns: two tiles per row, or one when two would be too narrow for the
-   stars / achievements / Deck line to fit on one line (16rem per tile, same as the sections below). */
 .game-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   gap: var(--tile-gap);
 }
-
-/* One tile = one game. Layers, back to front:
-     cover image  ->  dark overlay (::before)  ->  bottom fade (::after)  ->  text */
 .game {
   position: relative;
-  overflow: hidden;
-  isolation: isolate;            /* keeps the layers inside the tile */
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1.5rem;
-  min-height: 9.375rem;          /* 150px: every tile the same height, Steam and Humble alike */
-  padding: 0.9rem 1rem;
-  border: 2px solid var(--line);
-  border-radius: 0.5rem;
-  background: var(--tile-bg);
+  min-width: 0;
   color: var(--text);
   text-decoration: none;
   outline: none;
-  transition: border-color 0.3s, background 0.3s;
 }
-.game:hover,
-.game:focus-visible,
-.game-wrap:hover > .game {
-  border-color: var(--line-hover);
-  background: var(--tile-bg-hover);
-}
-
-/* On the visitor's Steam wishlist (js/wishlist.js): a gold outline and a heart before the title. */
-.game--wishlisted,
-.game--wishlisted:hover,
-.game--wishlisted:focus-visible,
-.game-wrap:hover > .game--wishlisted { border-color: color-mix(in srgb, var(--lowest-ever) 70%, transparent); }
-.game-wish {
-  margin-right: 0.35em;
-  color: var(--lowest-ever);
-}
-
 .game-art {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 460 / 215;          /* Steam's header picture */
+  margin-bottom: 0.65rem;
+  border-radius: 0.75rem;
+  outline: 1px solid rgba(255, 255, 255, 0.08);
+  outline-offset: -1px;
+  background: var(--tile-bg);
   object-fit: cover;
-  z-index: -3;
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+/* No picture anywhere: an empty cover, so the rows stay level. */
+.game:not(.game--skeleton, :has(.game-art))::before {
+  content: "";
+  aspect-ratio: 460 / 215;
+  margin-bottom: 0.65rem;
+  border-radius: 0.75rem;
+  background: var(--tile-bg);
 }
 .game:hover .game-art,
 .game:focus-visible .game-art,
-.game-wrap:hover > .game .game-art { transform: scale(1.04); }
-
-/* Dark layer over the cover. Fully removed on hover so the image "lights up". */
-.game::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: rgba(0, 0, 0, 0.7);
-  transition: background 0.4s;
+.game-wrap:hover > .game .game-art { box-shadow: 0 0 0 2px var(--accent), 0 18px 38px -16px color-mix(in srgb, var(--accent) 60%, transparent); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .game:hover .game-art,
+  .game:focus-visible .game-art,
+  .game-wrap:hover > .game .game-art { transform: translateY(-4px); }
 }
-.game:hover::before,
-.game:focus-visible::before,
-.game-wrap:hover > .game::before { background: rgba(0, 0, 0, 0); }
 
-.game::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0) 70%);
-  transition: opacity 0.4s;
+.game-info { display: block; min-width: 0; }
+.game-title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 1.0313rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
-.game:hover::after,
-.game:focus-visible::after,
-.game-wrap:hover > .game::after { opacity: 0.6; }
+.steam-genre,
+.humble-genre,
+.epic-when {
+  display: block;
+  overflow: hidden;
+  margin-top: 0.1rem;
+  color: var(--tile-genre);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.steam-genre::first-letter,
+.humble-genre::first-letter { text-transform: uppercase; }
 
-/* A Steam tile with its "ⓘ" (details page) above its "⋯" menu (quick links), in the bottom right corner. */
-.game-wrap {
-  position: relative;
+/* The last row: discount and "ends in" on the left, the price on the right. */
+.game-top {
+  order: 1;
   display: flex;
-  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
-.game-wrap > .game { flex: 1; min-width: 0; }
-.game-wrap > .game .game-review { padding-right: 1.6rem; }   /* room for "⋯" */
-.game-wrap > .game .steam-genre { padding-right: 1.6rem; }    /* room for "ⓘ" */
-.game-details-button {
+.game-top-left { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.game-tag {                     /* "-90%", "Free", "Next" */
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.4rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.game-ends { color: var(--text-muted); font-size: 0.75rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.game-ends[hidden] { display: none; }
+.game-ends--soon { color: var(--ends-soon); font-weight: 600; }      /* under 24 hours left */
+.game:has(.game-ends--soon:not([hidden])) .game-art { outline-color: var(--ends-soon); }
+
+.steam-price-box { display: inline-flex; flex-direction: row-reverse; align-items: baseline; gap: 0.5rem; margin-left: auto; }
+.steam-price { color: var(--tile-price); font-size: 1.0625rem; font-weight: 650; white-space: nowrap; }
+.steam-low { color: var(--text-muted); font-size: 0.75rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.steam-low[hidden] { display: none; }
+.steam-low--best { color: var(--lowest-ever); }   /* today's price is the lowest ever */
+/* Euro mode, but Steam's euro price has not been fetched yet: shows "price unknown". */
+.steam-price--no-euro { color: var(--text-soft); font-size: 0.8125rem; font-weight: 500; }
+.epic-normal-price .steam-price { color: var(--text-soft); font-weight: 450; text-decoration: line-through; }
+.epic-free[hidden] { display: none; }
+
+/* On the visitor's Steam wishlist (js/wishlist.js): a heart before the title, a thin line round the cover. */
+.game--wishlisted .game-art { outline: 2px solid var(--accent); }
+.game-wish { margin-right: 0.35em; color: var(--accent); }
+
+/* On the cover's corner: "new since your last visit", and the Battle.net key. */
+.game-new {
   position: absolute;
-  right: calc(0.6rem + 2px);
-  bottom: calc(0.6rem + 2px + 1.7rem);   /* just above "⋯" */
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 999px;
+  top: 0.6rem;
+  left: 0.6rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--new-dot);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.65);
+}
+.humble-badge { position: absolute; top: 0.6rem; left: 0.6rem; padding: 0.3rem; border-radius: 0.5rem; background: rgba(0, 0, 0, 0.7); }
+.humble-badge img { display: block; height: 1.1rem; width: auto; }
+
+/* Reviews, achievements, Steam Deck Verified. */
+.game-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+  margin-top: 0.3rem;
   color: var(--text-soft);
-  filter: drop-shadow(0 0 3px #000);
-  transition: background 0.3s, color 0.3s;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }
-.game-details-button:hover,
-.game-details-button:focus-visible {
-  background: rgba(0, 0, 0, 0.75);
-  color: var(--text);
-  outline: none;
-}
-.game-more {
-  position: absolute;
-  right: calc(0.6rem + 2px);
-  bottom: calc(0.6rem + 2px);
-  z-index: 2;
-}
-.game-more[open] { z-index: 6; }
+.review,
+.game-achievements,
+.game-deck { display: inline-flex; align-items: center; gap: 0.3rem; }
+.review-star { color: var(--accent); }
+.review-count { color: var(--text-muted); }
+.game .review-count { display: none; }             /* (in the tooltip; the game page shows it) */
+.fact-icon { display: inline-flex; }
+.fact-icon svg { display: block; }
+.game-achievements .fact-icon { color: var(--text-muted); }
+.game-deck .fact-icon { color: var(--deck-verified); }
+.game-rarest { color: var(--accent); }             /* "rarest 42%" on the Easy 100% games */
+
+/* "▶" gameplay, "ⓘ" details and the "⋯" menu, on the cover while it's pointed at. */
+.game-wrap { position: relative; display: flex; min-width: 0; }
+.game-wrap > .game { flex: 1; }
+.game-wrap:has(.game-more[open]) { z-index: 6; }
+.game-buttons { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 2; display: flex; gap: 0.3rem; }
+.game-play-button,
+.game-details-button,
 .game-more-button {
   display: grid;
   place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 999px;
-  color: var(--text-soft);
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
   list-style: none;
   cursor: pointer;
-  filter: drop-shadow(0 0 3px #000);
-  transition: background 0.3s, color 0.3s;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s, color 0.2s;
 }
 .game-more-button::-webkit-details-marker { display: none; }
+.game-buttons a:hover,
 .game-more-button:hover,
-.game-more[open] .game-more-button,
-.game-more-button:focus-visible {
-  background: rgba(0, 0, 0, 0.75);
-  color: var(--text);
-  outline: none;
+.game-more[open] .game-more-button { background: var(--accent); color: var(--on-accent); }
+.game-buttons :is(a, summary):focus-visible { outline: 2px solid #fff; }
+@media (hover: hover) {
+  .game-buttons { opacity: 0; transition: opacity 0.2s; }
+  .game-wrap:is(:hover, :focus-within) .game-buttons,
+  .game-buttons:has(.game-more[open]) { opacity: 1; }
 }
-.game-more-menu {                 /* opens upwards, so it never hides behind the next row */
+.game-more { position: relative; }
+.game-more-menu {
   position: absolute;
+  top: calc(100% + 0.35rem);
   right: 0;
-  bottom: calc(100% + 0.3rem);
   display: grid;
-  min-width: 13rem;
-  padding: 0.3rem;
+  min-width: 14rem;
+  padding: 0.35rem;
   border: 1px solid var(--line-hover);
-  border-radius: 0.5rem;
-  background: #050505;
+  border-radius: 0.8rem;
+  background: var(--tile-bg);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
 }
 .game-more-item {
@@ -526,8 +433,8 @@ main {
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  padding: 0.4rem 0.55rem;
-  border-radius: 0.35rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.5rem;
   color: var(--text-soft);
   font-size: 0.8125rem;
   text-decoration: none;
@@ -537,221 +444,21 @@ main {
 .game-more-item:focus-visible { background: var(--switch-active); color: var(--text); outline: none; }
 .game-more-site { color: var(--text-muted); font-size: 0.6875rem; }
 
-/* Top row: big number on the left, price or badge on the right. */
-.game-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-.game-tag {                     /* "-90%" on Steam tiles, "01" on Humble tiles */
-  color: #ffffff;
-  font-size: 1.5rem;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Bottom block: title with the genre line under it. */
-.game-info { display: block; }
-/* Always one line. js/tiles.js shrinks the font of a title that is too long (down to about 11px),
-   so long names never make the tile taller; "…" only if even that is not enough. */
-.game-title {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--text);
-  font-size: 1.0625rem;
-  font-weight: 500;
-  line-height: 1.25;
-  transition: color 0.3s;
-}
-
-/* --- Steam tiles --- */
-.steam-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--tile-price);
-  font-size: 1rem;
-  font-weight: 700;
-  text-align: right;
-}
-/* The price with the lowest price on record under it, both right-aligned. */
-.steam-price-box {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.1rem;
-}
-.steam-low {                    /* "lowest was €3.99": Steam's lowest price on record */
-  color: var(--text-soft);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.steam-low[hidden] { display: none; }
-.steam-low--best {              /* today's price is the lowest ever */
-  color: var(--lowest-ever);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 0.625rem;
-}
-/* Euro mode, but Steam's euro price has not been fetched yet: shows "price unknown". */
-.steam-price--no-euro {
-  color: var(--text-soft);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-.steam-genre {
-  display: block;
-  margin-top: 0.3rem;
-  color: var(--tile-genre);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-/* --- Humble tiles --- */
-.humble-badge {                 /* small icon top right (Battle.net key) */
-  display: inline-flex;
-  align-items: center;
-}
-.humble-badge img {
-  display: block;
-  height: 1.1rem;
-  width: auto;
-  flex: none;
-  filter:
-    drop-shadow(0 0 1px #000)
-    drop-shadow(0 0 3px #000)
-    drop-shadow(0 1px 6px rgba(0, 0, 0, 1))
-    drop-shadow(0 2px 12px rgba(0, 0, 0, 0.95));
-}
-.humble-genre {
-  display: block;
-  margin-top: 0.3rem;
-  color: var(--tile-genre);
-  font-size: 0.75rem;           /* a little smaller than .steam-genre */
-  font-weight: 500;
-}
-
-/* --- Epic tiles (free games) --- */
-.epic-free[hidden] { display: none; }
-.epic-normal-price {            /* Epic's normal price, crossed out: the game is free right now */
-  color: var(--text-soft);
-  font-weight: 500;
-  text-decoration: line-through;
-}
-.epic-when {                    /* "Free to keep until Thu, 10 Dec" */
-  display: block;
-  margin-top: 0.3rem;
-  color: var(--tile-genre);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-/* --- "ends in 2d" tag next to the discount (Steam tiles), "free in 2d" on Epic tiles --- */
-.game-top-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-}
-.game-ends {
-  padding: 0.15rem 0.45rem;
-  border: 1px solid var(--line-hover);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.6);
-  color: var(--text-soft);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.game-ends[hidden] { display: none; }
-.game-ends--soon {             /* under 24 hours left */
-  border-color: var(--ends-soon);
-  color: var(--ends-soon);
-}
-/* The whole tile gets the same red border while its sale has under 24 hours left (also on hover). */
-.game:has(.game-ends--soon:not([hidden])) { border-color: var(--ends-soon); }
-
-/* --- "New since your last visit" dot, top left corner of the tile --- */
-.game-new {
-  position: absolute;
-  top: 0.4rem;
-  left: 0.4rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--new-dot);
-  box-shadow: 0 0 0 2px #000, 0 0 8px var(--new-dot);
-}
-
-/* --- Facts line under the title: review stars, achievements, Steam Deck Verified --- */
-.game-review {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 0.75rem;
-  row-gap: 0.2rem;
-  margin-top: 0.35rem;
-  color: var(--tile-genre);
-  font-size: 0.75rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-/* Two rows of five stars on top of each other: the bright row is cut to --fill (the % positive). */
-.review-stars {
-  position: relative;
-  display: inline-block;
-  font-size: 0.8125rem;
-  letter-spacing: 0.05em;
-  line-height: 1;
-}
-.review-stars-empty { color: var(--review-star-empty); }
-.review-stars-full {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--fill);
-  overflow: hidden;
-  white-space: nowrap;
-  color: var(--review-star);
-}
-.review-count { color: var(--text-soft); }
-.review,
-.game-achievements,
-.game-deck {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-.fact-icon { display: inline-flex; }
-.fact-icon svg { display: block; filter: drop-shadow(0 0 3px #000); }
-.game-achievements .fact-icon { color: var(--text-soft); }
-.game-deck .fact-icon { color: var(--deck-verified); }
-/* "rarest 42%" on the Easy 100% games: lime, as that section's colour. */
-.game-rarest { color: #a3e635; font-weight: 500; }
-
-/* Strong shadow on every piece of text so it stays readable over any cover. */
-.game-tag,
-.game-title,
-.steam-price,
-.steam-low,
-.steam-genre,
-.humble-genre,
-.game-review {
-  text-shadow:
-    0 0 5px #000,
-    0 0 5px #000,
-    0 0 5px #000,
-    0 1px 6px rgba(0, 0, 0, 1),
-    0 2px 10px rgba(0, 0, 0, 1),
-    0 3px 20px rgba(0, 0, 0, 0.95),
-    0 0 32px rgba(0, 0, 0, 0.85);
+/* Phones: two small tiles side by side; "▶" and "ⓘ" move into the "⋯" menu. */
+.game-more-small { display: none; }
+@media (max-width: 640px) {
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 0.85rem; }
+  .game-title { font-size: 0.9375rem; }
+  .game-tag { font-size: 0.8125rem; }
+  .steam-price { font-size: 1rem; }
+  .steam-price-box { gap: 0.35rem; }
+  .steam-low { font-size: 0.6875rem; }
+  .steam-low:not(.steam-low--best),
+  .game .game-ends:not(.game-ends--soon) { display: none; }
+  .game--epic .game-ends { display: inline !important; }
+  .game-wrap:not(.game-wrap--humble) .game-buttons > a { display: none; }
+  .game-more-small { display: flex; }
+  .game-grid > :nth-child(odd) .game-more-menu { right: -4rem; }
 }
 
 
@@ -760,21 +467,15 @@ main {
 .deal-groups {
   width: min(100%, var(--content-width));
   display: grid;
-  gap: 3rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.75rem;
 }
 .deal-groups:empty { display: none; }
-.deal-groups .section-title { margin: 0 0 0.35rem; }
-/* 4, 2 or 1 tiles per row. (66.1rem = 4 tiles of 16rem + 3 gaps; 32.7rem = 2 tiles + 1 gap.) */
-.deal-groups { container-type: inline-size; }
-.deal-groups .game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@container (max-width: 66.09rem) { .deal-groups .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@container (max-width: 32.69rem) { .deal-groups .game-grid { grid-template-columns: minmax(0, 1fr); } }
 
 
 /* 6. Stores ------------------------------------------------------------- */
 
 .stores { width: min(100%, var(--content-width)); }
-.stores .section-title { margin: 0 0 1rem; }
 
 .store-grid {
   display: grid;
@@ -843,8 +544,8 @@ main {
 .store:focus-visible .store-name { color: var(--text); }
 
 .store-count {
-  font-size: 1.75rem;
-  font-weight: 200;
+  font-size: 1.5rem;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -852,9 +553,9 @@ main {
 .store-count small {            /* the word "deals" after the number */
   margin-left: 0.45rem;
   color: var(--text-soft);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .stores .section-note a {
@@ -957,7 +658,7 @@ main {
   grid-row: 2; grid-column: 1 / -1; justify-self: center;
   display: inline-flex; align-items: center; gap: 0.45rem;
   margin-top: 0.6rem; padding: 0.42rem 0.95rem 0.42rem 0.8rem;
-  border: 1px solid #333; border-radius: 999px; background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line-hover); border-radius: 999px; background: rgba(255, 255, 255, 0.03);
   color: #c4c4c4; font-size: 0.875rem; font-weight: 500; text-decoration: none; white-space: nowrap;
   transition: color 0.25s, border-color 0.25s, background 0.25s;
 }
@@ -991,26 +692,75 @@ main {
 
 
 
-/* 8. Currency switch (top right) --------------------------------------- */
+/* 8. The bar at the top --------------------------------------------------- */
+/* The logo on the left; wishlist (or "All deals"), Filter and the currency on the right. */
 
-.currency-switch {
+.top-bar {
   position: fixed;
-  top: calc(1rem + env(safe-area-inset-top, 0px));
-  right: 1.25rem;
-  z-index: 5;
+  inset: 0 0 auto;
+  z-index: 8;
   display: flex;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #000;
+  align-items: center;
+  gap: 0.5rem;
+  height: calc(var(--bar) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) var(--side) 0;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  transition: background 0.3s, border-color 0.3s;
 }
+/* Over the big picture at the top of the main page (js/hero.js): see-through. */
+.over-hero .top-bar { border-color: transparent; background: linear-gradient(rgba(0, 0, 0, 0.75), transparent) border-box; backdrop-filter: none; }
+.over-hero :is(.back-link, .steam-filters summary, .currency-switch) { background: rgba(0, 0, 0, 0.6); color: #fff; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-right: auto;
+  border-radius: 0.4rem;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.brand img { width: 1.9rem; height: 1.9rem; margin: 0 -0.15rem 0 -0.35rem; }
+.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.back-link,
+.steam-filters summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.1rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  background: var(--switch-active);
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+  list-style: none;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.back-link:hover,
+.steam-filters summary:hover,
+.steam-filters[open] summary,
+.steam-filters--active summary { color: var(--text); }
+.back-link:focus-visible,
+.steam-filters summary:focus-visible { outline: 2px solid var(--accent); }
+.back-link[hidden] { display: none; }
+.wishlist-link span { color: var(--accent); }
+
+.currency-switch { display: flex; padding: 2px; border-radius: 999px; background: var(--switch-active); }
 .currency-switch button {
-  appearance: none;
   width: 2.1rem;
-  height: 1.7rem;
+  height: calc(2.1rem - 4px);
+  padding: 0;
   border: 0;
   border-radius: 999px;
-  background: transparent;
+  background: none;
   color: var(--text-muted);
   font: inherit;
   font-size: 0.875rem;
@@ -1018,37 +768,13 @@ main {
   transition: background 0.3s, color 0.3s;
 }
 .currency-switch button:hover { color: var(--text); }
-.currency-switch button[aria-pressed="true"] { background: var(--switch-active); color: var(--text); }
-.currency-switch button:focus-visible { outline: 1px solid var(--text-soft); }
+.currency-switch button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.16); color: var(--text); }
+.currency-switch button:focus-visible { outline: 2px solid var(--accent); }
 
-/* Filter menu for the Steam sections (top right, left of the currency switch). */
-.steam-filters {
-  position: fixed;
-  top: calc(1rem + env(safe-area-inset-top, 0px));
-  right: calc(1.25rem + 4.75rem);   /* the currency switch's width plus a small gap */
-  z-index: 5;
-}
-.steam-filters summary {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  height: calc(1.7rem + 6px);       /* same height as the currency switch */
-  padding: 0 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #000;
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  list-style: none;
-  cursor: pointer;
-  transition: color 0.3s, border-color 0.3s;
-}
+/* Filter menu for the Steam sections. */
+.steam-filters { position: relative; }
 .steam-filters summary::-webkit-details-marker { display: none; }
-.steam-filters summary:hover,
-.steam-filters[open] summary,
-.steam-filters--active summary { color: var(--text); }
-.steam-filters--active summary { border-color: var(--line-hover); }
-.steam-filters summary:focus-visible { outline: 1px solid var(--text-soft); }
+
 .filters-count {                    /* how many filters are on */
   min-width: 1.1rem;
   padding: 0 0.3rem;
@@ -1076,7 +802,7 @@ main {
   padding: 0.75rem;                        /* the same on every side, so the contents sit centered */
   border: 1px solid var(--line-hover);
   border-radius: 0.6rem;
-  background: #050505;
+  background: var(--tile-bg);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
   font-size: 0.75rem;
 }
@@ -1100,8 +826,8 @@ main {
   min-width: 0;
   padding: 0.35rem 0.55rem;
   border: 1px solid var(--line);
-  border-radius: 0.35rem;
-  background: #000;
+  border-radius: 0.5rem;
+  background: var(--tile-bg);
   color: var(--text);
   font: inherit;
   font-size: 0.8125rem;
@@ -1124,8 +850,8 @@ main {
   min-width: 0;
   padding: 0.2rem 0.35rem;
   border: 1px solid var(--line);
-  border-radius: 0.35rem;
-  background: #000;
+  border-radius: 0.5rem;
+  background: var(--tile-bg);
   color: var(--text);
   font: inherit;
   font-size: 0.75rem;
@@ -1133,7 +859,7 @@ main {
 .filters-sites-go {
   padding: 0.2rem 0.5rem;
   border: 1px solid var(--line-hover);
-  border-radius: 0.35rem;
+  border-radius: 0.5rem;
   color: var(--text);
   font-size: 0.75rem;
   text-decoration: none;
@@ -1154,7 +880,7 @@ main {
   color: var(--text-soft);
   cursor: pointer;
 }
-.filters-check input { width: 0.8rem; height: 0.8rem; margin: 0; accent-color: var(--text); }
+.filters-check input { width: 0.8rem; height: 0.8rem; margin: 0; accent-color: var(--accent); }
 .filters-select {
   display: grid;
   grid-template-columns: minmax(0, 1fr);   /* the dropdown shrinks to its column, long options are cut */
@@ -1169,8 +895,8 @@ main {
   min-width: 0;
   padding: 0.2rem 0.35rem;
   border: 1px solid var(--line);
-  border-radius: 0.35rem;
-  background: #000;
+  border-radius: 0.5rem;
+  background: var(--tile-bg);
   color: var(--text);
   font: inherit;
   font-size: 0.75rem;
@@ -1206,25 +932,24 @@ main {
 @media (max-width: 520px) {
   .filters-panel {
     position: fixed;
-    top: calc(3.5rem + env(safe-area-inset-top, 0px));
+    top: calc(var(--bar) + 0.4rem + env(safe-area-inset-top, 0px));
     left: 1rem;
     right: 1rem;
     width: auto;
   }
 }
 
-@media (max-width: 760px) {
-  /* One column: Steam's countdown, the jump links, Steam's games, then Humble's countdown and games. */
-  .countdowns { grid-template-columns: minmax(0, 1fr); }
-  .column:first-child > *, .column:nth-child(2) > * { grid-column: 1; }
-  .column:nth-child(2) > .column-head { grid-row: 4; margin-top: 3rem; }
-  .column:nth-child(2) > .column-body { grid-row: 5; }
-  .column:first-child .countdown,
-  .column:first-child .timezone-row { margin-right: 0; }
-  .countdown-units { gap: 0.4rem; font-size: clamp(1.6rem, 8.5vw, 3rem); }
-  .unit { padding: 0.7rem 0.1rem 0.6rem; }
-  .unit-label { font-size: 0.625rem; letter-spacing: 0.1em; }
+@media (max-width: 1000px) {
+  .countdowns { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .countdown-state, .unit:last-child { display: none; }   /* no room for the seconds */
+}
 
+@media (max-width: 760px) {
+  .footer-schedule { white-space: normal; text-align: center; }
+  .countdown { gap: 0.5rem; }
+  .countdown-card { padding: 0.65rem 0.8rem; }
+  .countdown-name { font-size: 0.9375rem; }
+  .countdown-units { gap: 0.45rem; font-size: 1.05rem; }
   .site-footer { column-gap: 0.9rem; }
   .footer-links { gap: 0.8rem; }
   .footer-links a { font-size: 0.6875rem; }
@@ -1239,31 +964,9 @@ main {
 
 /* 10. Game page (game.html) ------------------------------------------------ */
 
-/* "← All deals", top left, level with the currency switch. */
-.back-link {
-  position: fixed;
-  top: calc(1rem + env(safe-area-inset-top, 0px));
-  left: 1.25rem;
-  z-index: 5;
-  display: inline-flex;
-  align-items: center;
-  height: calc(1.7rem + 6px);
-  padding: 0 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #000;
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  text-decoration: none;
-  transition: color 0.3s, border-color 0.3s;
-}
-.back-link:hover,
-.back-link:focus-visible { color: var(--text); border-color: var(--line-hover); outline: none; }
-
 .game-page {
-  width: min(100%, 60rem);
-  justify-content: flex-start;
-  gap: 1rem;
+  width: min(100%, 68rem);
+  gap: 2.25rem;
   padding-top: clamp(1rem, 6vh, 3rem);
 }
 .game-page-loading { color: var(--text-muted); font-size: 0.875rem; }
@@ -1280,9 +983,9 @@ main {
   position: relative;
   aspect-ratio: 460 / 215;          /* Steam's header picture */
   overflow: hidden;
-  border: 2px solid var(--line);
-  border-radius: 0.6rem;
+  border-radius: 1rem;
   background: var(--tile-bg);
+  box-shadow: 0 0 0 1px var(--line), 0 30px 60px -30px #000;
 }
 .game-page-art {
   display: block;
@@ -1297,9 +1000,10 @@ main {
 .game-page-title {
   margin: 0;
   color: var(--text);
-  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
-  font-weight: 500;
-  line-height: 1.2;
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 .game-page-genre {
@@ -1322,15 +1026,18 @@ main {
   background: var(--tile-bg);
 }
 .game-page-discount {
-  color: #fff;
-  font-size: 2.25rem;
-  font-weight: 300;
-  letter-spacing: -0.02em;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.55rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
-.game-page-discount--humble { font-size: 1.25rem; font-weight: 500; letter-spacing: 0; }
-.game-page-deal .steam-price-box { align-items: flex-start; }
-.game-page-deal .steam-price { font-size: 1.375rem; }
+.game-page-discount--humble { font-size: 1rem; }
+.game-page-deal .steam-price-box { flex-direction: row; margin-left: 0; }
+.game-page-deal .steam-price { font-size: 1.5rem; }
 .steam-price-note {                 /* "full price on Steam" under a Humble game's price */
   color: var(--text-soft);
   font-size: 0.6875rem;
@@ -1366,7 +1073,7 @@ main {
   padding: 0.5rem 0.9rem;
   border: 1px solid var(--line-hover);
   border-radius: 999px;
-  background: #000;
+  background: var(--tile-bg);
   color: var(--text-soft);
   font: inherit;
   font-size: 0.8125rem;
@@ -1424,7 +1131,7 @@ main {
   padding: 0.55rem 0.9rem;
   border: 1px solid var(--line-hover);
   border-radius: 999px;
-  background: #0b0b0b;
+  background: var(--tile-bg);
   box-shadow: 0 10px 30px -10px #000;
   color: var(--text-soft);
   font-size: 0.8125rem;
@@ -1469,17 +1176,12 @@ main {
 
 /* 12. Wishlist page (wishlist.html) and its button on the main page ---------------- */
 
-/* "♥ Wishlist", top left of the main page (the game and wishlist pages have "← All deals" there). */
-.wishlist-link { gap: 0.4rem; }
-.wishlist-link span { color: var(--lowest-ever); }
-.wishlist-link[hidden] { display: none; }
-
 .wishlist-page {
   width: min(100%, var(--content-width));
   align-items: stretch;
   justify-content: flex-start;
   gap: 0;
-  padding-top: clamp(3.5rem, 8vh, 5rem);
+  padding-top: clamp(1rem, 5vh, 3rem);
 }
 .wishlist-title {
   margin: 0;
@@ -1502,7 +1204,7 @@ main {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1.4rem;
-  background: linear-gradient(180deg, #0d0d0d, #060606);
+  background: var(--tile-bg);
   text-align: center;
 }
 .wishlist-start::before {
@@ -1521,7 +1223,7 @@ main {
   padding: 0.35rem;
   border: 1px solid var(--line-hover);
   border-radius: 999px;
-  background: #000;
+  background: var(--tile-bg);
   transition: border-color 0.25s, box-shadow 0.25s;
 }
 .wishlist-form:focus-within { border-color: rgba(102, 192, 244, 0.7); box-shadow: 0 0 0 4px rgba(102, 192, 244, 0.12); }
@@ -1556,13 +1258,13 @@ main {
 /* The wishlist: title on the left, "Change profile" and "Forget" on the right. */
 .wishlist-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
 .wishlist-head-text { display: grid; gap: 0.45rem; min-width: 0; }
-.wishlist-eyebrow { margin: 0; color: var(--text-muted); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+.wishlist-eyebrow { margin: 0; color: var(--text-muted); font-size: 0.875rem; }
 .wishlist-actions { display: flex; gap: 0.5rem; }
 .wishlist-action {
   padding: 0.45rem 0.95rem;
   border: 1px solid var(--line-hover);
   border-radius: 999px;
-  background: #000;
+  background: var(--tile-bg);
   color: var(--text-soft);
   font: inherit;
   font-size: 0.8125rem;
@@ -1575,7 +1277,6 @@ main {
 /* Games · On sale · You'd save · Biggest discount. */
 .wishlist-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.6rem; }
 .wishlist-stat {
-  --accent: #8a8a8a;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -1586,26 +1287,17 @@ main {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1rem;
-  background: linear-gradient(180deg, #0d0d0d, #060606);
+  background: var(--tile-bg);
 }
-.wishlist-stat::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(14rem circle at 0 0, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
-}
-.wishlist-stat--sale { --accent: #4ade80; }
-.wishlist-stat--save { --accent: #f5c542; }
-.wishlist-stat--best { --accent: #ff5f5f; }
-.wishlist-stat-label { color: var(--text-muted); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+.wishlist-stat--save .wishlist-stat-value { color: var(--accent); }
+.wishlist-stat-label { color: var(--text-muted); font-size: 0.8125rem; }
 .wishlist-stat-value { color: var(--text); font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wishlist-stat:not(:first-child) .wishlist-stat-value { color: color-mix(in srgb, var(--accent) 80%, #fff); }
+
 .wishlist-stat-note { overflow: hidden; color: var(--text-muted); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Sort: pill buttons, the chosen one lit. Hide unreleased: a switch. */
 .wishlist-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin: 1.5rem 0 0; }
-.wishlist-sorts { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--line); border-radius: 999px; background: #050505; }
+.wishlist-sorts { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--line); border-radius: 999px; background: var(--tile-bg); }
 .wishlist-sort {
   padding: 0.4rem 0.85rem;
   border: 0;
@@ -1618,17 +1310,16 @@ main {
   transition: color 0.2s, background 0.2s;
 }
 .wishlist-sort:hover, .wishlist-sort:focus-visible { color: var(--text); outline: none; }
-.wishlist-sort[aria-pressed="true"] { background: #1c1c1c; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-hover); }
+.wishlist-sort[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .wishlist-toggle { position: relative; display: inline-flex; align-items: center; gap: 0.6rem; color: var(--text-soft); font-size: 0.8125rem; cursor: pointer; user-select: none; }
 .wishlist-toggle input { position: absolute; opacity: 0; pointer-events: none; }
-.wishlist-toggle-track { position: relative; flex: none; width: 2.2rem; height: 1.25rem; border: 1px solid var(--line-hover); border-radius: 999px; background: #111; transition: background 0.2s, border-color 0.2s; }
+.wishlist-toggle-track { position: relative; flex: none; width: 2.2rem; height: 1.25rem; border: 1px solid var(--line-hover); border-radius: 999px; background: var(--tile-bg); transition: background 0.2s, border-color 0.2s; }
 .wishlist-toggle-track::after { content: ""; position: absolute; top: 0.15rem; left: 0.15rem; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--text-muted); transition: transform 0.2s, background 0.2s; }
-.wishlist-toggle input:checked + .wishlist-toggle-track { border-color: #4ade80; background: rgba(74, 222, 128, 0.2); }
-.wishlist-toggle input:checked + .wishlist-toggle-track::after { transform: translateX(0.95rem); background: #4ade80; }
+.wishlist-toggle input:checked + .wishlist-toggle-track { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.wishlist-toggle input:checked + .wishlist-toggle-track::after { transform: translateX(0.95rem); background: var(--accent); }
 .wishlist-toggle input:focus-visible + .wishlist-toggle-track { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15); }
 
-.wishlist-section { margin-top: 2.25rem; }
-.wishlist-section .section-title { margin-top: 0; }
+.wishlist-section { margin-top: 3rem; }
 .wishlist-count { margin-left: 0.5rem; color: var(--text-muted); font-size: 0.8em; font-variant-numeric: tabular-nums; }
 
 /* The full price, crossed out, under the sale price on a tile. */
@@ -1644,7 +1335,7 @@ main {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1rem;
-  background: linear-gradient(180deg, #0b0b0b, #050505);
+  background: var(--tile-bg);
 }
 .wishlist-row {
   display: grid;
@@ -1665,7 +1356,7 @@ main {
   aspect-ratio: 460 / 215;
   border-radius: 0.4rem;
   object-fit: cover;
-  background: #111;
+  background: var(--tile-bg);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 .wishlist-row-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.9rem; font-weight: 500; }
@@ -1709,9 +1400,9 @@ main {
 
 /* 13. Game page: more from Steam (tags, details, languages, screenshots) ------------- */
 
-.game-page-steam { width: 100%; display: grid; gap: 0.5rem; }
+.game-page-steam { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
 .game-page-steam:empty { display: none; }
-.game-page-block .section-title { margin: 1.5rem 0 0.75rem; }
+.game-page .section-title { margin: 0 0 0.9rem; font-size: 1.25rem; }
 .game-page-about { max-width: 46rem; margin: 0; color: var(--text-soft); font-size: 0.95rem; line-height: 1.55; }
 
 .game-page-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; user-select: none; -webkit-user-select: none; }
@@ -1748,7 +1439,7 @@ main {
 .game-page-overview {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
-  gap: 0 2.5rem;
+  gap: 2rem 2.5rem;
   align-items: start;
 }
 .game-page-overview .game-page-about { max-width: none; }
@@ -1793,9 +1484,10 @@ main {
   gap: 0.75rem;
   padding: 0.5rem 0.75rem 0.5rem 0.5rem;
   border: 1px solid var(--line);
-  border-radius: 0.4rem;
+  border-radius: 0.8rem;
+  background: var(--tile-bg);
 }
-.game-page-achievement-icon { width: 2.5rem; height: 2.5rem; border-radius: 0.25rem; background: #111; }
+.game-page-achievement-icon { width: 2.5rem; height: 2.5rem; border-radius: 0.25rem; background: var(--tile-bg); }
 .game-page-achievement-text { display: grid; gap: 0.1rem; min-width: 0; }
 .game-page-achievement-name { color: var(--text); font-size: 0.875rem; }
 .game-page-achievement-description { color: var(--text-muted); font-size: 0.75rem; line-height: 1.4; }
@@ -1859,7 +1551,7 @@ main {
 }
 .game-page-shot:hover,
 .game-page-shot:focus-visible { border-color: var(--line-hover); outline: none; }
-.game-page-shot img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #111; }
+.game-page-shot img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--tile-bg); }
 
 @media (max-width: 760px) {
   .game-page-overview { grid-template-columns: minmax(0, 1fr); }
@@ -1876,7 +1568,7 @@ main {
   align-items: center;
   gap: 0.75rem;
   /* main spaces its parts far apart: the banner sits close to the countdowns instead. */
-  margin-bottom: calc(1.25rem - clamp(3rem, 8vh, 5rem));
+  margin-bottom: -2rem;
   padding: 0.6rem 0.6rem 0.6rem 1rem;
   border: 1px solid var(--line);
   border-radius: 0.6rem;
@@ -1932,12 +1624,12 @@ main {
 
 /* Grey tiles with a slow shimmer while the deals load (index.html, replaced by js/tiles.js). */
 .game--skeleton {
-  background: linear-gradient(100deg, #060606 30%, #101010 50%, #060606 70%) 0 0 / 300% 100%;
+  aspect-ratio: 460 / 290;
+  border-radius: 0.75rem;
+  background: linear-gradient(100deg, var(--tile-bg) 30%, var(--tile-bg-hover) 50%, var(--tile-bg) 70%) 0 0 / 300% 100%;
   animation: skeleton-shimmer 1.6s ease-in-out infinite;
   pointer-events: none;
 }
-.game--skeleton::before,
-.game--skeleton::after { content: none; }
 @keyframes skeleton-shimmer {
   from { background-position: 100% 0; }
   to   { background-position: 0 0; }
@@ -1964,47 +1656,36 @@ main {
 
 /* 16. Jump links, section counts, back to top, hidden games, wishlist sort ---------------- */
 
-/* A slim row of section names at the top of the main page (js/main.js). */
+/* A slim row of section names under the countdowns (js/main.js). */
 .jump-links {
-  grid-row: 2;
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.4rem;
-  margin-top: 1.75rem;
+  margin-top: 0.5rem;
 }
 .jump-links[hidden] { display: none; }
 .jump-link {
-  padding: 0.3rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--section-color, var(--line-hover)) 45%, transparent);
+  flex: none;
+  padding: 0.5rem 0.95rem;
+  border: 0;
   border-radius: 999px;
-  background: none;
-  color: var(--text-muted);
+  background: var(--tile-bg);
+  color: var(--text-soft);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
   cursor: pointer;
-  transition: color 0.3s, border-color 0.3s;
+  transition: color 0.3s, background 0.3s;
 }
-.jump-link:hover,
-.jump-link:focus-visible { border-color: var(--section-color, var(--line-hover)); color: var(--text); outline: none; }
-
-/* Each section's colour (main.js, SECTION_COLORS): a small glowing dot before its title. */
-.section-title--dot::before {
-  content: "";
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin: 0 0.6rem 0.12em 0;
-  border-radius: 50%;
-  background: var(--section-color);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--section-color) 60%, transparent);
-  vertical-align: middle;
-}
-
+.jump-link:hover { background: var(--tile-bg-hover); color: var(--text); }
+.jump-link:focus-visible { outline: 2px solid var(--accent); }
+.jump-link--active,
+.jump-link--active:hover { background: var(--accent); color: var(--on-accent); font-weight: 550; }
 
 /* The number of games after a section title. */
-.section-count { margin-left: 0.5rem; color: var(--text-muted); font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.section-count { margin-left: 0.55rem; color: var(--text-muted); font-size: 0.95rem; font-weight: 450; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 
 /* Back to top (js/to-top.js). A big, easy target (56px; 48px on phones), bright arrow, clear focus ring. */
 .to-top {
@@ -2019,7 +1700,7 @@ main {
   padding: 0;
   border: 1px solid var(--text-muted);
   border-radius: 50%;
-  background: #141414;
+  background: var(--tile-bg);
   box-shadow: 0 10px 30px -8px #000, 0 0 0 1px #000;
   color: var(--text);
   cursor: pointer;
@@ -2027,7 +1708,7 @@ main {
 }
 .to-top svg { width: 1.5rem; height: 1.5rem; }
 .to-top[hidden] { display: none; }
-.to-top:hover { border-color: var(--text); background: #1f1f1f; transform: translateY(-2px); }
+.to-top:hover { border-color: var(--text); background: var(--tile-bg-hover); transform: translateY(-2px); }
 .to-top:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-color: var(--text); }
 @media (max-width: 600px) { .to-top { width: 3rem; height: 3rem; } }
 @media (prefers-reduced-motion: reduce) { .to-top, .to-top:hover { transition: none; transform: none; } }
@@ -2039,58 +1720,32 @@ main {
 
 
 
-/* 17. Jump bar, lit jump link, folding sections, game preview ------------- */
+/* 17. Jump bar, folding sections, game preview ------------- */
 
-/* The jump link of the section on screen: lit in its colour. */
-.jump-link--active {
-  border-color: var(--section-color, var(--line-hover));
-  background: color-mix(in srgb, var(--section-color, #fff) 14%, transparent);
-  color: var(--text);
-}
-
-/* The same links as a slim bar at the top, once the row has scrolled away (main.js). It sits
-   between "♥ Wishlist" on the left and Filter / € $ on the right, and scrolls sideways if needed. */
+/* The same links as a second bar under the top one, once the row has scrolled away (main.js). */
 .jump-bar {
   position: fixed;
-  top: calc(1rem + env(safe-area-inset-top, 0px));
-  left: 50%;
-  z-index: 4;
+  top: calc(var(--bar) + env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  z-index: 7;
   display: flex;
-  gap: 0.35rem;
-  max-width: calc(100% - 23rem);
-  padding: 0.25rem;
+  justify-content: safe center;
+  gap: 0.4rem;
+  padding: 0.5rem 1.5rem;
   overflow-x: auto;
   scrollbar-width: none;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: color-mix(in srgb, #000 82%, transparent);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px -12px #000;
-  transform: translateX(-50%);
-  animation: jump-bar-in 0.25s ease-out;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
 }
 .jump-bar::-webkit-scrollbar { display: none; }
 .jump-bar[hidden] { display: none; }
-.jump-bar .jump-link { flex: none; white-space: nowrap; }
-@keyframes jump-bar-in { from { opacity: 0; transform: translate(-50%, -0.5rem); } }
-@media (max-width: 760px) {
-  .jump-bar {
-    top: calc(3.6rem + env(safe-area-inset-top, 0px));
-    left: 0.75rem;
-    right: 0.75rem;
-    max-width: none;
-    transform: none;
-    animation-name: jump-bar-in-narrow;
-  }
-  @keyframes jump-bar-in-narrow { from { opacity: 0; transform: translateY(-0.5rem); } }
-}
-@media (prefers-reduced-motion: reduce) { .jump-bar { animation: none; } }
+.jump-bar .jump-link { padding: 0.35rem 0.85rem; background: none; font-size: 0.8125rem; }
+.jump-bar .jump-link--active { background: var(--accent); }
 
-/* Where a jump lands: below the bar. */
-#steam-title, #humble-title, .deal-group, #epic-free, #stores { scroll-margin-top: 4.5rem; }
-@media (max-width: 760px) {
-  #steam-title, #humble-title, .deal-group, #epic-free, #stores { scroll-margin-top: 7rem; }
-}
+/* Where a jump lands: below the bars. */
+.deal-group, #epic-free, #stores { scroll-margin-top: 8.5rem; }
 
 /* Folding: the title is a button with a small chevron; a folded section shows only its title. */
 .section-title--toggle { cursor: pointer; user-select: none; border-radius: 0.3rem; }
@@ -2121,7 +1776,7 @@ main {
   padding: 0.9rem 1rem 1rem;
   border: 1px solid var(--line-hover);
   border-radius: 0.6rem;
-  background: #0b0b0b;
+  background: var(--tile-bg);
   box-shadow: 0 18px 40px -12px #000;
   color: var(--text-soft);
   font-size: 0.8125rem;
@@ -2151,75 +1806,10 @@ main {
   font-size: 0.6875rem;
 }
 .game-preview-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 0.75rem; }
-.game-preview-shot { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.3rem; background: #161616; }
+.game-preview-shot { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.3rem; background: var(--tile-bg); }
 @media (prefers-reduced-motion: reduce) { .game-preview { transition: none; transform: none; } }
 /* Folded sections in a row sit closer together. */
 .deal-group.section-folded + .deal-group { margin-top: -1.5rem; }
-
-
-/* 18. Tiles pop on hover: lift, and a glow in their section's colour ---------- */
-/* --section-color comes from the section (main.js, SECTION_COLORS); elsewhere (wishlist page) a soft white. */
-.game-grid > .game:not(.game--skeleton),
-.game-grid > .game-wrap {
-  --tile-glow: var(--section-color, #d9d9d9);
-  position: relative;
-  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.game-grid .game:not(.game--skeleton) {
-  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
-}
-.game-grid .game:not(.game--skeleton):hover,
-.game-grid .game:not(.game--skeleton):focus-visible,
-.game-grid > .game-wrap:hover > .game {
-  border-color: color-mix(in srgb, var(--tile-glow) 75%, transparent);
-  box-shadow:
-    0 18px 34px -16px #000,
-    0 0 22px -6px color-mix(in srgb, var(--tile-glow) 55%, transparent);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .game-grid > .game:not(.game--skeleton):hover,
-  .game-grid > .game:not(.game--skeleton):focus-visible,
-  .game-grid > .game-wrap:hover,
-  .game-grid > .game-wrap:focus-within {
-    z-index: 3;
-    transform: translateY(-4px) scale(1.03);
-  }
-}
-/* An open ⋯ menu stays above the tiles around it. */
-.game-grid > .game-wrap:has(.game-more[open]) { z-index: 6; }
-
-
-/* 19. "▶" gameplay on YouTube (js/tiles.js): above "ⓘ" on Steam tiles, bottom right on Humble tiles. */
-.game-play-button {
-  position: absolute;
-  right: calc(0.6rem + 2px);
-  bottom: calc(0.6rem + 2px + 3.4rem);   /* above "ⓘ", which is above "⋯" */
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 999px;
-  color: var(--text-soft);
-  filter: drop-shadow(0 0 3px #000);
-  transition: background 0.3s, color 0.3s;
-}
-.game-play-button:hover,
-.game-play-button:focus-visible {
-  background: rgba(0, 0, 0, 0.75);
-  color: #ff5a52;
-  outline: none;
-}
-.game-wrap--humble > .game-play-button { right: calc(0.6rem + 2px); bottom: calc(0.6rem + 2px); }
-/* "▶ ⓘ ⋯" stand in a column on the right: the title, genre and review lines stop short of it, and a
-   long title wraps onto a second line instead of running under the buttons. */
-.game-wrap:not(.game-wrap--humble) > .game .game-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  padding-right: 1.6rem;
-  white-space: normal;
-}
 
 
 /* 20. Game page: "Gameplay" (js/game.js): up to 3 YouTube videos, then a YouTube search. */
@@ -2242,7 +1832,7 @@ main {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
-  background: #111;
+  background: var(--tile-bg);
 }
 .game-page-video-start { cursor: pointer; transition: border-color 0.3s; }
 .game-page-video-start img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s, filter 0.3s; filter: brightness(0.8); }
@@ -2300,6 +1890,137 @@ main {
 
 /* Screenshots right above the videos (js/game.js, groupMedia): same width, closer together. */
 .game-page-screenshots { width: 100%; }
-.game-page-screenshots + .game-page-gameplay .section-title { margin-top: 1.25rem; }
+
 .game-page-screenshots .game-page-shots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 760px) { .game-page-screenshots .game-page-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 21. The big picture at the top of the main page (js/hero.js): a few of today's best deals ------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  align-self: stretch;
+  height: clamp(27rem, 62vh, 38rem);
+  margin: calc(-1 * (var(--bar) + 2rem)) -1.5rem 1.5rem;
+  overflow: hidden;
+  background: var(--tile-bg);
+}
+.hero[hidden] { display: none; }
+.hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  opacity: 0;
+  transition: opacity 1.1s;
+}
+.hero-art--on { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-art--on { animation: hero-drift 14s ease-out both; }
+}
+@keyframes hero-drift { from { transform: scale(1.06); } }
+/* Dark at the bottom and on the left, where the words are. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, var(--bg) 3%, transparent 60%), linear-gradient(to right, rgba(0, 0, 0, 0.82), transparent 62%);
+}
+.hero-inner {
+  position: absolute;
+  inset: auto var(--side) 2.6rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.hero-text { min-width: 0; }
+.hero-kicker { margin: 0; color: var(--accent); font-size: 0.875rem; font-weight: 600; }
+.hero-title {
+  max-width: 40rem;
+  margin: 0.35rem 0 0.5rem;
+  font-size: clamp(2rem, 4.6vw, 3.6rem);
+  font-weight: 680;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.hero-facts { margin: 0; color: #d3dde2; font-size: 0.975rem; }
+.hero-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.35rem; }
+.hero-buy .game-tag { padding: 0.4rem 0.65rem; border-radius: 0.55rem; font-size: 1.15rem; }
+.hero-button {
+  display: inline-flex;
+  gap: 0.45rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 0.8rem;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  transition: background 0.2s;
+}
+.hero-button:hover { background: rgba(255, 255, 255, 0.24); }
+.hero-button--main { background: #fff; color: #000; }
+.hero-button--main:hover { background: var(--accent); }
+.hero-button--main .steam-price { color: inherit; font-size: inherit; }
+.hero-button:focus-visible,
+.hero-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hero-picks { display: flex; gap: 0.6rem; }
+.hero-pick {
+  width: 7.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.6rem;
+  background: none;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.hero-pick img { display: block; width: 100%; aspect-ratio: 460 / 215; border-radius: 0.6rem; object-fit: cover; }
+.hero-pick:hover,
+.hero-pick[aria-current] { opacity: 1; }
+.hero-pick[aria-current] { transform: translateY(-5px); }
+.hero-pick[aria-current] img { box-shadow: 0 0 0 2px var(--accent); }
+
+/* Tablets and phones. */
+@media (max-width: 960px) {
+  .hero-inner { display: block; }
+  .hero-picks { margin-top: 1.4rem; }
+  .hero-pick { flex: 0 1 7.6rem; min-width: 0; }
+}
+@media (max-width: 760px) {
+  :root { --side: 1.1rem; }
+  body { padding-inline: 1.1rem; }
+  main { gap: 2.25rem; }
+  .hero { height: 27rem; margin-inline: -1.1rem; margin-bottom: 0.5rem; }
+  .hero-inner { bottom: 1.6rem; }
+  .deal-groups { gap: 2.75rem; }
+  .section-title { font-size: 1.25rem; }
+  .jump-links { flex-wrap: nowrap; justify-content: flex-start; margin-inline: -1.1rem; padding: 2px 1.1rem; overflow-x: auto; scrollbar-width: none; }
+  .jump-links::-webkit-scrollbar { display: none; }
+  .jump-bar { padding-inline: 1.1rem; }
+}
+@media (max-width: 520px) {
+  .wishlist-link { gap: 0; font-size: 0; }        /* only the heart */
+  .wishlist-link span { font-size: 1rem; }
+  .back-link, .steam-filters summary { padding: 0 0.8rem; }
+  .steam-filters { position: static; }
+}
+
+/* 22. Game page: the game's big picture, faded, behind the top of the page (js/game.js) ------- */
+.game-page-backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  width: 100%;
+  height: 34rem;
+  object-fit: cover;
+  opacity: 0.38;
+  mask-image: linear-gradient(#000, transparent);
+  pointer-events: none;
+}

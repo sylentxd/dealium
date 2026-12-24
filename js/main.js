@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   const { byId, make, memory, formatDate, isDate, loadData, objectsIn, steamGroupsIn, isOver,
-          countdowns, tiles, currency, seen, filters } = window.dealium;
+          countdowns, tiles, currency, seen, filters, hero } = window.dealium;
 
   // The footer's "updated … ago" turns red when the data is older than this: two missed automatic
   // updates (every hour) plus some slack, which usually means the update is failing.
@@ -124,33 +124,6 @@
     };
   }
 
-  // --- Section colours: a dot before each section's title, and the same colour on its jump link ---
-  const SECTION_COLORS = {
-    "90": "#ff5f5f",              // red
-    "70": "#ff9b45",              // orange
-    "50": "#ffd23f",              // yellow
-    "under-5": "#4ade80",         // green
-    "under-10": "#2dd4bf",        // teal
-    "easy-100": "#a3e635",        // lime
-    "biggest-ever": "#a78bfa",    // violet
-    "first-discounts": "#f472b6", // pink
-    humble: "#38bdf8",            // sky blue
-    epic: "#e5e5e5",              // white
-    stores: "#8a8a8a",            // grey
-  };
-  /** Gives `element` (and its title) the section's colour, as --section-color, and makes the title fold the section. */
-  function paint(element, key) {
-    const color = SECTION_COLORS[key];
-    if (!element || !color) return;
-    element.style.setProperty("--section-color", color);
-    const title = element.matches(".section-title") ? element : element.querySelector(".section-title");
-    if (!title) return;
-    title.style.setProperty("--section-color", color);
-    title.parentElement?.style.setProperty("--section-color", color);   // its tiles glow in it on hover
-    title.classList.add("section-title--dot");
-    makeFoldable(title, key);
-  }
-
   // --- Folding: click a section's title to fold its games away; remembered in this browser ----------
   const STORED_FOLDED = "foldedSections";
   const folded = new Set((() => {
@@ -162,7 +135,7 @@
     }
   })());
 
-  /** The title's box (its section, or its column's lower half): everything after the title folds. */
+  /** The title's box (its section): everything after the title folds. */
   function setFolded(title, key, isFolded) {
     title.parentElement?.classList.toggle("section-folded", isFolded);
     title.setAttribute("aria-expanded", String(!isFolded));
@@ -172,6 +145,7 @@
   }
 
   function makeFoldable(title, key) {
+    if (!title) return;
     if (title.dataset.foldKey !== key) {
       title.dataset.foldKey = key;
       title.classList.add("section-title--toggle");
@@ -186,16 +160,18 @@
     setFolded(title, key, folded.has(key));
   }
 
+  const titleOf = (element) => (!element || element.matches(".section-title") ? element : element.querySelector(".section-title"));
+
   /** Opens a folded section (a jump link to it means you want to see it). */
   function unfold(element, key) {
-    const title = element.matches(".section-title") ? element : element.querySelector(".section-title");
+    const title = titleOf(element);
     if (title && folded.has(key)) setFolded(title, key, false);
   }
 
   // --- Jump links: a row of section names at the top that scroll to each section ------------
   // Buttons, not #links: the address's # holds the Filter menu's choices (filters.js).
-  // The same links also come as a slim bar fixed at the top once the row has scrolled away, and the
-  // link of the section on screen is lit in that section's colour.
+  // The same links also come as a second bar at the top once the row has scrolled away, and the
+  // link of the section on screen is lit.
   let jumpTargets = [];      // [{ key, element, buttons: [row button, bar button] }]
   const jumpBar = make("nav", "jump-bar");
   jumpBar.setAttribute("aria-label", "Sections");
@@ -207,13 +183,13 @@
     if (!nav) return;
     const targets = [];
     const add = (label, element, key) => {
-      paint(element, key);
+      makeFoldable(titleOf(element), key);
       if (label && element && element.getClientRects().length) targets.push({ label, element, key, buttons: [] });
     };
     const tierLabel = (group) => (/^\d+$/.test(group.id ?? "") ? `${group.id}% off` : group.title);
     const [firstTier, ...otherTiers] = data.dealTiers ?? [];
-    if (data.humble) add("Humble Choice", byId("humble-title"), "humble");
-    if (firstTier) add(tierLabel(firstTier), byId("steam-title"), firstTier.id);
+    if (firstTier) add(tierLabel(firstTier), byId("steam-title").parentElement, firstTier.id);
+    if (data.humble) add("Humble Choice", byId("humble-title").parentElement, "humble");
     for (const group of otherTiers) add(tierLabel(group), byId(`section-${group.id}`), group.id);
     for (const group of [...(data.priceGroups ?? []), ...(data.historicalDeals ?? [])]) add(group.title, byId(`section-${group.id}`), group.id);
     add("Free on Epic", byId("epic-free"), "epic");
@@ -223,7 +199,6 @@
     const makeButton = (target) => {
       const button = make("button", "jump-link", target.label);
       button.type = "button";
-      if (SECTION_COLORS[target.key]) button.style.setProperty("--section-color", SECTION_COLORS[target.key]);
       button.addEventListener("click", () => {
         unfold(target.element, target.key);
         target.element.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
@@ -272,7 +247,7 @@
   window.addEventListener("scroll", queueJump, { passive: true });
   window.addEventListener("resize", queueJump);
 
-  /** The first price section sits under the Steam countdown, the rest below both countdowns. */
+  /** The first price section comes before Humble Choice, the rest after it. */
   function showSteamSections(data) {
     const [firstTier, ...otherTiers] = data.dealTiers ?? [];
     if (firstTier) {
@@ -294,6 +269,8 @@
     const epicGames = objectsIn(data.epic?.games);
 
     draw("the countdowns", () => countdowns.setSteamSales(objectsIn(data.steamSales)));
+
+    draw("the top deals", () => hero.show(steamGroups.flatMap((group) => group.games).filter((game) => !isOver(game) && !filters.isHidden(game.appid))));
 
     // The Steam sections follow the Filter menu: draw them now, and again whenever it changes.
     draw("the Steam deals", () => {

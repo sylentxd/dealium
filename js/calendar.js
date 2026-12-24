@@ -1,5 +1,6 @@
 /* dealium: calendar.js
-   "Add to calendar" next to each countdown's time zone picker: Google Calendar, or an .ics file
+   The calendar button on each countdown: the exact time and its time zone (index.html, countdowns.js),
+   and "add to calendar": Google Calendar, or an .ics file
    (Apple Calendar, Outlook, most others). What it adds comes from countdowns.js. */
 
 (() => {
@@ -62,9 +63,12 @@
     const id = menu.dataset.calendarFor;
     const summary = make("summary", "calendar-button");
     summary.innerHTML = CALENDAR_ICON;
-    summary.appendChild(make("span", "", "Add to calendar"));
-    const list = make("div", "calendar-menu");
-    menu.append(summary, list);
+    summary.title = "Exact time, add to calendar";
+    summary.appendChild(make("span", "sr-only", summary.title));
+    const list = make("div");
+    const panel = make("div", "calendar-menu");
+    panel.append(menu.querySelector(".calendar-when"), list);
+    menu.append(summary, panel);
 
     menu.addEventListener("toggle", () => {
       if (!menu.open) return;
@@ -73,13 +77,13 @@
         list.replaceChildren(make("span", "calendar-empty", "Nothing scheduled yet"));
         return;
       }
-      const google = make("a", "calendar-item", "Google Calendar");
+      const google = make("a", "calendar-item", "Add to Google Calendar");
       google.href = googleUrl(event);
       google.target = "_blank";
       google.rel = "noopener noreferrer";
       google.addEventListener("click", () => { menu.open = false; });
 
-      const ics = make("button", "calendar-item", "Apple, Outlook (.ics)");
+      const ics = make("button", "calendar-item", "Add to Apple or Outlook (.ics)");
       ics.type = "button";
       ics.addEventListener("click", () => { downloadIcs(event); menu.open = false; });
 

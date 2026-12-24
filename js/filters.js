@@ -483,5 +483,7 @@
   /** Called whenever the choices change, to redraw the Steam sections. */
   const onChange = (callback) => { listener = callback; };
 
-  window.dealium.filters = { apply, describe, build, onChange, hide };
+  const isHidden = (appid) => hidden.has(Number(appid));
+
+  window.dealium.filters = { apply, describe, build, onChange, hide, isHidden };
 })();

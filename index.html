@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dealium | Game deals, together</title>
   <meta name="description" content="Steam games at 90%, 70% and 50% off, this month's Humble Choice and free Epic games, with countdowns to the next sales. Updated every hour.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#04070a">
   <!-- Which build this is: the deploy workflow writes its run id here (js/updating.js). -->
   <meta name="dealium-build" content="dev">
-  <link rel="icon" href="assets/favicon.svg?v=4" type="image/svg+xml">
-  <link rel="icon" href="assets/favicon.ico?v=4" sizes="48x48">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+  <link rel="icon" href="assets/favicon.svg?v=5" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.ico?v=5" sizes="48x48">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=5">
 
   <!-- Link previews (Discord, Twitter/X, Reddit, WhatsApp...). The image is assets/preview.png.
        If the site moves to another address, change the two addresses below. -->
@@ -19,7 +19,7 @@
   <meta property="og:title" content="Dealium | Game deals, together">
   <meta property="og:description" content="Level up your library for less: Steam games up to 90% off, lowest-ever prices, this month's Humble Choice and free Epic games, with live countdowns to the next Steam sale.">
   <meta property="og:url" content="https://dealium.sylent.eu/">
-  <meta property="og:image" content="https://dealium.sylent.eu/assets/preview.png?v=4">
+  <meta property="og:image" content="https://dealium.sylent.eu/assets/preview.png?v=5">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Dealium: Game deals, together">
@@ -35,22 +35,26 @@
 </head>
 
 <body>
-  <!-- Currency switch: prices on every tile follow it. -->
-  <div class="currency-switch" role="group" aria-label="Currency">
-    <button type="button" data-currency="EUR" aria-pressed="true">€</button>
-    <button type="button" data-currency="USD" aria-pressed="false">$</button>
-  </div>
-
-  <!-- Your Steam wishlist (wishlist.html). Shown by js/wishlist.js once the wishlist helper is set up. -->
-  <a class="back-link wishlist-link" href="wishlist.html" data-wishlist-link hidden><span aria-hidden="true">♥</span> Wishlist</a>
-
-  <!-- Filter menu for the Steam sections, filled by js/filters.js. -->
-  <details class="steam-filters" id="steam-filters">
-    <summary>Filter <span class="filters-count" hidden></span></summary>
-    <div class="filters-panel"></div>
-  </details>
+  <header class="top-bar">
+    <a class="brand" href="./"><img src="assets/mark/mark.svg?v=5" alt="" width="30" height="30">Dealium</a>
+    <!-- Your Steam wishlist (wishlist.html). Shown by js/wishlist.js once the wishlist helper is set up. -->
+    <a class="back-link wishlist-link" href="wishlist.html" data-wishlist-link hidden><span aria-hidden="true">♥</span> Wishlist</a>
+    <!-- Filter menu for the Steam sections, filled by js/filters.js. -->
+    <details class="steam-filters" id="steam-filters">
+      <summary>Filter <span class="filters-count" hidden></span></summary>
+      <div class="filters-panel"></div>
+    </details>
+    <!-- Prices on every tile follow it. -->
+    <div class="currency-switch" role="group" aria-label="Currency">
+      <button type="button" data-currency="EUR" aria-pressed="true">€</button>
+      <button type="button" data-currency="USD" aria-pressed="false">$</button>
+    </div>
+  </header>
 
   <h1 class="sr-only">Dealium</h1>
+
+  <!-- A few of today's best deals, one at a time over its big picture. Filled by js/hero.js. -->
+  <section class="hero" id="hero" aria-label="Top deals"></section>
 
   <main>
 
@@ -63,41 +67,55 @@
       <button class="sale-banner-close" id="sale-banner-close" type="button" aria-label="Hide this">&times;</button>
     </aside>
 
-    <!-- Two big countdowns, each with its own game list underneath. Between them, across both:
-         the jump links (each column's head and body are laid out on one grid, css section 3). -->
+    <!-- Two countdowns, and the jump links: the sections' names, each scrolling to its section (js/main.js). -->
     <section class="countdowns" aria-label="Countdowns">
-
-      <div class="column">
-        <div class="column-head">
+      <div class="countdown-card">
         <a class="countdown" id="steam" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
           <span class="countdown-head">
-            <span class="countdown-name">
-              <img src="assets/steam.png" alt="" width="22" height="22">
-              <span id="steam-name">Steam sale</span>
-            </span>
+            <span class="countdown-name"><img src="assets/steam.png" alt="" width="22" height="22"><span id="steam-name">Steam sale</span></span>
             <span class="countdown-state">&nbsp;</span>
           </span>
           <span class="countdown-units">
-            <span class="unit"><span class="unit-number unit-number--days" data-unit="days">--</span><span class="unit-label">days</span></span>
-            <span class="unit-colon" aria-hidden="true">:</span>
-            <span class="unit"><span class="unit-number" data-unit="hours">--</span><span class="unit-label">hours</span></span>
-            <span class="unit-colon" aria-hidden="true">:</span>
-            <span class="unit"><span class="unit-number" data-unit="minutes">--</span><span class="unit-label">min</span></span>
-            <span class="unit-colon" aria-hidden="true">:</span>
-            <span class="unit"><span class="unit-number" data-unit="seconds">--</span><span class="unit-label">sec</span></span>
+            <span class="unit"><span class="unit-number" data-unit="days">--</span><span class="unit-label">d</span></span>
+            <span class="unit"><span class="unit-number" data-unit="hours">--</span><span class="unit-label">h</span></span>
+            <span class="unit"><span class="unit-number" data-unit="minutes">--</span><span class="unit-label">m</span></span>
+            <span class="unit"><span class="unit-number" data-unit="seconds">--</span><span class="unit-label">s</span></span>
           </span>
         </a>
-        <div class="timezone-row">
-          <span class="target-time" data-target-for="steam">&nbsp;</span>
-          <span class="timezone-tools">
-            <!-- "Add to calendar" menu, filled by js/calendar.js. -->
-            <details class="calendar" data-calendar-for="steam"></details>
+        <!-- The exact time, its time zone, and "add to calendar" (js/calendar.js). -->
+        <details class="calendar" data-calendar-for="steam">
+          <div class="calendar-when">
+            <span class="target-time" data-target-for="steam">&nbsp;</span>
             <select class="timezone-select" data-timezone-for="steam" aria-label="Time zone for the Steam countdown"></select>
+          </div>
+        </details>
+      </div>
+      <div class="countdown-card">
+        <a class="countdown" id="humble" href="https://www.humblebundle.com/membership" target="_blank" rel="noopener noreferrer">
+          <span class="countdown-head">
+            <span class="countdown-name"><img src="assets/humble.png" alt="" width="22" height="22">Humble Choice</span>
+            <span class="countdown-state">next bundle in</span>
           </span>
-        </div>
-        </div>
+          <span class="countdown-units">
+            <span class="unit"><span class="unit-number" data-unit="days">--</span><span class="unit-label">d</span></span>
+            <span class="unit"><span class="unit-number" data-unit="hours">--</span><span class="unit-label">h</span></span>
+            <span class="unit"><span class="unit-number" data-unit="minutes">--</span><span class="unit-label">m</span></span>
+            <span class="unit"><span class="unit-number" data-unit="seconds">--</span><span class="unit-label">s</span></span>
+          </span>
+        </a>
+        <!-- The exact time, its time zone, and "add to calendar" (js/calendar.js). -->
+        <details class="calendar" data-calendar-for="humble">
+          <div class="calendar-when">
+            <span class="target-time" data-target-for="humble">&nbsp;</span>
+            <select class="timezone-select" data-timezone-for="humble" aria-label="Time zone for the Humble Choice countdown"></select>
+          </div>
+        </details>
+      </div>
+      <nav class="jump-links" id="jump-links" aria-label="Jump to a section" hidden></nav>
+    </section>
 
-        <div class="column-body">
+    <section class="deal-groups" aria-label="Best deals">
+      <div class="deal-group">
         <p class="section-title" id="steam-title">Discounted 90% or more on Steam, best rated first</p>
         <!-- Grey placeholder tiles until the deals have loaded (replaced by js/tiles.js). -->
         <div class="game-grid" id="steam-games">
@@ -107,40 +125,8 @@
           <div class="game game--skeleton" aria-hidden="true"></div>
         </div>
         <p class="section-note"><span id="steam-updated"></span> Prices change during sales. <span data-currency-note></span></p>
-        </div>
       </div>
-
-      <div class="column">
-        <div class="column-head">
-        <a class="countdown" id="humble" href="https://www.humblebundle.com/membership" target="_blank" rel="noopener noreferrer">
-          <span class="countdown-head">
-            <span class="countdown-name">
-              <img src="assets/humble.png" alt="" width="22" height="22">
-              Humble Choice
-            </span>
-            <span class="countdown-state">next bundle in</span>
-          </span>
-          <span class="countdown-units">
-            <span class="unit"><span class="unit-number unit-number--days" data-unit="days">--</span><span class="unit-label">days</span></span>
-            <span class="unit-colon" aria-hidden="true">:</span>
-            <span class="unit"><span class="unit-number" data-unit="hours">--</span><span class="unit-label">hours</span></span>
-            <span class="unit-colon" aria-hidden="true">:</span>
-            <span class="unit"><span class="unit-number" data-unit="minutes">--</span><span class="unit-label">min</span></span>
-            <span class="unit-colon" aria-hidden="true">:</span>
-            <span class="unit"><span class="unit-number" data-unit="seconds">--</span><span class="unit-label">sec</span></span>
-          </span>
-        </a>
-        <div class="timezone-row">
-          <span class="target-time" data-target-for="humble">&nbsp;</span>
-          <span class="timezone-tools">
-            <!-- "Add to calendar" menu, filled by js/calendar.js. -->
-            <details class="calendar" data-calendar-for="humble"></details>
-            <select class="timezone-select" data-timezone-for="humble" aria-label="Time zone for the Humble Choice countdown"></select>
-          </span>
-        </div>
-        </div>
-
-        <div class="column-body">
+      <div class="deal-group">
         <p class="section-title" id="humble-title">In this month’s Humble Choice</p>
         <div class="game-grid" id="humble-games">
           <div class="game game--skeleton" aria-hidden="true"></div>
@@ -150,12 +136,7 @@
         </div>
         <!-- "Worth €213.24 on Steam": the games' full Steam prices added up. Text filled by currency.js. -->
         <p class="section-note humble-value" id="humble-value" hidden></p>
-        </div>
       </div>
-
-      <!-- Jump links: the sections' names, each scrolling to its section (filled by js/main.js). -->
-      <nav class="jump-links" id="jump-links" aria-label="Jump to a section" hidden></nav>
-
     </section>
 
     <!-- Filled by js/tiles.js: 70%, 50%, "biggest discount ever", "first discounts". -->
@@ -206,6 +187,7 @@
   <script src="js/filters.js"></script>
   <script src="js/to-top.js"></script>
   <script src="js/preview.js"></script>
+  <script src="js/hero.js"></script>
   <script src="js/main.js"></script>
   <script src="js/version.js" data-repo="sylentxd/dealium"></script>
 </body>

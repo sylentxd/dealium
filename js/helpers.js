@@ -69,6 +69,10 @@ window.dealium = {};
   const gamePageUrl = (appid) => `game.html?app=${encodeURIComponent(appid)}`;
 
   // More about a Steam game elsewhere (the "⋯" menu on tiles, and the game page).
+  /** Steam's widest picture of a game, for behind a page's top. Not every game has one there. */
+  const heroImageUrl = (appid) =>
+    `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(appid)}/library_hero.jpg`;
+
   const QUICK_LINKS = [
     { label: "Price history", site: "isthereanydeal.com", url: (appid) => `https://isthereanydeal.com/steam/app/${encodeURIComponent(appid)}/` },
     { label: "Player stats", site: "SteamDB", url: (appid) => `https://steamdb.info/app/${encodeURIComponent(appid)}/` },
@@ -149,7 +153,7 @@ window.dealium = {};
 
   Object.assign(window.dealium, {
     byId, pad2, make, makeLink, safeUrl, memory, formatDate, isDate,
-    steamAppUrl, gamePageUrl, QUICK_LINKS, SEARCH_SITES, searchUrl,
+    steamAppUrl, gamePageUrl, heroImageUrl, QUICK_LINKS, SEARCH_SITES, searchUrl,
     loadData, objectsIn, steamGroupsIn, isOver,
   });
 })();

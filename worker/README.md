@@ -1,6 +1,6 @@
 # The wishlist helper
 
-dealium can mark the games on your **Steam wishlist** (a gold outline and a ♥) and filter the Steam
+dealium can mark the games on your **Steam wishlist** (an outline and a ♥) and filter the Steam
 deals down to them. Visitors paste their Steam profile link once, in the **Filter** menu.
 
 The page can't ask Steam for a wishlist by itself, so a tiny free helper does it: a

@@ -11,7 +11,7 @@
   "use strict";
   const {
     byId, make, makeLink, safeUrl, isDate, loadData, objectsIn, steamGroupsIn, isOver,
-    steamAppUrl, QUICK_LINKS, SEARCH_SITES, searchUrl, tiles, currency, wishlist,
+    heroImageUrl, steamAppUrl, QUICK_LINKS, SEARCH_SITES, searchUrl, tiles, currency, wishlist,
   } = window.dealium;
 
   const HUMBLE_URL = "https://www.humblebundle.com/membership";
@@ -78,6 +78,9 @@
     if (urls.length) cover.appendChild(tiles.makeFallbackImage("game-page-art", urls));
     return cover;
   }
+
+  /** The game's big picture, faded, behind the top of the page. */
+  const makeBackdrop = (appid) => tiles.makeFallbackImage("game-page-backdrop", [heroImageUrl(appid)]);
 
   /** "Steam", "Price history", "Player stats", "Linux and Deck reports", plus "Copy link". */
   function makeActions(appid, primary) {
@@ -176,7 +179,7 @@
   const FEATURE_HIGHLIGHTS = [
     [/^steam cloud$/i, "#66c0f4"],                   // sky blue
     [/^full controller support$/i, "#4cd964"],      // green
-    [/^steam achievements$/i, "#f5c542"],           // gold
+    [/^steam achievements$/i, "#22d3ee"],           // cyan
     [/^online co-op$/i, "#c084fc"],                 // violet
     [/^cross-platform multiplayer$/i, "#2dd4bf"],   // teal
     [/^remote play together$/i, "#ff8a65"],         // coral
@@ -642,7 +645,7 @@
     const hero = make("article", "game-page-hero");
     hero.append(makeCover(game), info);
     const steam = make("div", "game-page-steam");
-    page.replaceChildren(hero, makeGameplay(appid, title), steam, makeStoreSearch(title));
+    page.replaceChildren(makeBackdrop(appid), hero, makeGameplay(appid, title), steam, makeStoreSearch(title));
     fillSteamDetails(steam, appid);
     currency.apply();
   }
@@ -659,7 +662,7 @@
     const hero = make("article", "game-page-hero");
     hero.append(makeCover({ appid }), info);
     const steam = make("div", "game-page-steam");
-    page.replaceChildren(hero, steam);
+    page.replaceChildren(makeBackdrop(appid), hero, steam);
     // Its name comes from Steam: the gameplay videos follow once it is known.
     fillSteamDetails(steam, appid).then((details) => {
       if (details?.name) hero.after(makeGameplay(appid, details.name));

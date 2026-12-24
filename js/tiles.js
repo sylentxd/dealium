@@ -57,8 +57,8 @@
   }
 
   /**
-   * Steam review score as five stars (94% positive = 4.7 stars, partly filled), the percent
-   * and the number of reviews. The tooltip gives Steam's own wording, e.g. "Very Positive".
+   * Steam review score: "★ 94%" and the number of reviews. The tooltip gives Steam's own wording,
+   * e.g. "Very Positive".
    */
   function makeReviewStars(review) {
     const box = make("span", "review");
@@ -69,13 +69,9 @@
       ? `${review.label}: ${percent}% of ${count.toLocaleString("en-US")} Steam reviews are positive`
       : `${review.label}: ${percent}% of Steam reviews are positive`;
 
-    const stars = make("span", "review-stars");
-    stars.setAttribute("aria-hidden", "true");
-    stars.style.setProperty("--fill", `${percent}%`);
-    stars.append(make("span", "review-stars-empty", "★★★★★"),
-                 make("span", "review-stars-full", "★★★★★"));
-
-    box.append(stars, make("span", "review-percent", `${percent}%`));
+    const star = make("span", "review-star", "★");
+    star.setAttribute("aria-hidden", "true");
+    box.append(star, make("span", "review-percent", `${percent}%`));
     if (hasCount) box.appendChild(make("span", "review-count", `(${compactCount(count)})`));
     box.appendChild(make("span", "sr-only", box.title));
     return box;
@@ -185,18 +181,25 @@
     return badge;
   }
 
+  /** The title, on one line; a name too long for it is cut, and whole in the tooltip. */
+  function makeTitle(name) {
+    const title = make("span", "game-title", name);
+    title.title = name;
+    return title;
+  }
+
   /**
    * One game tile.
-   *   Steam:  "-90%" and the price on top; title and genre underneath.
-   *   Humble: "01" (and a Battle.net badge) on top; title and genre underneath.
+   *   Steam:  the cover, title, genre and facts, then "-90%" and the price.
+   *   Humble: the same without a price (and a Battle.net badge on the cover).
    */
-  function createGameTile(game, kind, index) {
+  function createGameTile(game, kind) {
     const tile = makeLink("game", game.appid ? steamAppUrl(game.appid) : HUMBLE_URL);
     addCoverImage(tile, game);
 
     const top = make("span", "game-top");
     const info = make("span", "game-info");
-    info.appendChild(make("span", "game-title", game.title));
+    info.appendChild(makeTitle(game.title));
 
     if (kind === "steam") {
       const left = make("span", "game-top-left");
@@ -207,29 +210,31 @@
       const genreLine = [game.genre, game.note].filter(Boolean).join(" \u00b7 ");
       if (genreLine) info.appendChild(make("span", "steam-genre", genreLine));
     } else {
-      top.appendChild(make("span", "game-tag", String(index + 1).padStart(2, "0")));
-      if (game.battlenetKey) top.appendChild(makeBattlenetBadge());
+      if (game.battlenetKey) tile.appendChild(makeBattlenetBadge());
       if (game.genre) info.appendChild(make("span", "humble-genre", game.genre));
     }
     const facts = makeFactsLine(game);
     if (facts) info.appendChild(facts);
 
-    tile.append(top, info);
+    if (top.childElementCount) tile.append(top);
+    tile.append(info);
     addNewDot(tile, game.appid);
     markWishlisted(tile, game);
     if (kind === "steam" && game.appid) return withQuickLinks(tile, game);
     if (game.title) {
-      // A Humble tile: only the "▶" (gameplay on YouTube), in the bottom right corner.
+      // A Humble tile: only the "▶" (gameplay on YouTube).
       const wrap = make("div", "game-wrap game-wrap--humble");
-      wrap.append(tile, makePlayButton(game));
+      const buttons = make("div", "game-buttons");
+      buttons.appendChild(makePlayButton(game));
+      wrap.append(tile, buttons);
       return wrap;
     }
     return tile;
   }
 
-  // --- Details button and quick links: the "ⓘ" and "⋯" in the corner of a Steam tile ---------
-  // The tile is a link itself and a link cannot hold other links, so both sit next to it in a wrapper,
-  // laid over the tile's bottom right corner. "ⓘ" opens dealium's own page for the game; "⋯" lists
+  // --- Buttons on the cover of a Steam tile: "▶", "ⓘ" and "⋯" --------------------------------
+  // The tile is a link itself and a link cannot hold other links, so they sit next to it in a wrapper,
+  // laid over the cover's top right corner. "ⓘ" opens dealium's own page for the game; "⋯" lists
   // the game on other sites.
   const MORE_ICON =
     '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor">' +
@@ -246,9 +251,9 @@
     '<path d="M6.6 5.9v4.2l3.6-2.1z" fill="currentColor" stroke="none"/></svg>';
 
   /** "▶": a YouTube search for the game's gameplay, in a new tab. */
+  const gameplayUrl = (game) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${game.title} gameplay`)}`;
   function makePlayButton(game) {
-    const query = `${game.title} gameplay`;
-    const play = makeLink("game-play-button", `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`);
+    const play = makeLink("game-play-button", gameplayUrl(game));
     play.innerHTML = PLAY_ICON;
     play.title = "Gameplay on YouTube";
     play.appendChild(make("span", "sr-only", `${game.title} gameplay on YouTube`));
@@ -271,6 +276,13 @@
     button.appendChild(make("span", "sr-only", `More about ${game.title}`));
 
     const list = make("span", "game-more-menu");
+    // "ⓘ" and "▶" again, for phones: their tiles are too small for three buttons.
+    const details = make("a", "game-more-item game-more-small");
+    details.href = info.href;
+    details.append(make("span", "game-more-label", "Details"), make("span", "game-more-site", "on Dealium"));
+    const play = makeLink("game-more-item game-more-small", gameplayUrl(game));
+    play.append(make("span", "game-more-label", "Gameplay"), make("span", "game-more-site", "YouTube"));
+    list.append(details, play);
     list.appendChild(makeCopyItem(tile, game, menu));
     for (const link of QUICK_LINKS) {
       const item = makeLink("game-more-item", link.url(game.appid));
@@ -287,7 +299,9 @@
       for (const other of document.querySelectorAll(".game-more[open]")) if (other !== menu) other.open = false;
     });
 
-    wrap.append(tile, makePlayButton(game), info, menu);
+    const buttons = make("div", "game-buttons");
+    buttons.append(makePlayButton(game), info, menu);
+    wrap.append(tile, buttons);
     return wrap;
   }
 
@@ -373,7 +387,7 @@
     tile.appendChild(dot);
   }
 
-  /** A gold outline and a heart before the title when the game is on the visitor's Steam wishlist. */
+  /** An outline and a heart before the title when the game is on the visitor's Steam wishlist. */
   function markWishlisted(tile, game) {
     if (!game.appid || !window.dealium.wishlist?.has(game.appid)) return;
     tile.classList.add("game--wishlisted");
@@ -385,47 +399,9 @@
 
   /** Fill a grid with tiles. With no games and an `emptyNote`, the grid shows that note instead. */
   function fillGameGrid(container, games, kind, emptyNote) {
-    stopFitting(container);
-    container.replaceChildren(...(games ?? []).map((game, index) => createGameTile(game, kind, index)));
+    container.replaceChildren(...(games ?? []).map((game) => createGameTile(game, kind)));
     if (!games?.length && emptyNote) container.appendChild(make("p", "grid-empty", emptyNote));
-    startFitting(container);
   }
-
-  // --- Long titles: shrink the text instead of growing the tile ---------------------------
-  const MIN_TITLE_PX = 11;
-
-  /** Make one title fit on one line: back to the normal size, then smaller until it fits. */
-  function fitTitle(title) {
-    title.style.fontSize = "";
-    if (title.clientWidth === 0 || title.scrollWidth <= title.clientWidth) return;
-    let size = parseFloat(getComputedStyle(title).fontSize);
-    size = Math.max(MIN_TITLE_PX, Math.floor(size * (title.clientWidth / title.scrollWidth) * 2) / 2);
-    title.style.fontSize = `${size}px`;
-    while (title.scrollWidth > title.clientWidth && size > MIN_TITLE_PX) {   // fine-tune (rounding, kerning)
-      size -= 0.5;
-      title.style.fontSize = `${size}px`;
-    }
-  }
-
-  // Re-fit whenever a title's width changes (window resize, layout changes).
-  // Changing the font size does not change the title's width, so this never loops. The fitting waits
-  // for the next frame: resizing inside the observer's own callback makes browsers log a warning.
-  const titleWatcher = "ResizeObserver" in window
-    ? new ResizeObserver((entries) => requestAnimationFrame(() => {
-        for (const entry of entries) if (entry.target.isConnected) fitTitle(entry.target);
-      }))
-    : null;
-
-  /** Watch the titles in `container`; stop watching them before its tiles are thrown away. */
-  function startFitting(container) {
-    for (const title of container.querySelectorAll(".game-title")) titleWatcher?.observe(title);
-  }
-  function stopFitting(container) {
-    for (const title of container.querySelectorAll(".game-title")) titleWatcher?.unobserve(title);
-  }
-
-  // The web font changes text widths once it has loaded: fit everything again then.
-  document.fonts?.ready.then(() => document.querySelectorAll(".game-title").forEach(fitTitle));
 
   /** The extra sections under the countdowns: 70%, 50%, biggest discount ever, first discounts. */
   function fillDealGroups(groups) {
@@ -445,9 +421,7 @@
       section.appendChild(grid);
       sections.push(section);
     }
-    const container = byId("deal-groups");
-    stopFitting(container);
-    container.replaceChildren(...sections);
+    byId("deal-groups").replaceChildren(...sections);
   }
 
   // --- Free games on the Epic Games Store --------------------------------------------------
@@ -497,7 +471,7 @@
     }
 
     const info = make("span", "game-info");
-    info.appendChild(make("span", "game-title", game.title));
+    info.appendChild(makeTitle(game.title));
     info.appendChild(make("span", "epic-when", state === "free"
       ? `Free to keep until ${formatDay(game.freeUntil)}`
       : `Free from ${formatDay(game.freeFrom)} to ${formatDay(game.freeUntil)}`));
@@ -525,9 +499,7 @@
 
     byId("epic-free").hidden = visible.length === 0;
     const grid = byId("epic-games");
-    stopFitting(grid);
     grid.replaceChildren(...visible.map(({ game, state }) => createEpicTile(game, state)));
-    startFitting(grid);
     window.dealium.currency?.apply();
   }
 

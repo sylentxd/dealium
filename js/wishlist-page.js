@@ -222,12 +222,10 @@
     return row;
   }
 
-  function section(title, about, body, color, count) {
+  function section(title, about, body, count) {
     const part = make("section", "wishlist-section");
-    const heading = make("p", "section-title section-title--dot", title);
+    const heading = make("p", "section-title", title);
     if (count != null) heading.appendChild(make("span", "wishlist-count", String(count)));
-    heading.style.setProperty("--section-color", color);
-    part.style.setProperty("--section-color", color);
     part.appendChild(heading);
     if (about) part.appendChild(make("p", "section-about", about));
     part.appendChild(body);
@@ -254,12 +252,12 @@
     if (onSale.length) {
       const grid = make("div", "game-grid");
       grid.append(...onSale.map((item) => makeSaleTile(item, currencyCode)));
-      parts.push(section("On sale now", `${sort.sale}. Today's Steam prices.`, grid, "#4ade80", onSale.length));
+      parts.push(section("On sale now", `${sort.sale}. Today's Steam prices.`, grid, onSale.length));
     }
     if (rest.length) {
       const list = make("div", "wishlist-list");
       list.append(...rest.map((item) => makeRow(item, currencyCode)));
-      parts.push(section("Not on sale", `${sort.rest}.`, list, "#8a8a8a", rest.length));
+      parts.push(section("Not on sale", `${sort.rest}.`, list, rest.length));
     }
     page.replaceChildren(...parts);
     currency.apply();
